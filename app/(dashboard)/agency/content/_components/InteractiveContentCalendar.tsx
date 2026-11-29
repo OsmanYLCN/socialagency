@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   ChevronLeft,
@@ -27,6 +27,7 @@ import {
   LinkedinIcon,
 } from '@/components/icons/PlatformIcons'
 import type { CalendarTaskItem } from './ContentPlanClientView'
+import { getSavedSettings, formatDateWithSettings, DEFAULT_SETTINGS, type UserSettings } from '@/lib/settings'
 
 interface InteractiveContentCalendarProps {
   tasks: CalendarTaskItem[]
@@ -48,7 +49,7 @@ const MONTH_NAMES = [
   'Aralık',
 ]
 
-const WEEK_DAYS = [
+const WEEK_DAYS_MONDAY = [
   { name: 'Pazartesi', short: 'Pzt' },
   { name: 'Salı', short: 'Sal' },
   { name: 'Çarşamba', short: 'Çar' },
@@ -56,6 +57,16 @@ const WEEK_DAYS = [
   { name: 'Cuma', short: 'Cum' },
   { name: 'Cumartesi', short: 'Cmt' },
   { name: 'Pazar', short: 'Paz' },
+]
+
+const WEEK_DAYS_SUNDAY = [
+  { name: 'Pazar', short: 'Paz' },
+  { name: 'Pazartesi', short: 'Pzt' },
+  { name: 'Salı', short: 'Sal' },
+  { name: 'Çarşamba', short: 'Çar' },
+  { name: 'Perşembe', short: 'Per' },
+  { name: 'Cuma', short: 'Cum' },
+  { name: 'Cumartesi', short: 'Cmt' },
 ]
 
 function renderPlatformIcon(platform: string, className = 'h-3 w-3') {
@@ -146,6 +157,14 @@ export function InteractiveContentCalendar({
   const [currentYear, setCurrentYear] = useState(now.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(now.getMonth())
   const [selectedDateStr, setSelectedDateStr] = useState<string>(toDateString(now))
+  const [userSettings, setUserSettings] = useState<UserSettings>(DEFAULT_SETTINGS)
+
+  useEffect(() => {
+    const sync = () => setUserSettings(getSavedSettings())
+    sync()
+    window.addEventListener('smaup-settings-changed', sync)
+    return () => window.removeEventListener('smaup-settings-changed', sync)
+  }, [])
 
   // Marka filtresine gore gorevler
   const filteredTasks = useMemo(() => {
@@ -181,11 +200,18 @@ export function InteractiveContentCalendar({
     setSelectedDateStr(toDateString(today))
   }
 
-  // Takvim hucrelerini olustur (Pazartesi ilk gun)
+  // Takvim hucrelerini olustur (hafta baslangic gunu tercihine duyarli)
+  const orderedWeekDays = userSettings.weekStart === 'sunday' ? WEEK_DAYS_SUNDAY : WEEK_DAYS_MONDAY
+
   const calendarCells = useMemo(() => {
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1)
     const dayOfWeek = firstDayOfMonth.getDay() // 0 = Pazar, 1 = Pzt, ..., 6 = Cmt
-    const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1
+    const startOffset =
+      userSettings.weekStart === 'sunday'
+        ? dayOfWeek
+        : dayOfWeek === 0
+        ? 6
+        : dayOfWeek - 1
 
     const daysInCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate()
     const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate()
@@ -202,7 +228,7 @@ export function InteractiveContentCalendar({
     const todayStr = toDateString(new Date())
 
     // Onceki ayin gunleri (trailing days)
-    for (let i = mondayOffset - 1; i >= 0; i--) {
+    for (let i = startOffset - 1; i >= 0; i--) {
       const dayNum = daysInPrevMonth - i
       const date = new Date(currentYear, currentMonth - 1, dayNum)
       const dateStr = toDateString(date)
@@ -246,7 +272,7 @@ export function InteractiveContentCalendar({
     }
 
     return cells
-  }, [currentYear, currentMonth, filteredTasks])
+  }, [currentYear, currentMonth, filteredTasks, userSettings.weekStart])
 
   // Secili gunun gorevleri
   const selectedDayTasks = useMemo(() => {
@@ -257,13 +283,11 @@ export function InteractiveContentCalendar({
     if (!selectedDateStr) return ''
     const [y, m, d] = selectedDateStr.split('-').map(Number)
     const dt = new Date(y, m - 1, d)
-    return dt.toLocaleDateString('tr-TR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
+    const locale = userSettings.language === 'en' ? 'en-US' : 'tr-TR'
+    return `${formatDateWithSettings(selectedDateStr, userSettings)} • ${dt.toLocaleDateString(locale, {
       weekday: 'long',
-    })
-  }, [selectedDateStr])
+    })}`
+  }, [selectedDateStr, userSettings])
 
   return (
     <div className="space-y-6">
@@ -319,7 +343,7 @@ export function InteractiveContentCalendar({
         <div className="lg:col-span-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
           {/* Hafta Gunleri Basliklari */}
           <div className="grid grid-cols-7 border-b border-slate-200 pb-2 text-center text-xs font-bold text-slate-500 dark:border-[#272b37] dark:text-slate-400">
-            {WEEK_DAYS.map((d) => (
+            {orderedWeekDays.map((d) => (
               <div key={d.name} className="py-1">
                 <span className="hidden sm:inline">{d.name}</span>
                 <span className="sm:hidden">{d.short}</span>
@@ -453,7 +477,7 @@ export function InteractiveContentCalendar({
                   <div className="border-t border-slate-200/60 dark:border-[#272b37] pt-2 flex items-center justify-between text-[11px]">
                     <span className="text-slate-400 dark:text-slate-500">Görev Detayı</span>
                     <Link
-                      href="/agency/tasks"
+                      href={`/agency/tasks?taskId=${task.id}`}
                       className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                     >
                       <span>Yönetimde Aç</span>

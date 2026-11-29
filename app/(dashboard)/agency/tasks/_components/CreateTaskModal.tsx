@@ -18,7 +18,11 @@ import {
   Check,
 } from 'lucide-react'
 import { createTaskAction } from '@/app/actions/agency'
+import { getLocalDateString } from '@/lib/utils'
+import { getSavedSettings } from '@/lib/settings'
 import type { BrandOption, EmployeeOption } from './TasksClientView'
+
+const DRAFT_STORAGE_KEY = 'smaup_draft_create_task'
 
 interface CreateTaskModalProps {
   isOpen: boolean
@@ -50,13 +54,78 @@ export function CreateTaskModal({
   brands,
   employees,
 }: CreateTaskModalProps) {
+  const defaultDueDate = getLocalDateString(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000))
+
+  const [brandId, setBrandId] = useState('')
+  const [assigneeId, setAssigneeId] = useState('')
   const [selectedPlatform, setSelectedPlatform] = useState('instagram')
   const [selectedContent, setSelectedContent] = useState('reels')
+  const [dueDate, setDueDate] = useState(defaultDueDate)
+  const [contentUrl, setContentUrl] = useState('')
+  const [note, setNote] = useState('')
+  const [autoSaveActive, setAutoSaveActive] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const prefs = getSavedSettings()
+    setAutoSaveActive(prefs.autoSaveDrafts)
+    if (prefs.autoSaveDrafts) {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (parsed.brandId) setBrandId(parsed.brandId)
+          if (parsed.assigneeId !== undefined) setAssigneeId(parsed.assigneeId)
+          if (parsed.selectedPlatform) setSelectedPlatform(parsed.selectedPlatform)
+          if (parsed.selectedContent) setSelectedContent(parsed.selectedContent)
+          if (parsed.dueDate) setDueDate(parsed.dueDate)
+          if (parsed.contentUrl !== undefined) setContentUrl(parsed.contentUrl)
+          if (parsed.note !== undefined) setNote(parsed.note)
+        }
+      } catch {
+        // bozuk taslağı yoksay
+      }
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen || !autoSaveActive) return
+    try {
+      localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          brandId,
+          assigneeId,
+          selectedPlatform,
+          selectedContent,
+          dueDate,
+          contentUrl,
+          note,
+        })
+      )
+    } catch {
+      // storage doluysa sessiz geç
+    }
+  }, [isOpen, autoSaveActive, brandId, assigneeId, selectedPlatform, selectedContent, dueDate, contentUrl, note])
+
+  const clearDraft = () => {
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY)
+    } catch {}
+    setBrandId('')
+    setAssigneeId('')
+    setSelectedPlatform('instagram')
+    setSelectedContent('reels')
+    setDueDate(defaultDueDate)
+    setContentUrl('')
+    setNote('')
+  }
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
       const result = await createTaskAction(prevState, formData)
       if (result.success) {
+        clearDraft()
         onClose()
       }
       return result
@@ -75,9 +144,6 @@ export function CreateTaskModal({
   }, [isOpen, onClose])
 
   if (!isOpen) return null
-
-  // Varsayılan teslim tarihi: 3 gün sonrası
-  const defaultDueDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
   return (
     <div
@@ -116,6 +182,19 @@ export function CreateTaskModal({
         )}
 
         <form action={formAction} className="space-y-4">
+          {autoSaveActive && (
+            <div className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/40 px-3 py-2 text-[11px] text-indigo-700 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-300">
+              <span>Taslak koruma aktif — girdiğiniz bilgiler otomatik saklanır.</span>
+              <button
+                type="button"
+                onClick={clearDraft}
+                className="font-semibold underline hover:text-indigo-900 dark:hover:text-indigo-100 cursor-pointer"
+              >
+                Taslağı Temizle
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Marka Seçimi */}
             <div>
@@ -128,6 +207,8 @@ export function CreateTaskModal({
                   id="task-brand"
                   name="brand_id"
                   required
+                  value={brandId}
+                  onChange={(e) => setBrandId(e.target.value)}
                   className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
                 >
                   <option value="" className="dark:bg-[#1a1d25]">Marka Seçiniz...</option>
@@ -150,6 +231,8 @@ export function CreateTaskModal({
                 <select
                   id="task-assignee"
                   name="assignee_id"
+                  value={assigneeId}
+                  onChange={(e) => setAssigneeId(e.target.value)}
                   className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
                 >
                   <option value="" className="dark:bg-[#1a1d25]">📋 İş Havuzu (Atanmamış)</option>
@@ -240,7 +323,8 @@ export function CreateTaskModal({
                   name="due_date"
                   type="date"
                   required
-                  defaultValue={defaultDueDate}
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
                 />
               </div>
@@ -257,6 +341,8 @@ export function CreateTaskModal({
                   id="task-content-url"
                   name="content_url"
                   type="url"
+                  value={contentUrl}
+                  onChange={(e) => setContentUrl(e.target.value)}
                   placeholder="https://drive.google.com/... veya Figma"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder-slate-400 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
                 />
@@ -275,6 +361,8 @@ export function CreateTaskModal({
                 id="task-note"
                 name="note"
                 rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
                 placeholder="Video kurgu talimatları, metin taslağı, kullanılacak müzik veya kreatif yönlendirmeler..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-400 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-900/30"
               />

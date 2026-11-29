@@ -20,6 +20,7 @@ import {
   markAllNotificationsAsReadAction,
   type NotificationItemDTO,
 } from '@/app/actions/notifications'
+import { getSavedSettings, playNotificationSound } from '@/lib/settings'
 
 interface NotificationsPopoverProps {
   role: string
@@ -61,11 +62,44 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
   const [isPending, startTransition] = useTransition()
 
   const popoverRef = useRef<HTMLDivElement>(null)
+  const seenIdsRef = useRef<Set<string> | null>(null)
 
   const loadNotifications = async () => {
     try {
       const data = await getNotificationsAction()
-      setNotifications(data.notifications)
+      const incoming = data.notifications
+
+      if (seenIdsRef.current === null) {
+        seenIdsRef.current = new Set(incoming.map((n) => n.id))
+      } else {
+        const freshUnread = incoming.filter(
+          (n) => !n.is_read && !seenIdsRef.current?.has(n.id)
+        )
+        incoming.forEach((n) => seenIdsRef.current?.add(n.id))
+
+        if (freshUnread.length > 0) {
+          const prefs = getSavedSettings()
+          if (prefs.soundEnabled) {
+            playNotificationSound()
+          }
+          if (
+            prefs.desktopNotifications &&
+            typeof window !== 'undefined' &&
+            'Notification' in window &&
+            Notification.permission === 'granted'
+          ) {
+            try {
+              new window.Notification('SMAUP Bildirimi', {
+                body: freshUnread[0].message,
+              })
+            } catch {
+              // Tarayıcı kısıtlamasında sessizce geç
+            }
+          }
+        }
+      }
+
+      setNotifications(incoming)
       setUnreadCount(data.unreadCount)
     } catch {
       // sessizce geç

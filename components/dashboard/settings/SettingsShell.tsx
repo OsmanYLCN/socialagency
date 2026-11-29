@@ -18,6 +18,10 @@ import {
   saveSettings,
   applyAllPreferences,
 } from '@/lib/settings'
+import {
+  saveUserSettingsToServerAction,
+  getUserSettingsFromServerAction,
+} from '@/app/actions/profile'
 import { AppearanceTab } from './AppearanceTab'
 import { LocalizationTab } from './LocalizationTab'
 import { NotificationTab } from './NotificationTab'
@@ -87,13 +91,24 @@ export function SettingsShell({ children }: SettingsShellProps) {
   const [showToast, setShowToast] = useState(false)
   const [toastMessage, setToastMessage] = useState('Değişiklikler başarıyla kaydedildi.')
 
-  // İstemci tarafında kaydedilmiş ayarları yükle
+  // İstemci ve sunucu tarafında kaydedilmiş ayarları yükle ve senkronize et
   useEffect(() => {
     const loaded = getSavedSettings()
     setSettings(loaded)
     setSavedSettings(loaded)
     setIsLoaded(true)
     applyAllPreferences(loaded)
+
+    getUserSettingsFromServerAction()
+      .then((remote) => {
+        if (remote) {
+          const merged: UserSettings = { ...DEFAULT_SETTINGS, ...loaded, ...(remote as Partial<UserSettings>) }
+          setSettings(merged)
+          setSavedSettings(merged)
+          saveSettings(merged)
+        }
+      })
+      .catch(() => {})
   }, [])
 
   const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings)
@@ -112,7 +127,8 @@ export function SettingsShell({ children }: SettingsShellProps) {
   const handleSave = () => {
     saveSettings(settings)
     setSavedSettings(settings)
-    setToastMessage('Ayarlarınız başarıyla kaydedildi.')
+    saveUserSettingsToServerAction({ ...settings }).catch(() => {})
+    setToastMessage('Ayarlarınız tarayıcıya ve hesabınıza kaydedildi.')
     setShowToast(true)
     setTimeout(() => setShowToast(false), 3000)
   }
@@ -122,6 +138,7 @@ export function SettingsShell({ children }: SettingsShellProps) {
     saveSettings(DEFAULT_SETTINGS)
     setSavedSettings(DEFAULT_SETTINGS)
     applyAllPreferences(DEFAULT_SETTINGS)
+    saveUserSettingsToServerAction({ ...DEFAULT_SETTINGS }).catch(() => {})
     setToastMessage('Ayarlar varsayılan değerlere sıfırlandı.')
     setShowToast(true)
     setTimeout(() => setShowToast(false), 3000)

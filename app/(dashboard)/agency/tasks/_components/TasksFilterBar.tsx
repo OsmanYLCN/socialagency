@@ -7,6 +7,7 @@ export interface TaskFilterState {
   search: string
   brandId: string
   assigneeId: string
+  status: string
   platform: string
   content: string
   timeFilter: string
@@ -39,6 +40,14 @@ const CONTENT_TYPES = [
   { value: 'tweet', label: 'Tweet' },
 ]
 
+const STATUS_OPTIONS = [
+  { value: 'unassigned', label: 'İş Havuzu' },
+  { value: 'assigned', label: 'Üretimde' },
+  { value: 'pending_approval', label: 'Onay Bekliyor' },
+  { value: 'revision_requested', label: 'Revizyonda' },
+  { value: 'completed', label: 'Tamamlandı' },
+]
+
 export function TasksFilterBar({
   filters,
   onFilterChange,
@@ -52,6 +61,7 @@ export function TasksFilterBar({
     filters.search !== '' ||
     filters.brandId !== '' ||
     filters.assigneeId !== '' ||
+    filters.status !== '' ||
     filters.platform !== '' ||
     filters.content !== '' ||
     filters.timeFilter !== ''
@@ -107,7 +117,7 @@ export function TasksFilterBar({
       </div>
 
       {/* Alt Sıra: Filtre Seçimleri */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {/* Marka Filtresi */}
         <div>
           <select
@@ -119,6 +129,22 @@ export function TasksFilterBar({
             {brands.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Durum Filtresi */}
+        <div>
+          <select
+            value={filters.status}
+            onChange={(e) => handleChange('status', e.target.value)}
+            className="h-9 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer dark:border-[#272b37] dark:bg-[#14161d] dark:text-slate-200 dark:focus:border-indigo-500 dark:focus:bg-[#1a1d25]"
+          >
+            <option value="">Tüm Durumlar</option>
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
               </option>
             ))}
           </select>

@@ -83,6 +83,7 @@ const INITIAL_FILTERS: TaskFilterState = {
   search: '',
   brandId: '',
   assigneeId: '',
+  status: '',
   platform: '',
   content: '',
   timeFilter: '',
@@ -172,6 +173,10 @@ export function TasksClientView({
       }
 
       if (filters.brandId && t.brandId !== filters.brandId) {
+        return false
+      }
+
+      if (filters.status && t.status !== filters.status) {
         return false
       }
 

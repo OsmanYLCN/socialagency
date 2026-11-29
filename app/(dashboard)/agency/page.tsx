@@ -280,6 +280,7 @@ export default async function AgencyPage() {
       subtitle: n.type,
       timeAgo: n.created_at ? formatTimeAgo(new Date(n.created_at)) : 'Yakın zamanda',
       type: getActivityType(n.type),
+      href: n.task_id ? `/agency/tasks?taskId=${n.task_id}` : '/agency/tasks',
     }))
   } else {
     const activityList: RecentActivityItem[] = []
@@ -290,6 +291,7 @@ export default async function AgencyPage() {
         subtitle: `${t.platform} için ${t.content} oluşturuldu`,
         timeAgo: t.created_at ? formatTimeAgo(new Date(t.created_at)) : 'Yeni',
         type: 'task',
+        href: `/agency/tasks?taskId=${t.id}`,
       })
     })
     brands.slice(0, 2).forEach((b) => {
@@ -299,6 +301,7 @@ export default async function AgencyPage() {
         subtitle: 'Ajans portföyüne katıldı',
         timeAgo: b.created_at ? formatTimeAgo(new Date(b.created_at)) : 'Yeni',
         type: 'brand',
+        href: `/agency/tasks?brandId=${b.id}`,
       })
     })
     recentActivities = activityList

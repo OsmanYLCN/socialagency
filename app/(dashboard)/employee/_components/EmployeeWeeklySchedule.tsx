@@ -1,11 +1,17 @@
-import { Calendar, CheckCircle2 } from 'lucide-react'
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Calendar, ArrowUpRight } from 'lucide-react'
 import type { EmployeeTaskItem } from '../types'
+import { getLocalDateString } from '@/lib/utils'
+import { getSavedSettings, type WeekStartMode } from '@/lib/settings'
 
 interface EmployeeWeeklyScheduleProps {
   tasks: EmployeeTaskItem[]
 }
 
-const DAYS = [
+const DAYS_MONDAY = [
   { dayIndex: 1, label: 'Pzt' },
   { dayIndex: 2, label: 'Sal' },
   { dayIndex: 3, label: 'Çar' },
@@ -15,20 +21,47 @@ const DAYS = [
   { dayIndex: 0, label: 'Paz' },
 ]
 
-export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
-  // Bu haftanın Pazartesi gününü bul
-  const now = new Date()
-  const todayDay = now.getDay()
-  const diffToMonday = todayDay === 0 ? -6 : 1 - todayDay
-  const monday = new Date(now)
-  monday.setDate(now.getDate() + diffToMonday)
-  monday.setHours(0, 0, 0, 0)
+const DAYS_SUNDAY = [
+  { dayIndex: 0, label: 'Paz' },
+  { dayIndex: 1, label: 'Pzt' },
+  { dayIndex: 2, label: 'Sal' },
+  { dayIndex: 3, label: 'Çar' },
+  { dayIndex: 4, label: 'Per' },
+  { dayIndex: 5, label: 'Cum' },
+  { dayIndex: 6, label: 'Cmt' },
+]
 
-  const weekDays = DAYS.map((d, index) => {
-    const currentDay = new Date(monday)
-    currentDay.setDate(monday.getDate() + index)
-    const dateStr = currentDay.toISOString().slice(0, 10)
-    const isToday = currentDay.toDateString() === now.toDateString()
+export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
+  const [weekStart, setWeekStart] = useState<WeekStartMode>('monday')
+
+  useEffect(() => {
+    const sync = () => setWeekStart(getSavedSettings().weekStart)
+    sync()
+    window.addEventListener('smaup-settings-changed', sync)
+    return () => window.removeEventListener('smaup-settings-changed', sync)
+  }, [])
+
+  // Haftanın başlangıç gününü yerel saat dilimine göre bul (UTC kayması olmadan)
+  const now = new Date()
+  const todayStr = getLocalDateString(now)
+  const todayDay = now.getDay()
+  const startDay = new Date(now)
+
+  if (weekStart === 'sunday') {
+    startDay.setDate(now.getDate() - todayDay)
+  } else {
+    const diffToMonday = todayDay === 0 ? -6 : 1 - todayDay
+    startDay.setDate(now.getDate() + diffToMonday)
+  }
+  startDay.setHours(0, 0, 0, 0)
+
+  const orderedDays = weekStart === 'sunday' ? DAYS_SUNDAY : DAYS_MONDAY
+
+  const weekDays = orderedDays.map((d, index) => {
+    const currentDay = new Date(startDay)
+    currentDay.setDate(startDay.getDate() + index)
+    const dateStr = getLocalDateString(currentDay)
+    const isToday = dateStr === todayStr
 
     const dayTasks = tasks.filter((t) => {
       const taskDate = t.due_date.slice(0, 10)
@@ -37,6 +70,7 @@ export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
 
     return {
       name: d.label,
+      dateStr,
       dateNum: currentDay.getDate(),
       isToday,
       tasks: dayTasks,
@@ -102,16 +136,21 @@ export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
             Bu hafta bekleyen teslim göreviniz yok.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {tasks.filter(t => t.status !== 'completed').slice(0, 3).map(task => (
-              <div key={task.id} className="flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-800 dark:text-slate-200 truncate max-w-[140px]">
+              <Link
+                key={task.id}
+                href={`/employee/tasks?taskId=${task.id}`}
+                className="group flex items-center justify-between rounded-lg px-2 py-1.5 -mx-2 text-xs transition-colors hover:bg-slate-50 dark:hover:bg-[#1a1d25]"
+              >
+                <span className="font-medium text-slate-800 group-hover:text-indigo-600 dark:text-slate-200 dark:group-hover:text-indigo-400 truncate max-w-[155px] transition-colors">
                   {task.brand_name} ({task.content})
                 </span>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
-                  {new Date(task.due_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                  <span>{new Date(task.due_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span>
+                  <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-indigo-500" />
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         )}

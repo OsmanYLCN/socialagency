@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Video,
   Building2,
+  Wallet,
   FileImage,
   ChevronLeft,
 } from 'lucide-react'
@@ -34,7 +35,8 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
     { label: 'Çalışanlar', href: '/agency/employees', icon: UserCheck },
     { label: 'Görev Yönetimi', href: '/agency/tasks', icon: CheckSquare },
     { label: 'İçerik Planı', href: '/agency/content', icon: Calendar },
-    { label: 'Ajans & Finans', href: '/agency/organization', icon: Building2 },
+    { label: 'Finans Yönetimi', href: '/agency/finance', icon: Wallet },
+    { label: 'Ajans Bilgileri', href: '/agency/organization', icon: Building2 },
     { label: 'Mesajlar', href: '/agency/messages', icon: MessageSquare },
     { label: 'Toplantılar', href: '/agency/meetings', icon: Video },
   ],

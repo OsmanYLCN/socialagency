@@ -468,3 +468,55 @@ export async function terminateOtherSessionsAction(): Promise<{
     return { success: false, error: msg }
   }
 }
+
+// Kullanıcının bildirim, bölge ve çalışma alanı tercihlerini sunucuda (user_metadata.user_settings) saklar
+export async function saveUserSettingsToServerAction(
+  settingsPayload: Record<string, unknown>
+): Promise<{ success: boolean; error?: string }> {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    return { success: false, error: 'Oturum bulunamadı.' }
+  }
+
+  try {
+    const serviceClient = getServiceClient()
+    const { data: existing } = await serviceClient.auth.admin.getUserById(user.id)
+    const currentMeta =
+      existing?.user?.user_metadata && typeof existing.user.user_metadata === 'object'
+        ? existing.user.user_metadata
+        : {}
+
+    const { error } = await serviceClient.auth.admin.updateUserById(user.id, {
+      user_metadata: {
+        ...currentMeta,
+        user_settings: settingsPayload,
+      },
+    })
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return { success: true }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Tercihler kaydedilemedi.'
+    return { success: false, error: msg }
+  }
+}
+
+// Kullanıcının sunucuda kayıtlı tercihlerini getirir
+export async function getUserSettingsFromServerAction(): Promise<Record<string, unknown> | null> {
+  const user = await getAuthenticatedUser()
+  if (!user) return null
+
+  try {
+    const serviceClient = getServiceClient()
+    const { data } = await serviceClient.auth.admin.getUserById(user.id)
+    const saved = data?.user?.user_metadata?.user_settings
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      return saved as Record<string, unknown>
+    }
+    return null
+  } catch {
+    return null
+  }
+}

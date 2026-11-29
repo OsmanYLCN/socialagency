@@ -4,12 +4,11 @@ import { requireAgencyOwner } from '@/lib/auth'
 import {
   OrganizationClientView,
   type AgencyDetailsDTO,
-  type TransactionDTO,
 } from './_components/OrganizationClientView'
 
 export const metadata: Metadata = {
-  title: 'Ajans Bilgileri & Finans – SMAUP',
-  description: 'Ajansınızın kurumsal profilini, iletişim kayıtlarını ve finansal nakit akışını yönetin.',
+  title: 'Ajans Bilgileri – SMAUP',
+  description: 'Ajansınızın kurumsal profilini, vergi dairesi bilgilerini ve iletişim kayıtlarını yönetin.',
 }
 
 function getSocialString(social: Record<string, unknown>, key: string): string {
@@ -21,33 +20,12 @@ export default async function AgencyOrganizationPage() {
   const owner = await requireAgencyOwner()
   const agencyId = owner.agencyId
 
-  const [agency, brands, employees, transactionsRaw] = await Promise.all([
+  const [agency, employeesCount] = await Promise.all([
     prisma.agencies.findUnique({
       where: { id: agencyId },
     }),
-    prisma.brands.findMany({
-      where: { agency_id: agencyId },
-      select: {
-        id: true,
-        name: true,
-        monthly_fee: true,
-        profiles: { where: { role: 'customer' }, select: { is_active: true } },
-      },
-    }),
-    prisma.profiles.findMany({
+    prisma.profiles.count({
       where: { agency_id: agencyId, role: 'employee' },
-      select: {
-        id: true,
-        first_name: true,
-        last_name: true,
-        salary: true,
-        is_active: true,
-      },
-    }),
-    prisma.transactions.findMany({
-      where: { agency_id: agencyId },
-      orderBy: [{ transaction_date: 'desc' }, { created_at: 'desc' }],
-      take: 50,
     }),
   ])
 
@@ -65,7 +43,7 @@ export default async function AgencyOrganizationPage() {
     contactEmail: agency?.contact_email ?? owner.email ?? '',
     contactPhone: agency?.contact_phone ?? '',
     establishedYear: agency?.established_year ?? null,
-    employeeCount: agency?.employee_count ?? employees.length,
+    employeeCount: agency?.employee_count ?? employeesCount,
     workModel: agency?.work_model ?? null,
     address: agency?.address ?? '',
     mapsUrl: agency?.maps_url ?? '',
@@ -79,52 +57,9 @@ export default async function AgencyOrganizationPage() {
     description: getSocialString(socialObj, 'description'),
   }
 
-  // Sabit aylık sözleşmeli marka geliri ve aktif personel bordro yükü
-  const monthlyContractRevenue = brands.reduce((sum, b) => sum + Number(b.monthly_fee ?? 0), 0)
-  const monthlyPayrollExpense = employees
-    .filter((e) => e.is_active !== false)
-    .reduce((sum, e) => sum + Number(e.salary ?? 0), 0)
-
-  const transactions: TransactionDTO[] = transactionsRaw.map((tr) => ({
-    id: tr.id,
-    type: tr.type,
-    category: tr.category,
-    amount: Number(tr.amount),
-    description: tr.description,
-    transactionDate: tr.transaction_date.toISOString().slice(0, 10),
-    createdAt: tr.created_at?.toISOString() ?? '',
-  }))
-
-  const extraIncome = transactions
-    .filter((t) => t.type === 'income')
-    .reduce((sum, t) => sum + t.amount, 0)
-  const extraExpense = transactions
-    .filter((t) => t.type === 'expense')
-    .reduce((sum, t) => sum + t.amount, 0)
-
-  const totalRevenue = monthlyContractRevenue + extraIncome
-  const totalExpenses = monthlyPayrollExpense + extraExpense
-  const netProfit = totalRevenue - totalExpenses
-  const profitMarginPct = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 0
-
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      <OrganizationClientView
-        agency={agencyDetails}
-        transactions={transactions}
-        financialSummary={{
-          monthlyContractRevenue,
-          monthlyPayrollExpense,
-          extraIncome,
-          extraExpense,
-          totalRevenue,
-          totalExpenses,
-          netProfit,
-          profitMarginPct,
-          activeBrandsCount: brands.length,
-          activeEmployeesCount: employees.filter((e) => e.is_active !== false).length,
-        }}
-      />
+      <OrganizationClientView agency={agencyDetails} />
     </div>
   )
 }

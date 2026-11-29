@@ -180,6 +180,18 @@ export function AgencyActionButtons({ brands = [], employees = [] }: ActionButto
                 />
               </div>
 
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  İçerik / Referans Linki <span className="font-normal text-slate-400">(İsteğe Bağlı)</span>
+                </label>
+                <input
+                  type="url"
+                  name="content_url"
+                  placeholder="https://drive.google.com/... veya https://figma.com/..."
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:ring-indigo-950/40"
+                />
+              </div>
+
               <div className="mt-6 flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"

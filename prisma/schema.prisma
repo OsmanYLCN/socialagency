@@ -512,8 +512,11 @@ model agencies {
   social_media     Json?            @default("{}")
   created_at       DateTime?        @default(now()) @db.Timestamptz(6)
   brands           brands[]
+  invoices         invoices[]
+  payroll_records  payroll_records[]
   profiles         profiles[]
   tasks            tasks[]
+  tax_records      tax_records[]
   transactions     transactions[]
 
   @@schema("public")
@@ -528,8 +531,10 @@ model brands {
   monthly_fee       Decimal?            @default(0) @db.Decimal(10, 2)
   agencies          agencies            @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   content_templates content_templates[]
+  invoices          invoices[]
   profiles          profiles[]
   tasks             tasks[]
+  transactions      transactions[]
 
   @@schema("public")
 }
@@ -581,12 +586,14 @@ model profiles {
   created_at    DateTime?       @default(now()) @db.Timestamptz(6)
   salary        Decimal?        @default(0) @db.Decimal(10, 2)
   avatar_url    String?
-  notifications notifications[]
-  agencies      agencies?       @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  brands        brands?         @relation(fields: [brand_id], references: [id], onUpdate: NoAction)
-  users         users           @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  task_comments task_comments[]
-  tasks         tasks[]
+  notifications   notifications[]
+  payroll_records payroll_records[]
+  agencies        agencies?         @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  brands          brands?           @relation(fields: [brand_id], references: [id], onUpdate: NoAction)
+  users           users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  task_comments   task_comments[]
+  tasks           tasks[]
+  transactions    transactions[]
 
   @@index([agency_id])
   @@index([brand_id])
@@ -650,17 +657,129 @@ model tasks {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoices {
+  id                      String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  agency_id               String                  @db.Uuid
+  brand_id                String?                 @db.Uuid
+  direction               invoice_direction       @default(outgoing)
+  invoice_number          String                  @db.VarChar(64)
+  title                   String                  @db.VarChar(255)
+  counterparty_name       String                  @db.VarChar(255)
+  counterparty_tax_office String?                 @db.VarChar(150)
+  counterparty_tax_id     String?                 @db.VarChar(50)
+  subtotal                Decimal                 @default(0) @db.Decimal(12, 2)
+  tax_rate                Int                     @default(20)
+  tax_amount              Decimal                 @default(0) @db.Decimal(12, 2)
+  withholding_amount      Decimal                 @default(0) @db.Decimal(12, 2)
+  total_amount            Decimal                 @default(0) @db.Decimal(12, 2)
+  status                  invoice_status          @default(pending)
+  issue_date              DateTime                @db.Date
+  due_date                DateTime                @db.Date
+  paid_at                 DateTime?               @db.Timestamptz(6)
+  payment_method          finance_payment_method? @default(bank_transfer)
+  billing_period          String?                 @db.VarChar(20)
+  notes                   String?
+  document_url            String?
+  created_at              DateTime?               @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime?               @default(now()) @db.Timestamptz(6)
+  agencies                agencies                @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  brands                  brands?                 @relation(fields: [brand_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  transactions            transactions[]
+
+  @@index([agency_id])
+  @@index([brand_id])
+  @@index([status])
+  @@index([due_date])
+  @@index([issue_date])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payroll_records {
+  id               String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  agency_id        String                  @db.Uuid
+  employee_id      String                  @db.Uuid
+  period_year      Int
+  period_month     Int
+  base_salary      Decimal                 @default(0) @db.Decimal(12, 2)
+  bonus_amount     Decimal                 @default(0) @db.Decimal(12, 2)
+  deduction_amount Decimal                 @default(0) @db.Decimal(12, 2)
+  employer_tax_sgk Decimal                 @default(0) @db.Decimal(12, 2)
+  net_payable      Decimal                 @default(0) @db.Decimal(12, 2)
+  status           payroll_status          @default(pending)
+  paid_at          DateTime?               @db.Timestamptz(6)
+  payment_method   finance_payment_method? @default(bank_transfer)
+  note             String?
+  created_at       DateTime?               @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime?               @default(now()) @db.Timestamptz(6)
+  agencies         agencies                @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profiles         profiles                @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  transactions     transactions[]
+
+  @@unique([agency_id, employee_id, period_year, period_month], map: "payroll_records_agency_emp_period_key")
+  @@index([agency_id])
+  @@index([employee_id])
+  @@index([agency_id, period_year, period_month], map: "payroll_records_period_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tax_records {
+  id             String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  agency_id      String                  @db.Uuid
+  tax_type       tax_record_type
+  period_label   String                  @db.VarChar(100)
+  due_date       DateTime                @db.Date
+  amount         Decimal                 @default(0) @db.Decimal(12, 2)
+  status         tax_record_status       @default(pending)
+  paid_at        DateTime?               @db.Timestamptz(6)
+  payment_method finance_payment_method? @default(bank_transfer)
+  reference_no   String?                 @db.VarChar(100)
+  notes          String?
+  created_at     DateTime?               @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime?               @default(now()) @db.Timestamptz(6)
+  agencies       agencies                @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  transactions   transactions[]
+
+  @@index([agency_id])
+  @@index([due_date])
+  @@index([status])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model transactions {
-  id               String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  agency_id        String               @db.Uuid
+  id               String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  agency_id        String                  @db.Uuid
+  brand_id         String?                 @db.Uuid
+  employee_id      String?                 @db.Uuid
+  invoice_id       String?                 @db.Uuid
+  payroll_id       String?                 @db.Uuid
+  tax_record_id    String?                 @db.Uuid
   type             transaction_type
   category         transaction_category
-  amount           Decimal              @db.Decimal(12, 2)
+  status           transaction_status      @default(completed)
+  amount           Decimal                 @db.Decimal(12, 2)
+  tax_rate         Int                     @default(0)
+  tax_amount       Decimal                 @default(0) @db.Decimal(12, 2)
+  payment_method   finance_payment_method? @default(bank_transfer)
+  is_recurring     Boolean                 @default(false)
   description      String?
-  transaction_date DateTime             @db.Date
-  created_at       DateTime?            @default(now()) @db.Timestamptz(6)
-  agencies         agencies             @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  transaction_date DateTime                @db.Date
+  created_at       DateTime?               @default(now()) @db.Timestamptz(6)
+  agencies         agencies                @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  brands           brands?                 @relation(fields: [brand_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  profiles         profiles?               @relation(fields: [employee_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  invoices         invoices?               @relation(fields: [invoice_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  payroll_records  payroll_records?        @relation(fields: [payroll_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tax_records      tax_records?            @relation(fields: [tax_record_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
   @@index([agency_id])
+  @@index([brand_id])
+  @@index([employee_id])
+  @@index([invoice_id])
+  @@index([payroll_id])
+  @@index([tax_record_id])
   @@index([transaction_date])
   @@schema("public")
 }
@@ -791,6 +910,10 @@ enum transaction_category {
   client_payment
   software_tool
   office
+  marketing_ads
+  freelance_subcontractor
+  tax_payment
+  equipment
   other
 
   @@schema("public")
@@ -799,6 +922,66 @@ enum transaction_category {
 enum transaction_type {
   income
   expense
+
+  @@schema("public")
+}
+
+enum invoice_direction {
+  outgoing
+  incoming
+
+  @@schema("public")
+}
+
+enum invoice_status {
+  draft
+  pending
+  paid
+  overdue
+  cancelled
+
+  @@schema("public")
+}
+
+enum payroll_status {
+  pending
+  paid
+
+  @@schema("public")
+}
+
+enum tax_record_type {
+  kdv
+  muhtasar_stopaj
+  sgk_prim
+  gecici_vergi
+  kurumlar_gelir
+  damga_vergisi
+  other
+
+  @@schema("public")
+}
+
+enum tax_record_status {
+  pending
+  paid
+  overdue
+
+  @@schema("public")
+}
+
+enum finance_payment_method {
+  bank_transfer
+  credit_card
+  cash
+  other
+
+  @@schema("public")
+}
+
+enum transaction_status {
+  completed
+  pending
 
   @@schema("public")
 }

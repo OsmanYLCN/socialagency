@@ -1,7 +1,13 @@
-import { Bell, MessageSquare, RotateCcw, CheckCircle2, Info } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Bell, MessageSquare, RotateCcw, CheckCircle2, Info, ArrowUpRight } from 'lucide-react'
+import { markNotificationAsReadAction } from '@/app/actions/notifications'
 
 interface NotificationItem {
   id: string
+  task_id?: string | null
   message: string
   type: string
   created_at: Date | string | null
@@ -39,6 +45,21 @@ function getNotificationIcon(type: string) {
 }
 
 export function EmployeeRecentNotifications({ notifications }: EmployeeRecentNotificationsProps) {
+  const router = useRouter()
+  const [readIds, setReadIds] = useState<Set<string>>(new Set())
+
+  const handleItemClick = (n: NotificationItem) => {
+    if (!n.is_read && !readIds.has(n.id)) {
+      setReadIds((prev) => new Set(prev).add(n.id))
+      markNotificationAsReadAction(n.id).catch(() => {})
+    }
+    if (n.task_id) {
+      router.push(`/employee/tasks?taskId=${n.task_id}`)
+    } else {
+      router.push('/employee/tasks')
+    }
+  }
+
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#272b37]">
@@ -60,25 +81,37 @@ export function EmployeeRecentNotifications({ notifications }: EmployeeRecentNot
           </p>
         </div>
       ) : (
-        <div className="mt-3 space-y-3">
-          {notifications.map((n) => (
-            <div
-              key={n.id}
-              className="flex items-start gap-3 rounded-xl border border-slate-100/80 bg-slate-50/50 p-2.5 transition-colors dark:border-[#272b37] dark:bg-[#1a1d25]/50 hover:bg-slate-100/50 dark:hover:bg-[#202430]"
-            >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#222632] shadow-2xs border border-slate-200/60 dark:border-[#2a2f3d]">
-                {getNotificationIcon(n.type)}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
-                  {n.message}
-                </p>
-                <span className="mt-1 block text-[10px] text-slate-400 dark:text-slate-500">
-                  {formatTimeAgo(n.created_at)}
-                </span>
-              </div>
-            </div>
-          ))}
+        <div className="mt-3 space-y-2.5">
+          {notifications.map((n) => {
+            const isUnread = !n.is_read && !readIds.has(n.id)
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => handleItemClick(n)}
+                className={`group flex w-full items-start gap-3 rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+                  isUnread
+                    ? 'border-indigo-200/80 bg-indigo-50/40 hover:bg-indigo-50/80 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40'
+                    : 'border-slate-100/80 bg-slate-50/50 hover:bg-slate-100/60 dark:border-[#272b37] dark:bg-[#1a1d25]/50 dark:hover:bg-[#202430]'
+                }`}
+              >
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#222632] shadow-2xs border border-slate-200/60 dark:border-[#2a2f3d]">
+                  {getNotificationIcon(n.type)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-xs leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors ${
+                    isUnread ? 'font-bold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'
+                  }`}>
+                    {n.message}
+                  </p>
+                  <div className="mt-1 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500">
+                    <span>{formatTimeAgo(n.created_at)}</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 text-indigo-500 transition-opacity" />
+                  </div>
+                </div>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

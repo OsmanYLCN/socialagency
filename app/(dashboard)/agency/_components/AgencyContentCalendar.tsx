@@ -1,4 +1,5 @@
-import { Calendar as CalendarIcon } from 'lucide-react'
+import Link from 'next/link'
+import { Calendar as CalendarIcon, ArrowUpRight } from 'lucide-react'
 import {
   InstagramIcon,
   YoutubeIcon,
@@ -68,14 +69,19 @@ export function AgencyContentCalendar({ weekSchedule = {} }: ContentCalendarProp
 
   return (
     <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Haftalık İçerik Takvimi</h3>
           <p className="text-xs text-slate-400 dark:text-slate-400">Pazartesi&apos;den Pazar&apos;a haftalık planlanan yayın akışı ve şablonlar</p>
         </div>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:border dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-400">
-          <CalendarIcon className="h-4 w-4" />
-        </div>
+        <Link
+          href="/agency/content"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-50 hover:border-indigo-200 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-indigo-400 dark:hover:bg-indigo-950/40 shrink-0"
+        >
+          <CalendarIcon className="h-3.5 w-3.5" />
+          <span>İçerik Planını Aç</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7">
@@ -83,9 +89,10 @@ export function AgencyContentCalendar({ weekSchedule = {} }: ContentCalendarProp
           const scheduled = weekSchedule[day.num] ?? []
 
           return (
-            <div
+            <Link
               key={day.num}
-              className="flex min-h-[140px] flex-col rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3 transition-all hover:border-slate-300 hover:bg-white min-w-0 dark:border-[#272b37] dark:bg-[#14161d] dark:hover:border-[#383d4e] dark:hover:bg-[#1a1d25]"
+              href="/agency/content"
+              className="flex min-h-[140px] flex-col rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3 transition-all hover:border-indigo-300 hover:bg-white hover:shadow-xs min-w-0 dark:border-[#272b37] dark:bg-[#14161d] dark:hover:border-indigo-500/40 dark:hover:bg-[#1a1d25]"
             >
               <div className="flex items-center justify-between gap-1 border-b border-slate-200/60 pb-2 min-w-0 dark:border-[#272b37]">
                 <span className="text-xs font-bold text-slate-800 truncate dark:text-slate-200" title={day.name}>
@@ -107,7 +114,7 @@ export function AgencyContentCalendar({ weekSchedule = {} }: ContentCalendarProp
                   ))
                 )}
               </div>
-            </div>
+            </Link>
           )
         })}
       </div>

@@ -78,6 +78,7 @@ export function saveSettings(settings: UserSettings): void {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings))
     // Tüm tercihleri anında HTML sınıflarına yansıt
     applyAllPreferences(settings)
+    window.dispatchEvent(new Event('smaup-settings-changed'))
   } catch (error) {
     console.error('Ayarlar kaydedilirken hata oluştu:', error)
   }
@@ -124,9 +125,88 @@ export function applyAnimationPreference(animations: boolean): void {
   }
 }
 
+// Dil tercihini HTML lang özniteliğine yansıtır
+export function applyLanguagePreference(language: LanguageMode): void {
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = language === 'en' ? 'en' : 'tr'
+}
+
 // Tüm tercihleri tek seferde HTML elementine uygular
 export function applyAllPreferences(settings: UserSettings): void {
   applyThemePreference(settings.theme)
   applyDensityPreference(settings.density)
   applyAnimationPreference(settings.animations)
+  applyLanguagePreference(settings.language)
+}
+
+// Kullanıcının saat dilimi ve tarih formatı tercihine göre tarih biçimlendirir
+export function formatDateWithSettings(
+  dateInput: Date | string | null | undefined,
+  customSettings?: UserSettings
+): string {
+  if (!dateInput) return '-'
+  const settings = customSettings ?? getSavedSettings()
+  const rawStr = typeof dateInput === 'string' ? dateInput : dateInput.toISOString()
+
+  let year = ''
+  let month = ''
+  let day = ''
+
+  // Saf YYYY-MM-DD tarihlerinde gün kayması olmaması için doğrudan parçala
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawStr)) {
+    ;[year, month, day] = rawStr.split('-')
+  } else {
+    const dt = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
+    if (Number.isNaN(dt.getTime())) return '-'
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: settings.timezone || 'Europe/Istanbul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(dt)
+      year = parts.find((p) => p.type === 'year')?.value ?? String(dt.getFullYear())
+      month = parts.find((p) => p.type === 'month')?.value ?? String(dt.getMonth() + 1).padStart(2, '0')
+      day = parts.find((p) => p.type === 'day')?.value ?? String(dt.getDate()).padStart(2, '0')
+    } catch {
+      year = String(dt.getFullYear())
+      month = String(dt.getMonth() + 1).padStart(2, '0')
+      day = String(dt.getDate()).padStart(2, '0')
+    }
+  }
+
+  switch (settings.dateFormat) {
+    case 'YYYY-MM-DD':
+      return `${year}-${month}-${day}`
+    case 'MM/DD/YYYY':
+      return `${month}/${day}/${year}`
+    case 'DD.MM.YYYY':
+    default:
+      return `${day}.${month}.${year}`
+  }
+}
+
+// Yeni bildirim geldiğinde hafif bir Web Audio API uyarı sesi çalar
+export function playNotificationSound(): void {
+  if (typeof window === 'undefined') return
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime)
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1)
+    gain.gain.setValueAtTime(0.08, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.35)
+  } catch {
+    // Tarayıcı otomatik ses politikası engellerse sessizce geç
+  }
 }
