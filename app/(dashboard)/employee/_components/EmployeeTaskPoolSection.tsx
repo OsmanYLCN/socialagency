@@ -102,9 +102,6 @@ export function EmployeeTaskPoolSection({ poolTasks, totalPoolCount }: EmployeeT
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Açık İş Havuzu (Ajans Görevleri)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Atama bekleyen işleri tek tıkla üzerinize alabilirsiniz
-            </p>
           </div>
         </div>
 

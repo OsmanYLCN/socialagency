@@ -159,10 +159,7 @@ export function CreateTaskModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <Plus className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Yeni İçerik Görevi Oluştur</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Ajans bünyesinde üretilecek içeriğin brief ve detaylarını tanımlayın</p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Yeni İçerik Görevi Oluştur</h2>
           </div>
           <button
             type="button"

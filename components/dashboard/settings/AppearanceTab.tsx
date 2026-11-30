@@ -93,12 +93,7 @@ export function AppearanceTab({ settings, updateSetting }: AppearanceTabProps) {
     <div className="space-y-8">
       {/* 1. Tema Seçimi */}
       <section className="space-y-3">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Teması</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Platformun genel renk temasını ve gece/gündüz görünümünü seçin.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Teması</h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {THEME_OPTIONS.map((opt) => {
@@ -125,7 +120,6 @@ export function AppearanceTab({ settings, updateSetting }: AppearanceTabProps) {
                       <Icon className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                       <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{opt.title}</p>
                     </div>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">{opt.description}</p>
                   </div>
 
                   {isSelected && (
@@ -142,12 +136,7 @@ export function AppearanceTab({ settings, updateSetting }: AppearanceTabProps) {
 
       {/* 2. Arayüz Yoğunluğu */}
       <section className="space-y-3 border-t border-slate-100 dark:border-[#272b37] pt-6">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Yoğunluğu</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Tablo ve listelerdeki satır aralıklarını ve veri sıkışıklığını ayarlayın.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Yoğunluğu</h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {DENSITY_OPTIONS.map((opt) => {

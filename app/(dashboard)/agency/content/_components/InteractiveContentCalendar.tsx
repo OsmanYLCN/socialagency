@@ -297,13 +297,13 @@ export function InteractiveContentCalendar({
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
             <CalendarDays className="h-5 w-5" />
           </div>
-          <div>
+          <div className="flex items-center gap-2.5">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {MONTH_NAMES[currentMonth]} {currentYear}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Bu ay için toplam {filteredTasks.length} planlı/üretilen görev bulunuyor
-            </p>
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums dark:bg-[#222632] dark:text-slate-300">
+              {filteredTasks.length} Görev
+            </span>
           </div>
         </div>
 
@@ -419,16 +419,13 @@ export function InteractiveContentCalendar({
         {/* Sag Alan: Secili Gun Detay Paneli (1 Kolon Genisliginde) */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4 dark:border-[#272b37] dark:bg-[#16181f]">
           {/* Panel Basligi */}
-          <div className="border-b border-slate-100 dark:border-[#272b37] pb-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Seçili Gün Detayı
-            </span>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-[#272b37] pb-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               {selectedDateFormatted}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {selectedDayTasks.length} içerik teslimatı planlandı
-            </p>
+            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums dark:bg-[#222632] dark:text-slate-300">
+              {selectedDayTasks.length}
+            </span>
           </div>
 
           {/* Secili Gune Ait Gorev Listesi */}

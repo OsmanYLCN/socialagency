@@ -123,9 +123,6 @@ export function CreateEmployeePageForm() {
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white sm:text-2xl">
             Yeni Çalışan & Personel Kaydı
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Ajans kadronuza yeni bir ekip üyesi ekleyin, görev pozisyonunu ve portal giriş yetkilerini belirleyin.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -184,7 +181,6 @@ export function CreateEmployeePageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Kişisel & İletişim Bilgileri</h2>
-              <p className="text-[11px] text-slate-400">Çalışanın kimlik ve iletişim detayları</p>
             </div>
           </div>
 
@@ -291,7 +287,6 @@ export function CreateEmployeePageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Departman & Görev Pozisyonu</h2>
-              <p className="text-[11px] text-slate-400">Ajans içi çalışma rolü ve uzmanlığı</p>
             </div>
           </div>
 
@@ -358,7 +353,6 @@ export function CreateEmployeePageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Maaş & İK Bilgileri</h2>
-              <p className="text-[11px] text-slate-400">Aylık bordro ve kurumsal kayıtlar</p>
             </div>
           </div>
 
@@ -445,7 +439,6 @@ export function CreateEmployeePageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Çalışan Giriş Hesabı</h2>
-              <p className="text-[11px] text-slate-400">Çalışanın sisteme erişeceği giriş bilgileri</p>
             </div>
           </div>
 

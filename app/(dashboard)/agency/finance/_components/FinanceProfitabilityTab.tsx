@@ -138,13 +138,10 @@ export function FinanceProfitabilityTab({
 
       {/* Müşteri & Marka Bazlı Kârlılık Tablosu */}
       <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="border-b border-slate-100 p-5 dark:border-[#272b37]">
+        <div className="border-b border-slate-100 px-5 py-4 dark:border-[#272b37]">
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Müşteri & Marka Bazlı Gelir, Tahsilat ve Net Katkı ({periodLabel})
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Her markanın sözleşme bedeli, bu dönem faturalanan/tahsil edilen tutarı, bekleyen bakiyesi ve markaya özel giderler sonrası net katkısı
-          </p>
         </div>
 
         {brandRows.length === 0 ? (

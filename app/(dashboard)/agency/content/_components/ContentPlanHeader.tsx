@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  Calendar as CalendarIcon,
   Plus,
   Sparkles,
   LayoutGrid,
@@ -31,22 +30,10 @@ export function ContentPlanHeader({
 }: ContentPlanHeaderProps) {
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-      {/* Baslik & Aciklama */}
-      <div>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
-            <CalendarIcon className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-              İçerik Planı & Strateji
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
-              Markalarınızın haftalık rutin içerik şablonlarını yönetin ve takvim üzerinde izleyin.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Baslik */}
+      <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+        İçerik Planı & Strateji
+      </h1>
 
       {/* Kontroller: Filtre, Gorunum Toggle & Aksiyon Butonlari */}
       <div className="flex flex-wrap items-center gap-3">

@@ -20,15 +20,10 @@ export function EmployeeTasksHeader({
   poolCount,
 }: EmployeeTasksHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6 dark:border-[#272b37]">
-      <div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-          Görevlerim & İş Havuzu
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Size atanan içerik üretimlerini teslim edin, revizyonları yönetin veya iş havuzundan yeni görevler alın.
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-5 dark:border-[#272b37]">
+      <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+        Görevlerim & İş Havuzu
+      </h1>
 
       <div className="flex flex-wrap items-center gap-3 shrink-0">
         {/* Tab Switcher: Bana Atananlar vs İş Havuzu */}

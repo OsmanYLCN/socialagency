@@ -149,15 +149,10 @@ export function SettingsShell({ children }: SettingsShellProps) {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-20 select-none">
       {/* Başlık Alanı */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-            Sistem Ayarları
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Arayüz görünümünü, bölgesel tercihleri ve bildirim kanallarını yapılandırın.
-          </p>
-        </div>
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5 sm:flex-row sm:items-center">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+          Sistem Ayarları
+        </h1>
 
         {/* Aksiyon Butonları */}
         <div className="flex items-center gap-2.5">
@@ -230,9 +225,8 @@ export function SettingsShell({ children }: SettingsShellProps) {
         <main className="lg:col-span-8 xl:col-span-9">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 dark:border-[#272b37] dark:bg-[#16181f]">
             {/* Sekme Başlığı */}
-            <div className="border-b border-slate-100 dark:border-[#272b37] pb-5 mb-6">
+            <div className="border-b border-slate-100 dark:border-[#272b37] pb-4 mb-6">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{activeTabMeta.label}</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{activeTabMeta.description}</p>
             </div>
 
             {/* İçerik */}

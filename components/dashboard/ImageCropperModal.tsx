@@ -154,12 +154,7 @@ export function ImageCropperModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-slate-50/60 dark:border-[#272b37] dark:bg-[#14161d]">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Fotoğrafı Konumlandır</h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Fotoğrafı sürükleyerek daireye ortalayın
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Fotoğrafı Konumlandır</h3>
           <button
             type="button"
             onClick={onClose}

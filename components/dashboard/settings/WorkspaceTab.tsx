@@ -75,12 +75,7 @@ export function WorkspaceTab({
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
             <LayoutGrid className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Görev Yönetimi Varsayılan Görünümü</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Görevler sayfasına girdiğinizde ilk açılacak görünüm türünü seçin.
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Görev Yönetimi Varsayılan Görünümü</h3>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -132,12 +127,7 @@ export function WorkspaceTab({
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
             <Calendar className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">İçerik Planı Varsayılan Görünümü</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              İçerik planlama sayfasına girdiğinizde açılacak varsayılan görünüm.
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">İçerik Planı Varsayılan Görünümü</h3>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

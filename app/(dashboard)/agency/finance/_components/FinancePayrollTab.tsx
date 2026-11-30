@@ -137,15 +137,10 @@ export function FinancePayrollTab({
   return (
     <div className="space-y-5">
       {/* Üst Dönem Bordro Üretim & Toplu Ödeme Barı */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37] dark:bg-[#16181f]">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {MONTH_NAMES_TR[selectedMonth - 1]} {selectedYear} Personel Maaş & Bordro Listesi
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Aktif {activeEmployeesCount} çalışanın baz maaş, prim, avans kesintisi, SGK işveren maliyeti ve IBAN ödeme durumunu yönetin.
-          </p>
-        </div>
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37] dark:bg-[#16181f]">
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          {MONTH_NAMES_TR[selectedMonth - 1]} {selectedYear} Personel Maaş & Bordro Listesi ({activeEmployeesCount} Çalışan)
+        </h3>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button

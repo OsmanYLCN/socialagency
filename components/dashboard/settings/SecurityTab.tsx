@@ -81,12 +81,7 @@ export function SecurityTab() {
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
             <KeyRound className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Hesap Güvenlik Durumu</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Oturum doğrulama, e-posta onayı ve JWT kriptografik erişim koruma durumu.
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Hesap Güvenlik Durumu</h3>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -142,14 +137,9 @@ export function SecurityTab() {
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <Monitor className="h-3.5 w-3.5" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Aktif Cihazlar & Açık Oturumlar ({info?.sessions.length ?? 1})
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Veritabanında hesabınıza bağlı gerçek oturum kayıtları.
-              </p>
-            </div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Aktif Cihazlar & Açık Oturumlar ({info?.sessions.length ?? 1})
+            </h3>
           </div>
 
           <button

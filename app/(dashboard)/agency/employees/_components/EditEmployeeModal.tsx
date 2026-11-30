@@ -138,10 +138,7 @@ export function EditEmployeeModal({ isOpen, employee, onClose }: EditEmployeeMod
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <User className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Çalışan & Özlük Dosyasını Düzenle</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Personelin departman, ünvan, maaş ve iletişim detaylarını güncelleyin</p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Çalışan & Özlük Dosyasını Düzenle</h3>
           </div>
           <button
             type="button"

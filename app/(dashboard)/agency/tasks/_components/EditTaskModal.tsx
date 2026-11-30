@@ -102,12 +102,9 @@ export function EditTaskModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
               <Pencil className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Görevi Düzenle</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {task.brandName} &bull; Görev detaylarını ve atamayı güncelleyin
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Görevi Düzenle — {task.brandName}
+            </h2>
           </div>
           <button
             type="button"

@@ -140,10 +140,7 @@ export function EditCustomerModal({ isOpen, brand, onClose }: EditCustomerModalP
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <Building2 className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Marka & Müşteri Dosyasını Düzenle</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Kurumsal profil, iletişim, sosyal medya ve fatura kayıtlarını güncelleyin</p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Marka & Müşteri Dosyasını Düzenle</h3>
           </div>
           <button
             type="button"

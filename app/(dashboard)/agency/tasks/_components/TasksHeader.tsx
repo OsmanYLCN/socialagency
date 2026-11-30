@@ -17,14 +17,9 @@ export function TasksHeader({
 }: TasksHeaderProps) {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div>
-        <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
-          Görev Yönetimi
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-slate-700 dark:text-slate-200">{agencyName}</span> bünyesinde üretilen tüm içerikler ve operasyonel iş akışı
-        </p>
-      </div>
+      <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
+        Görev Yönetimi
+      </h1>
 
       <div className="flex items-center gap-3">
         {/* Görünüm Değiştirici: Kanban / Liste */}

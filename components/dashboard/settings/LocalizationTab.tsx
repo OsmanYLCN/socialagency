@@ -33,12 +33,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
     <div className="space-y-8">
       {/* 1. Arayüz Dili */}
       <section className="space-y-3">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Dili</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Menülerin, butonların ve sistem etiketlerinin görüntüleneceği dili seçin.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arayüz Dili</h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Türkçe */}
@@ -55,10 +50,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-xs font-black text-red-600 border border-red-200/50 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/50">
                 TR
               </span>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Türkçe</p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-400">Varsayılan sistem dili</p>
-              </div>
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Türkçe</p>
             </div>
 
             {settings.language === 'tr' && (
@@ -82,10 +74,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-xs font-black text-blue-600 border border-blue-200/50 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/50">
                 EN
               </span>
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">English</p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-400">International English</p>
-              </div>
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">English</p>
             </div>
 
             {settings.language === 'en' && (
@@ -99,12 +88,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
 
       {/* 2. Saat Dilimi */}
       <section className="space-y-3 border-t border-slate-100 dark:border-[#272b37] pt-6">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Saat Dilimi (Timezone)</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            İçerik planlama takvimi ve görev teslim tarihleri bu saat dilimine göre hesaplanır.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Saat Dilimi (Timezone)</h3>
 
         <div className="relative max-w-md">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 dark:text-slate-500">
@@ -126,12 +110,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
 
       {/* 3. Tarih Formatı */}
       <section className="space-y-3 border-t border-slate-100 dark:border-[#272b37] pt-6">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Tarih Formatı</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Tarihlerin arayüzde nasıl gösterileceğini belirleyin.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Tarih Formatı</h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {DATE_FORMATS.map((df) => {
@@ -165,12 +144,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
 
       {/* 4. Haftanın Başlangıç Günü */}
       <section className="space-y-3 border-t border-slate-100 dark:border-[#272b37] pt-6">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Haftanın Başlangıç Günü</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            İçerik planı matrisi ve takvim görünümleri için ilk sütun günü.
-          </p>
-        </div>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Haftanın Başlangıç Günü</h3>
 
         <div className="flex items-center gap-3">
           <button

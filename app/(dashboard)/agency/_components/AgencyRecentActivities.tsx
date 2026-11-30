@@ -19,10 +19,7 @@ export function AgencyRecentActivities({ activities = [] }: RecentActivitiesProp
   return (
     <div className="w-full rounded-2xl border border-slate-200/80 bg-white dark:border-[#272b37] dark:bg-[#16181f] p-6 shadow-xs">
       <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Son Aktiviteler</h3>
-          <p className="text-xs text-slate-400 dark:text-slate-500">Ajans içi son operasyonel hareketler ve sistem bildirimleri</p>
-        </div>
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Son Aktiviteler</h3>
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
           <Clock className="h-4 w-4" />
         </div>

@@ -202,11 +202,8 @@ export function UserProfileModal({
         className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 dark:border-[#272b37] dark:bg-[#16181f]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4.5 bg-slate-50/50 dark:border-[#272b37] dark:bg-[#14161d]">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Hesap & Profil Yönetimi</h2>
-            <p className="text-xs text-slate-400">Kişisel bilgilerinizi ve güvenlik tercihlerinizi güncelleyin</p>
-          </div>
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50 dark:border-[#272b37] dark:bg-[#14161d]">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Hesap & Profil Yönetimi</h2>
           <button
             type="button"
             onClick={onClose}

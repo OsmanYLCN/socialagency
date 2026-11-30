@@ -81,10 +81,7 @@ export function AgencyChartsRow({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white dark:border-[#272b37] dark:bg-[#16181f] p-6 shadow-xs">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Aylık Müşteri Artışı</h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Son 6 aylık marka büyüme ivmesi</p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Aylık Müşteri Artışı</h3>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
             <TrendingUp className="h-4 w-4" />
           </div>
@@ -143,10 +140,7 @@ export function AgencyChartsRow({
 
       <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white dark:border-[#272b37] dark:bg-[#16181f] p-6 shadow-xs">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Görev Tamamlama Oranı</h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Bu ayki hedeflenen işlerin durumu</p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Görev Tamamlama Oranı</h3>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
             <CheckCircle className="h-4 w-4" />
           </div>
@@ -207,10 +201,7 @@ export function AgencyChartsRow({
 
       <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white dark:border-[#272b37] dark:bg-[#16181f] p-6 shadow-xs">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">İçerik Dağılımı</h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500">Format bazlı tüm üretim adetleri</p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">İçerik Dağılımı</h3>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
             <PieChart className="h-4 w-4" />
           </div>

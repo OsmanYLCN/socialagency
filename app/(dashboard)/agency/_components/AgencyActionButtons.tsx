@@ -69,10 +69,7 @@ export function AgencyActionButtons({ brands = [], employees = [] }: ActionButto
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
                   <CheckSquare className="h-4 w-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Yeni Görev Ata</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Marka ve platform belirleyerek görevi planlayın</p>
-                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Yeni Görev Ata</h3>
               </div>
               <button
                 type="button"

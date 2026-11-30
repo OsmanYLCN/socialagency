@@ -287,21 +287,10 @@ export function FinanceClientView({
   return (
     <div className="space-y-6">
       {/* Üst Başlık & Hızlı Aksiyon Barı */}
-      <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-[#272b37]">
-        <div>
-          <div className="mb-1.5 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/60 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-300">
-              <Wallet className="h-3.5 w-3.5" />
-              Finans & Muhasebe Merkezi
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
-            {agencyProfile.name} — Finans Yönetimi
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Müşteri faturalarını, personel maaş bordrolarını, KDV/stopaj yükümlülüklerini ve gerçek zamanlı nakit kârlılığını yönetin.
-          </p>
-        </div>
+      <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 lg:flex-row lg:items-center lg:justify-between dark:border-[#272b37]">
+        <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+          {agencyProfile.name} — Finans Yönetimi
+        </h1>
 
         {/* Hızlı Ekleme & Dışa Aktarma Butonları */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">

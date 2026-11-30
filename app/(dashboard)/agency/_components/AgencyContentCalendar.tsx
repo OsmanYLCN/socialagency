@@ -70,10 +70,7 @@ export function AgencyContentCalendar({ weekSchedule = {} }: ContentCalendarProp
   return (
     <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Haftalık İçerik Takvimi</h3>
-          <p className="text-xs text-slate-400 dark:text-slate-400">Pazartesi&apos;den Pazar&apos;a haftalık planlanan yayın akışı ve şablonlar</p>
-        </div>
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Haftalık İçerik Takvimi</h3>
         <Link
           href="/agency/content"
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-50 hover:border-indigo-200 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-indigo-400 dark:hover:bg-indigo-950/40 shrink-0"

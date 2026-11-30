@@ -156,9 +156,6 @@ export function CreateInvoiceModal({
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Yeni Fatura Kaydı Oluştur
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Müşteriye kesilen satış veya tedarikçiden gelen alış faturasını kaydedin
-              </p>
             </div>
           </div>
           <button
@@ -634,14 +631,9 @@ export function PrintableInvoiceModal({
     >
       <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#272b37] dark:bg-[#16181f]">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Fatura Belge Önizlemesi
-            </span>
-            <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
-              #{invoice.invoiceNumber} — {invoice.counterpartyName}
-            </h3>
-          </div>
+          <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
+            #{invoice.invoiceNumber} — {invoice.counterpartyName}
+          </h3>
           <button
             type="button"
             onClick={onClose}
@@ -784,14 +776,9 @@ export function CreateTransactionModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <Wallet className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Yeni Gelir / Gider Hareketi
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Yazılım, kira, reklam veya ek proje tahsilatlarını kaydedin
-              </p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Yeni Gelir / Gider Hareketi
+            </h3>
           </div>
           <button
             type="button"
@@ -1045,14 +1032,9 @@ export function CreateTaxModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
               <Landmark className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Vergi & SGK Tahakkuku Ekle
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Beyanname veya SGK prim ödemesini son vade tarihiyle kaydedin
-              </p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Vergi & SGK Tahakkuku Ekle
+            </h3>
           </div>
           <button
             type="button"
@@ -1261,14 +1243,9 @@ export function EditPayrollModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
               <Users className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Bordro Düzenle — {record.employeeName}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {MONTH_NAMES_TR[record.periodMonth - 1]} {record.periodYear} Maaş, Prim & Kesinti
-              </p>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Bordro Düzenle — {record.employeeName} ({MONTH_NAMES_TR[record.periodMonth - 1]} {record.periodYear})
+            </h3>
           </div>
           <button
             type="button"

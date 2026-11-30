@@ -81,18 +81,13 @@ export function AgencyQuickApprovalQueue({ tasks }: AgencyQuickApprovalQueueProp
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
             <AlertCircle className="h-5 w-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Hızlı Onay Masası
-              </h3>
-              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
-                {tasks.length} Bekleyen Teslim
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Ekip üyelerinin teslim ettiği içerik bağlantılarını inceleyin, tek tıkla onaylayın veya revizyon talep edin.
-            </p>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Hızlı Onay Masası
+            </h3>
+            <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+              {tasks.length} Bekleyen Teslim
+            </span>
           </div>
         </div>
 

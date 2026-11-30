@@ -118,9 +118,6 @@ export function CreateCustomerPageForm() {
           <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Yeni Müşteri & Marka Kaydı
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Global standartlarda kurumsal marka profili, yetkili bilgileri ve müşteri portal hesabı oluşturun.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -179,7 +176,6 @@ export function CreateCustomerPageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Marka & Şirket Profili</h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">Markanın kurumsal kimlik bilgileri</p>
             </div>
           </div>
 
@@ -284,7 +280,6 @@ export function CreateCustomerPageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Yetkili & İletişim</h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">Marka tarafındaki muhatap kişi bilgileri</p>
             </div>
           </div>
 
@@ -337,7 +332,6 @@ export function CreateCustomerPageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Finans & Fatura</h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">Aylık hizmet bedeli ve kurumsal fatura detayları</p>
             </div>
           </div>
 
@@ -433,7 +427,6 @@ export function CreateCustomerPageForm() {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Müşteri Giriş Hesabı</h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">Müşterinin panele giriş yapacağı kimlik bilgileri</p>
             </div>
           </div>
 

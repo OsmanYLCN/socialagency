@@ -57,12 +57,7 @@ export function NotificationTab({ settings, updateSetting }: NotificationTabProp
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
             <Mail className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">E-posta Bildirimleri</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Hangi durumlarda e-posta adresinize anlık bildirim gönderileceğini seçin.
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">E-posta Bildirimleri</h3>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white divide-y divide-slate-100 dark:border-[#272b37] dark:bg-[#16181f] dark:divide-[#272b37] overflow-hidden shadow-xs">
@@ -108,12 +103,7 @@ export function NotificationTab({ settings, updateSetting }: NotificationTabProp
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
             <Volume2 className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Uygulama İçi ve Masaüstü Bildirimleri</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tarayıcı açıkken sesli ve görsel bildirimlerin nasıl davranacağını belirleyin.
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Uygulama İçi ve Masaüstü Bildirimleri</h3>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white divide-y divide-slate-100 dark:border-[#272b37] dark:bg-[#16181f] dark:divide-[#272b37] overflow-hidden shadow-xs">

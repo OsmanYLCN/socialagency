@@ -252,15 +252,10 @@ export function FinanceOverviewTab({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Sol 2 Kolon: 6 Aylık Gelir vs Gider Trendi */}
         <div className="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 dark:border-[#272b37]">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                6 Aylık Nakit Akışı (Gelir vs Gider)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Gerçekleşen aylık tahsilatlar ile personel, vergi ve operasyon giderlerinin karşılaştırması
-              </p>
-            </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              6 Aylık Nakit Akışı (Gelir vs Gider)
+            </h3>
             <div className="flex items-center gap-4 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
@@ -314,13 +309,10 @@ export function FinanceOverviewTab({
 
         {/* Sağ 1 Kolon: Gider Kalemleri Dağılımı */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="border-b border-slate-100 pb-4 dark:border-[#272b37]">
+          <div className="border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Gider Dağılımı ({periodLabel})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ödenen giderlerin kategorilere göre ağırlığı
-            </p>
           </div>
 
           {categoryBreakdown.length === 0 ? (

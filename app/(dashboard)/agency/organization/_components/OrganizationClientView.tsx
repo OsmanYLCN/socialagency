@@ -60,21 +60,10 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
   return (
     <div className="space-y-6">
       {/* Üst Başlık ve Finans Kısayolu */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-center dark:border-[#272b37]">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 border border-indigo-200/60 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-900/50">
-              <Building2 className="h-3.5 w-3.5" />
-              Kurumsal Yönetim Merkezi
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-            {agency.name} — Ajans Bilgileri
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Ajansınızın resmi ünvanını, vergi dairesi/VKN kayıtlarını, merkez ofis adresini ve kurumsal sosyal medya hesaplarını düzenleyin.
-          </p>
-        </div>
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center dark:border-[#272b37]">
+        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+          {agency.name} — Ajans Bilgileri
+        </h1>
 
         <Link
           href="/agency/finance"
@@ -107,13 +96,10 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
           <div className="space-y-6 lg:col-span-2">
             {/* 1. Kurumsal Kimlik */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-5 dark:border-[#272b37] dark:bg-[#16181f]">
-              <div className="border-b border-slate-100 pb-4 dark:border-[#272b37]">
+              <div className="border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Kurumsal Kimlik & Operasyon Yapısı
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Ajansınızın temel ünvanı, çalışma modeli ve uzmanlık alanı.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -224,13 +210,10 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
 
             {/* 2. İletişim & Adres Bilgileri */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-5 dark:border-[#272b37] dark:bg-[#16181f]">
-              <div className="border-b border-slate-100 pb-4 dark:border-[#272b37]">
+              <div className="border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   İletişim, Merkez Ofis Adresi & Lokasyon
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Müşteri sözleşmeleri, faturalar ve resmi yazışmalarda kullanılan iletişim kayıtları.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -304,13 +287,10 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
           {/* Sağ 1 Kolon: Dijital Varlıklar & Vergi Kayıtları */}
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4 dark:border-[#272b37] dark:bg-[#16181f]">
-              <div className="border-b border-slate-100 pb-4 dark:border-[#272b37]">
+              <div className="border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Dijital Varlıklar & Sosyal Medya
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Ajansınızın web ve sosyal medya profilleri.
-                </p>
               </div>
 
               <div>
@@ -363,13 +343,10 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4 dark:border-[#272b37] dark:bg-[#16181f]">
-              <div className="border-b border-slate-100 pb-4 dark:border-[#272b37]">
+              <div className="border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Vergi & Resmi Fatura Bilgileri
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Yazdırılabilir fatura özetlerinde kullanılan ajans vergi kayıtları.
-                </p>
               </div>
 
               <div>

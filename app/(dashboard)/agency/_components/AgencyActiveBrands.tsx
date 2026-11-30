@@ -17,12 +17,7 @@ export function AgencyActiveBrands({ brands = [] }: ActiveBrandsProps) {
   return (
     <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
       <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Aktif Müşteriler</h3>
-          <p className="text-xs text-slate-400 dark:text-slate-400">
-            Ajans bünyesinde yönetilen markalar, yetkililer ve aktif işler — karta tıklayarak markanın görevlerini filtreleyebilirsiniz
-          </p>
-        </div>
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Aktif Müşteriler</h3>
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 tabular-nums dark:border dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300">
             {brands.length} Marka

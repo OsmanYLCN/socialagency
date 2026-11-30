@@ -154,10 +154,7 @@ export function GenerateTasksModal({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
               <Sparkles className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Haftalık Görevleri Üret</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Rutin şablonlardan tek tıkla operasyonel görevler açın</p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Haftalık Görevleri Üret</h2>
           </div>
           <button
             type="button"

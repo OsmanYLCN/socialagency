@@ -93,15 +93,10 @@ export function EmployeeActiveTasksList({ tasks, onOpenTaskModal }: EmployeeActi
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-5 dark:border-[#272b37]">
-        <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-            Aktif Görevlerim & Üretim Akışı
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Üzerinize atanmış açık ve revizyon bekleyen işlerin güncel listesi
-          </p>
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 dark:border-[#272b37]">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          Aktif Görevlerim & Üretim Akışı
+        </h2>
 
         {/* Tab filtreleri */}
         <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-[#1a1d25]">

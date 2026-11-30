@@ -148,15 +148,10 @@ export function FinanceInvoicesTab({
   return (
     <div className="space-y-5">
       {/* Üst Akıllı Otomasyon & Özet Barı */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-indigo-200/70 bg-indigo-50/40 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-900/40 dark:bg-indigo-950/20">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Aylık Sözleşme Faturalarını Otomatik Üret ({MONTH_NAMES_TR[selectedMonth - 1]} {selectedYear})
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            Aktif müşterilerinizin aylık sözleşme ücretlerinden (`monthly_fee` + %20 KDV) bu dönemin satış faturalarını tek tıkla oluşturur.
-          </p>
-        </div>
+      <div className="flex flex-col gap-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-900/40 dark:bg-indigo-950/20">
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          Aylık Sözleşme Faturalarını Otomatik Üret ({MONTH_NAMES_TR[selectedMonth - 1]} {selectedYear})
+        </h3>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"

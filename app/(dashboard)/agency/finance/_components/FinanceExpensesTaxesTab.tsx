@@ -140,15 +140,10 @@ export function FinanceExpensesTaxesTab({
     <div className="space-y-6">
       {/* 1. ÜST BÖLÜM: CANLI KDV DENGESİ KARTLARI */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 dark:border-[#272b37]">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Canlı KDV Mahsup Özeti ({periodLabel})
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Dönem içi kesilen satış faturaları ile gider fişleri/faturalarındaki KDV tutarlarından otomatik hesaplanır.
-            </p>
-          </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3.5 dark:border-[#272b37]">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Canlı KDV Mahsup Özeti ({periodLabel})
+          </h3>
           <button
             type="button"
             onClick={onOpenCreateTax}
@@ -203,17 +198,12 @@ export function FinanceExpensesTaxesTab({
 
       {/* 2. VERGİ & SGK TAHAKKUK LİSTESİ */}
       <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="flex items-center justify-between border-b border-slate-100 p-5 dark:border-[#272b37]">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-[#272b37]">
           <div className="flex items-center gap-2">
             <Landmark className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Vergi & SGK Beyan / Ödeme Takvimi ({taxRecords.length})
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                KDV, Muhtasar/Stopaj, SGK Primi, Geçici ve Kurumlar vergisi tahakkukları
-              </p>
-            </div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Vergi & SGK Beyan / Ödeme Takvimi ({taxRecords.length})
+            </h3>
           </div>
         </div>
 
@@ -327,15 +317,10 @@ export function FinanceExpensesTaxesTab({
 
       {/* 3. ALT BÖLÜM: DETAYLI GELİR & GİDER DEFTERİ (TRANSACTIONS) */}
       <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37]">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Nakit Akışı & Operasyonel Gider Defteri ({filteredTransactions.length})
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Yazılım abonelikleri, ofis/kira, reklam harcamaları, taşeron ödemeleri ve otomatik yansıyan tüm hareketler
-            </p>
-          </div>
+        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37]">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Nakit Akışı & Operasyonel Gider Defteri ({filteredTransactions.length})
+          </h3>
           <button
             type="button"
             onClick={() => onOpenCreateTransaction('expense')}
