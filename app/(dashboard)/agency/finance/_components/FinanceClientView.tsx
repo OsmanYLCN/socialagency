@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Wallet,
   Receipt,
@@ -232,6 +232,58 @@ export function FinanceClientView({
     { id: 'profitability', label: 'Müşteri Kârlılık Analizi', icon: BarChart3 },
   ]
 
+  // Tek satır sekme kaydırma ve sağ/sol ok görünürlüğü kontrolü
+  const tabsScrollRef = useRef<HTMLDivElement>(null)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+
+  const checkTabsOverflow = useCallback(() => {
+    const el = tabsScrollRef.current
+    if (!el) return
+    setCanScrollLeft(el.scrollLeft > 4)
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+  }, [])
+
+  useEffect(() => {
+    const el = tabsScrollRef.current
+    if (!el) return
+    checkTabsOverflow()
+
+    const observer = new ResizeObserver(() => {
+      checkTabsOverflow()
+    })
+    observer.observe(el)
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild)
+    }
+
+    window.addEventListener('resize', checkTabsOverflow)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', checkTabsOverflow)
+    }
+  }, [checkTabsOverflow, overdueInvoicesCount, pendingPayrollCount, pendingTaxCount])
+
+  // Aktif sekme değiştiğinde kırpılmışsa görünür alana kaydır
+  useEffect(() => {
+    const el = tabsScrollRef.current
+    if (!el) return
+    const activeBtn = el.querySelector<HTMLButtonElement>(`[data-tab-id="${activeTab}"]`)
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    }
+  }, [activeTab])
+
+  const scrollTabs = (dir: 'left' | 'right') => {
+    const el = tabsScrollRef.current
+    if (!el) return
+    const step = Math.max(180, Math.round(el.clientWidth * 0.55))
+    el.scrollBy({
+      left: dir === 'left' ? -step : step,
+      behavior: 'smooth',
+    })
+  }
+
   return (
     <div className="space-y-6">
       {/* Üst Başlık & Hızlı Aksiyon Barı */}
@@ -289,45 +341,87 @@ export function FinanceClientView({
         </div>
       </div>
 
-      {/* Dönem Seçici & Sekme Menüsü */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs xl:flex-row xl:items-center xl:justify-between dark:border-[#272b37] dark:bg-[#16181f]">
-        {/* Sol: 5 Ana Sekme */}
-        <div className="flex flex-wrap items-center gap-1">
-          {TABS.map((tab) => {
-            const Icon = tab.icon
-            const isActive = activeTab === tab.id
-            return (
+      {/* Tek Satır Yatay Kaydırmalı Sekme Menüsü & Dönem Seçici */}
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white px-3 py-2.5 shadow-2xs md:flex-row md:items-center md:justify-between dark:border-[#272b37] dark:bg-[#16181f]">
+        {/* Sol: Tek Satır Yatay Kaydırmalı Sekmeler + Sağ/Sol Ok Butonları */}
+        <div className="relative flex min-w-0 flex-1 items-center">
+          {canScrollLeft && (
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-white via-white/95 to-transparent pr-5 dark:from-[#16181f] dark:via-[#16181f]/95">
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#222632] dark:hover:text-slate-100'
-                }`}
+                onClick={() => scrollTabs('left')}
+                aria-label="Sekmeleri sola kaydır"
+                title="Sola Kaydır"
+                className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 active:scale-95 cursor-pointer dark:border-[#323848] dark:bg-[#1e222d] dark:text-slate-200 dark:hover:border-indigo-500/50 dark:hover:text-indigo-400"
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-                {tab.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-black ${
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          <div
+            ref={tabsScrollRef}
+            onScroll={checkTabsOverflow}
+            onWheel={(e) => {
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && (canScrollLeft || canScrollRight)) {
+                e.currentTarget.scrollLeft += e.deltaY
+              }
+            }}
+            className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="flex w-max items-center gap-1 py-0.5">
+              {TABS.map((tab) => {
+                const Icon = tab.icon
+                const isActive = activeTab === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    data-tab-id={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#222632] dark:hover:text-slate-100'
                     }`}
                   >
-                    {tab.badge}
-                  </span>
-                )}
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                    {tab.badge !== undefined && (
+                      <span
+                        className={`inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1.5 text-[10px] leading-none font-black tabular-nums ${
+                          isActive
+                            ? 'bg-white/20 text-white'
+                            : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {canScrollRight && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-gradient-to-l from-white via-white/95 to-transparent pl-5 dark:from-[#16181f] dark:via-[#16181f]/95">
+              <button
+                type="button"
+                onClick={() => scrollTabs('right')}
+                aria-label="Sekmeleri sağa kaydır"
+                title="Sağa Kaydır"
+                className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 active:scale-95 cursor-pointer dark:border-[#323848] dark:bg-[#1e222d] dark:text-slate-200 dark:hover:border-indigo-500/50 dark:hover:text-indigo-400"
+              >
+                <ChevronRight className="h-4 w-4" />
               </button>
-            )
-          })}
+            </div>
+          )}
         </div>
 
-        {/* Sağ: Ay / Dönem Filtresi */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 xl:border-t-0 xl:pt-0 dark:border-[#272b37]">
-          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-[#272b37] dark:bg-[#1a1d25]">
+        {/* Sağ: Ay / Dönem Filtresi (Sabit Tek Satır) */}
+        <div className="flex shrink-0 items-center justify-between gap-2 whitespace-nowrap border-t border-slate-100 pt-2 sm:justify-end md:border-t-0 md:border-l md:border-slate-200/80 md:pt-0 md:pl-3 dark:border-[#272b37] dark:md:border-[#272b37]">
+          <div className="inline-flex h-9 shrink-0 items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-[#272b37] dark:bg-[#1a1d25]">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
@@ -356,7 +450,7 @@ export function FinanceClientView({
           <select
             value={periodScope}
             onChange={(e) => setPeriodScope(e.target.value as PeriodScope)}
-            className="h-8.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 outline-none cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-200"
+            className="h-9 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 outline-none cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-200"
           >
             <option value="month">Seçili Ay</option>
             <option value="quarter">Son 3 Ay</option>
