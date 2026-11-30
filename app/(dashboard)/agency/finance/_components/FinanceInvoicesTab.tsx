@@ -312,7 +312,7 @@ export function FinanceInvoicesTab({
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 max-w-[260px]">
+                      <td className="px-4 py-3.5 max-w-65">
                         <p className="font-bold text-slate-900 truncate dark:text-slate-100">
                           {inv.counterpartyName}
                         </p>

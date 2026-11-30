@@ -124,7 +124,7 @@ export function AppearanceTab({ settings, updateSetting }: AppearanceTabProps) {
 
                   {isSelected && (
                     <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                      <Check className="h-3 w-3 stroke-[3]" />
+                      <Check className="h-3 w-3 stroke-3" />
                     </div>
                   )}
                 </div>
@@ -194,7 +194,7 @@ export function AppearanceTab({ settings, updateSetting }: AppearanceTabProps) {
             onChange={(e) => updateSetting('animations', e.target.checked)}
             className="sr-only peer"
           />
-          <div className="h-6 w-11 rounded-full bg-slate-200 dark:bg-[#272b37] peer peer-checked:bg-indigo-600 after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white focus:outline-none" />
+          <div className="h-6 w-11 rounded-full bg-slate-200 dark:bg-[#272b37] peer peer-checked:bg-indigo-600 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white focus:outline-none" />
         </label>
       </section>
     </div>

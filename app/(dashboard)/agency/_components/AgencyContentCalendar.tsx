@@ -89,7 +89,7 @@ export function AgencyContentCalendar({ weekSchedule = {} }: ContentCalendarProp
             <Link
               key={day.num}
               href="/agency/content"
-              className="flex min-h-[140px] flex-col rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3 transition-all hover:border-indigo-300 hover:bg-white hover:shadow-xs min-w-0 dark:border-[#272b37] dark:bg-[#14161d] dark:hover:border-indigo-500/40 dark:hover:bg-[#1a1d25]"
+              className="flex min-h-35 flex-col rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3 transition-all hover:border-indigo-300 hover:bg-white hover:shadow-xs min-w-0 dark:border-[#272b37] dark:bg-[#14161d] dark:hover:border-indigo-500/40 dark:hover:bg-[#1a1d25]"
             >
               <div className="flex items-center justify-between gap-1 border-b border-slate-200/60 pb-2 min-w-0 dark:border-[#272b37]">
                 <span className="text-xs font-bold text-slate-800 truncate dark:text-slate-200" title={day.name}>

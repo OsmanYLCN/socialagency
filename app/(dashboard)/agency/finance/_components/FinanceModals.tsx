@@ -646,7 +646,7 @@ export function PrintableInvoiceModal({
         <div className="my-4 space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 text-xs dark:border-[#272b37] dark:bg-[#1a1d25]">
           <div className="flex justify-between">
             <span className="text-slate-500">Hizmet / Açıklama:</span>
-            <span className="font-bold text-slate-900 dark:text-slate-100 text-right max-w-[280px]">
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-right max-w-70">
               {invoice.title}
             </span>
           </div>

@@ -29,7 +29,7 @@ export function TasksKanbanColumn({
   onDeleteClick,
 }: TasksKanbanColumnProps) {
   return (
-    <div className="flex flex-col min-w-[280px] flex-1 rounded-2xl bg-slate-100/70 p-3 border border-slate-200/60 dark:bg-[#14161d] dark:border-[#272b37]">
+    <div className="flex flex-col min-w-70 flex-1 rounded-2xl bg-slate-100/70 p-3 border border-slate-200/60 dark:bg-[#14161d] dark:border-[#272b37]">
       {/* Sütun Başlığı */}
       <div className="mb-3 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">

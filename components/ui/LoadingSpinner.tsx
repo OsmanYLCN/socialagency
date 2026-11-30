@@ -38,7 +38,7 @@ export function LoadingSpinner({
 
   if (fullCenter) {
     return (
-      <div className="flex h-full w-full min-h-[160px] flex-1 items-center justify-center p-6">
+      <div className="flex h-full w-full min-h-40 flex-1 items-center justify-center p-6">
         {spinner}
       </div>
     )

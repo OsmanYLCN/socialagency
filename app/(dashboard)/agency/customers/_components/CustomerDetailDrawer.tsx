@@ -239,7 +239,7 @@ export function CustomerDetailDrawer({
                       href={meta.website.startsWith('http') ? meta.website : `https://${meta.website}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400 truncate max-w-[180px]"
+                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400 truncate max-w-45"
                     >
                       <span className="truncate">{meta.website}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" />

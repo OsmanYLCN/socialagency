@@ -56,7 +56,7 @@ export function EmployeeTasksFilterBar({
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37] dark:bg-[#16181f]">
       {/* Sol: Arama Çubuğu */}
-      <div className="relative min-w-[240px] flex-1">
+      <div className="relative min-w-60 flex-1">
         <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
         <input
           type="text"

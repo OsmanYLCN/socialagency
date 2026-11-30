@@ -278,7 +278,7 @@ export function EmployeeTaskDetailModal({
                           href={rev.previous_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-rose-600 hover:underline dark:text-rose-400 inline-flex items-center gap-1 truncate max-w-[280px]"
+                          className="text-rose-600 hover:underline dark:text-rose-400 inline-flex items-center gap-1 truncate max-w-70"
                         >
                           <ExternalLink className="h-3 w-3" />
                           <span>{rev.previous_url}</span>

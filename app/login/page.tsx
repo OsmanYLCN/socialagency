@@ -13,8 +13,8 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-[#0e1015]">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-indigo-100/40 blur-3xl dark:bg-indigo-950/20" />
-        <div className="absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-slate-200/50 blur-3xl dark:bg-[#1a1d25]/40" />
+        <div className="absolute -left-32 -top-32 h-125 w-125 rounded-full bg-indigo-100/40 blur-3xl dark:bg-indigo-950/20" />
+        <div className="absolute -bottom-32 -right-32 h-125 w-125 rounded-full bg-slate-200/50 blur-3xl dark:bg-[#1a1d25]/40" />
       </div>
 
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-10 shadow-xl shadow-slate-200/60 dark:border-[#272b37] dark:bg-[#16181f] dark:shadow-none">

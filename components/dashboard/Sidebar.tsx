@@ -111,7 +111,7 @@ export function Sidebar({ role }: SidebarProps) {
             className={`flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${
               isCollapsed
                 ? 'max-w-0 opacity-0 -translate-x-3 pointer-events-none'
-                : 'max-w-[160px] opacity-100 translate-x-0'
+                : 'max-w-40 opacity-100 translate-x-0'
             }`}
           >
             <span className="text-base font-black tracking-wider text-slate-800 dark:text-slate-100 leading-none whitespace-nowrap">
@@ -172,7 +172,7 @@ export function Sidebar({ role }: SidebarProps) {
                 className={`flex flex-1 items-center overflow-hidden pr-3 transition-all duration-300 ease-in-out ${
                   isCollapsed
                     ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none'
-                    : 'max-w-[180px] opacity-100 translate-x-0'
+                    : 'max-w-45 opacity-100 translate-x-0'
                 }`}
               >
                 <span className="truncate text-sm font-medium whitespace-nowrap">

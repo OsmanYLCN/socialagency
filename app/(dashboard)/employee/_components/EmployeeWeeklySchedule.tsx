@@ -113,7 +113,7 @@ export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
             </span>
 
             {/* Görev adet noktası */}
-            <div className="mt-1 flex items-center justify-center min-h-[16px]">
+            <div className="mt-1 flex items-center justify-center min-h-4">
               {wd.tasks.length > 0 ? (
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white shadow-xs">
                   {wd.tasks.length}
@@ -143,7 +143,7 @@ export function EmployeeWeeklySchedule({ tasks }: EmployeeWeeklyScheduleProps) {
                 href={`/employee/tasks?taskId=${task.id}`}
                 className="group flex items-center justify-between rounded-lg px-2 py-1.5 -mx-2 text-xs transition-colors hover:bg-slate-50 dark:hover:bg-[#1a1d25]"
               >
-                <span className="font-medium text-slate-800 group-hover:text-indigo-600 dark:text-slate-200 dark:group-hover:text-indigo-400 truncate max-w-[155px] transition-colors">
+                <span className="font-medium text-slate-800 group-hover:text-indigo-600 dark:text-slate-200 dark:group-hover:text-indigo-400 truncate max-w-38.75 transition-colors">
                   {task.brand_name} ({task.content})
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 shrink-0">

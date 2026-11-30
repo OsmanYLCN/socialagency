@@ -111,7 +111,7 @@ export function ResetPasswordModal({ isOpen, employee, onClose }: ResetPasswordM
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Şifre Sıfırla</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-55">
                 {fullName || employee.email} için yeni şifre tanımlayın
               </p>
             </div>

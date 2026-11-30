@@ -276,7 +276,7 @@ export function SettingsShell({ children }: SettingsShellProps) {
       {showToast && (
         <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-xl shadow-slate-900/20 backdrop-blur-md dark:bg-slate-800/95 dark:border dark:border-slate-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
-            <Check className="h-3 w-3 stroke-[3]" />
+            <Check className="h-3 w-3 stroke-3" />
           </div>
           <span className="text-xs font-medium">{toastMessage}</span>
         </div>

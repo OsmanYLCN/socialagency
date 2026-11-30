@@ -180,7 +180,7 @@ export function FinanceProfitabilityTab({
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-slate-400 block truncate max-w-[200px]">
+                      <span className="text-[11px] text-slate-400 block truncate max-w-50">
                         {row.billingTitle}
                       </span>
                     </td>

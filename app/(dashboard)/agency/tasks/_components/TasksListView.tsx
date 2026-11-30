@@ -265,7 +265,7 @@ export function TasksListView({
                     </td>
 
                     {/* 2. Marka & Brief Notu */}
-                    <td className="py-3.5 px-4 min-w-[200px] max-w-xs">
+                    <td className="py-3.5 px-4 min-w-50 max-w-xs">
                       <div className="flex flex-col">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate dark:text-slate-100 dark:group-hover:text-indigo-400">
@@ -318,7 +318,7 @@ export function TasksListView({
                             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700 shrink-0 dark:border dark:border-indigo-800/40 dark:bg-indigo-950/70 dark:text-indigo-300">
                               {task.assigneeName.slice(0, 2).toUpperCase()}
                             </div>
-                            <span className="font-medium text-slate-700 truncate max-w-[120px] dark:text-slate-200">
+                            <span className="font-medium text-slate-700 truncate max-w-30 dark:text-slate-200">
                               {task.assigneeName}
                             </span>
                           </button>

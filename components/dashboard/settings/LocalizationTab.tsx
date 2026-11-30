@@ -55,7 +55,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
 
             {settings.language === 'tr' && (
               <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white">
-                <Check className="h-3 w-3 stroke-[3]" />
+                <Check className="h-3 w-3 stroke-3" />
               </div>
             )}
           </button>
@@ -79,7 +79,7 @@ export function LocalizationTab({ settings, updateSetting }: LocalizationTabProp
 
             {settings.language === 'en' && (
               <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white">
-                <Check className="h-3 w-3 stroke-[3]" />
+                <Check className="h-3 w-3 stroke-3" />
               </div>
             )}
           </button>

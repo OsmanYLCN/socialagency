@@ -274,7 +274,7 @@ export function FinanceOverviewTab({
               const expHeight = Math.max(4, Math.round((m.expense / maxBarVal) * 150))
               return (
                 <div key={m.key} className="flex flex-col items-center gap-2 group">
-                  <div className="flex items-end justify-center gap-1.5 h-[155px] w-full">
+                  <div className="flex items-end justify-center gap-1.5 h-38.75 w-full">
                     <div
                       style={{ height: `${m.income > 0 ? incHeight : 4}px` }}
                       title={`${m.label} Gelir: ${formatTRY(m.income)}`}

@@ -19,8 +19,8 @@ export default function HomePage() {
           tabIndex={-1}
         />
 
-        <div className="pointer-events-none absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-blue-400/25 blur-3xl transition-all duration-500 group-hover/agency:scale-110" />
-        <div className="pointer-events-none absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-blue-900/40 blur-3xl transition-all duration-500 group-hover/agency:scale-110" />
+        <div className="pointer-events-none absolute -left-32 -top-32 h-125 w-125 rounded-full bg-blue-400/25 blur-3xl transition-all duration-500 group-hover/agency:scale-110" />
+        <div className="pointer-events-none absolute -bottom-32 -right-32 h-125 w-125 rounded-full bg-blue-900/40 blur-3xl transition-all duration-500 group-hover/agency:scale-110" />
 
         <div className="pointer-events-none absolute left-8 top-8 hidden md:block z-10">
           <span className="text-[11px] font-semibold tracking-[0.25em] text-blue-200/80 uppercase">
@@ -40,7 +40,7 @@ export default function HomePage() {
               href="/login"
               className="group/link inline-flex items-center gap-2 text-base sm:text-lg font-semibold text-white transition-colors hover:text-blue-100"
             >
-              <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300 group-hover/link:after:w-full">
+              <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-white after:transition-all after:duration-300 group-hover/link:after:w-full">
                 Giriş Yap
               </span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1.5" />
@@ -53,7 +53,7 @@ export default function HomePage() {
               href="/register"
               className="group/link inline-flex items-center gap-2 text-sm sm:text-base font-medium text-blue-200 transition-colors hover:text-white"
             >
-              <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-200 after:transition-all after:duration-300 group-hover/link:after:w-full">
+              <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-blue-200 after:transition-all after:duration-300 group-hover/link:after:w-full">
                 Kayıt Ol
               </span>
               <ArrowRight className="h-3.5 w-3.5 opacity-75 transition-transform duration-300 group-hover/link:translate-x-1.5 group-hover:opacity-100" />
@@ -77,7 +77,7 @@ export default function HomePage() {
         href="/login"
         className="group/client relative flex h-1/2 w-full flex-col items-center justify-center overflow-hidden bg-white dark:bg-[#0e1015] px-8 md:h-full md:w-1/2 md:px-14 lg:px-20 cursor-pointer"
       >
-        <div className="pointer-events-none absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-blue-50/80 dark:bg-blue-950/20 blur-3xl transition-all duration-500 group-hover/client:scale-110" />
+        <div className="pointer-events-none absolute -right-32 -top-32 h-125 w-125 rounded-full bg-blue-50/80 dark:bg-blue-950/20 blur-3xl transition-all duration-500 group-hover/client:scale-110" />
 
         <div className="absolute right-8 top-8 hidden md:block">
           <span className="text-[11px] font-semibold tracking-[0.25em] text-slate-400 dark:text-slate-500 uppercase">
@@ -92,7 +92,7 @@ export default function HomePage() {
           </h2>
 
           <div className="group/link mt-10 inline-flex items-center gap-2 text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-            <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 dark:after:bg-blue-400 after:transition-all after:duration-300 group-hover/link:after:w-full">
+            <span className="relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-blue-600 dark:after:bg-blue-400 after:transition-all after:duration-300 group-hover/link:after:w-full">
               Giriş Yap
             </span>
             <ArrowRight className="h-4 w-4 text-slate-400 transition-all duration-300 group-hover/link:translate-x-1.5 group-hover/link:text-blue-600 dark:group-hover/link:text-blue-400" />

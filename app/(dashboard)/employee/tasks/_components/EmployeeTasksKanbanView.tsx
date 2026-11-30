@@ -141,7 +141,7 @@ export function EmployeeTasksKanbanView({
             </div>
 
             {/* Kolon Kartları */}
-            <div className="mt-3 space-y-3 min-h-[220px]">
+            <div className="mt-3 space-y-3 min-h-55">
               {colTasks.length === 0 ? (
                 <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200/80 bg-white/40 p-4 text-center dark:border-[#272b37] dark:bg-[#16181f]/40">
                   <span className="text-xs text-slate-400 dark:text-slate-500">

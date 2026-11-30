@@ -142,7 +142,7 @@ export function EmployeeTasksListView({
                   className="group transition-colors hover:bg-slate-50/80 dark:hover:bg-[#1a1d25] cursor-pointer"
                 >
                   {/* Marka & Not */}
-                  <td className="px-5 py-3.5 max-w-[220px]">
+                  <td className="px-5 py-3.5 max-w-55">
                     <span className="font-bold text-slate-900 dark:text-slate-100 block truncate">
                       {task.brand_name}
                     </span>

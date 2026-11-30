@@ -213,7 +213,7 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
           </div>
 
           {/* Bildirim Listesi */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 dark:divide-[#262a36]/60">
+          <div className="max-h-95 overflow-y-auto divide-y divide-slate-100 dark:divide-[#262a36]/60">
             {notifications.length === 0 ? (
               <div className="py-10 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-[#1a1d25] dark:text-slate-500 mb-2">

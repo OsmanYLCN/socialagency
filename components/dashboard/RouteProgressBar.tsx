@@ -84,7 +84,7 @@ export function RouteProgressBar() {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-500 shadow-xs shadow-indigo-500/40"
+        className="h-full bg-linear-to-r from-indigo-500 via-indigo-600 to-purple-500 shadow-xs shadow-indigo-500/40"
         style={{
           width: `${progress}%`,
           opacity: progress === 100 ? 0 : 1,

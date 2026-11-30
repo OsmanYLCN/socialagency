@@ -335,7 +335,7 @@ export function FinanceClientView({
         {/* Sol: Tek Satır Yatay Kaydırmalı Sekmeler + Sağ/Sol Ok Butonları */}
         <div className="relative flex min-w-0 flex-1 items-center">
           {canScrollLeft && (
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-white via-white/95 to-transparent pr-5 dark:from-[#16181f] dark:via-[#16181f]/95">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-linear-to-r from-white via-white/95 to-transparent pr-5 dark:from-[#16181f] dark:via-[#16181f]/95">
               <button
                 type="button"
                 onClick={() => scrollTabs('left')}
@@ -394,7 +394,7 @@ export function FinanceClientView({
           </div>
 
           {canScrollRight && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-gradient-to-l from-white via-white/95 to-transparent pl-5 dark:from-[#16181f] dark:via-[#16181f]/95">
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-linear-to-l from-white via-white/95 to-transparent pl-5 dark:from-[#16181f] dark:via-[#16181f]/95">
               <button
                 type="button"
                 onClick={() => scrollTabs('right')}

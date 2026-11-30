@@ -359,7 +359,7 @@ export function InteractiveContentCalendar({
                 <div
                   key={cell.dateStr}
                   onClick={() => setSelectedDateStr(cell.dateStr)}
-                  className={`min-h-[90px] sm:min-h-[110px] p-1.5 transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`min-h-22.5 sm:min-h-27.5 p-1.5 transition-all cursor-pointer flex flex-col justify-between ${
                     cell.isCurrentMonth
                       ? 'bg-white hover:bg-indigo-50/20 dark:bg-[#16181f] dark:hover:bg-indigo-950/10'
                       : 'bg-slate-50/60 text-slate-400 dark:bg-[#14161d] dark:text-slate-600'
@@ -429,7 +429,7 @@ export function InteractiveContentCalendar({
           </div>
 
           {/* Secili Gune Ait Gorev Listesi */}
-          <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-115 overflow-y-auto pr-1">
             {selectedDayTasks.map((task) => {
               const status = getStatusBadge(task.status)
               return (
