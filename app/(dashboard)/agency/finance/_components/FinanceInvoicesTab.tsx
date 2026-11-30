@@ -185,27 +185,27 @@ export function FinanceInvoicesTab({
 
       {/* Mini Özet Şeridi */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Kesilen Satış Faturaları Toplamı
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Kesilen Satış Faturaları
           </span>
-          <p className="mt-0.5 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
+          <p className="mt-1 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
             {formatTRY(outgoingTotal)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Tahsil Edilen Satış Faturaları
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Tahsil Edilen Faturalar
           </span>
-          <p className="mt-0.5 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
+          <p className="mt-1 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
             {formatTRY(outgoingCollected)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Gelen Alış / Gider Faturaları
           </span>
-          <p className="mt-0.5 text-lg font-black text-rose-600 tabular-nums dark:text-rose-400">
+          <p className="mt-1 text-lg font-black text-rose-600 tabular-nums dark:text-rose-400">
             {formatTRY(incomingTotal)}
           </p>
         </div>

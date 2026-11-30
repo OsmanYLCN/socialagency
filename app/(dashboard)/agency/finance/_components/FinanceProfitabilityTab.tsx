@@ -1,6 +1,6 @@
 'use client'
 
-import { Building2, TrendingUp, ShieldCheck, AlertCircle } from 'lucide-react'
+import { Building2, TrendingUp } from 'lucide-react'
 import {
   formatCompactTRY,
   formatTRY,
@@ -80,14 +80,14 @@ export function FinanceProfitabilityTab({
     <div className="space-y-6">
       {/* Üst Başabaş (Break-Even) & Sabit Maliyet Karşılama Analizi */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex items-start justify-between gap-3">
+        <div className="lg:col-span-2 flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Ajans Sabit Gider Karşılama Oranı (MRR vs Sabit Yük)
+                Sabit Gider Karşılama Oranı
               </h3>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Aktif müşteri sözleşme gelirlerinizin ({formatCompactTRY(totalMRR)} KDV hariç) sabit maaş ve abonelik yükünüzü ({formatCompactTRY(totalFixedBurn)}) karşılama gücü
+                Aylık Sözleşme: {formatCompactTRY(totalMRR)} • Sabit Yük: {formatCompactTRY(totalFixedBurn)}
               </p>
             </div>
             <span
@@ -103,7 +103,7 @@ export function FinanceProfitabilityTab({
             </span>
           </div>
 
-          <div className="mt-4 h-3 w-full rounded-full bg-slate-100 overflow-hidden dark:bg-[#222632]">
+          <div className="mt-3.5 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden dark:bg-[#222632]">
             <div
               style={{ width: `${Math.min(100, Math.max(5, coveragePct))}%` }}
               className={`h-full rounded-full transition-all ${
@@ -115,38 +115,24 @@ export function FinanceProfitabilityTab({
               }`}
             />
           </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              {coveragePct >= 100 ? (
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-rose-500" />
-              )}
-              {coveragePct >= 100
-                ? 'Sözleşmeli aylık gelirleriniz tüm sabit bordro ve abonelik giderlerinizi karşılıyor.'
-                : 'Sabit giderleriniz sözleşmeli MRR tutarının üzerinde; yeni müşteri veya ek proje geliri önerilir.'}
-            </span>
-          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs flex flex-col justify-between dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Ortalama Müşteri Sözleşme Değeri
-            </span>
-            <TrendingUp className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-600 dark:border-indigo-900/40 dark:bg-indigo-950/50 dark:text-indigo-400">
+            <TrendingUp className="h-5.5 w-5.5" />
           </div>
-          <p className="my-2 text-2xl font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(
-              brands.filter((b) => b.isActive).length > 0
-                ? totalMRR / brands.filter((b) => b.isActive).length
-                : 0
-            )}
-          </p>
-          <span className="text-[11px] text-slate-400">
-            {brands.filter((b) => b.isActive).length} aktif marka üzerinden aylık ortalama (KDV hariç)
-          </span>
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <span className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+              Ort. Sözleşme Değeri
+            </span>
+            <p className="mt-2 truncate text-2xl font-black text-slate-900 tabular-nums leading-none dark:text-slate-100">
+              {formatTRY(
+                brands.filter((b) => b.isActive).length > 0
+                  ? totalMRR / brands.filter((b) => b.isActive).length
+                  : 0
+              )}
+            </p>
+          </div>
         </div>
       </div>
 

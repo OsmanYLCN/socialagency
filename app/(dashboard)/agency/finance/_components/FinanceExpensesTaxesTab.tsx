@@ -160,38 +160,36 @@ export function FinanceExpensesTaxesTab({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272b37] dark:bg-[#1a1d25]">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Hesaplanan KDV (Satışlardan)
+          <div className="flex flex-col justify-center rounded-xl border border-slate-100 bg-slate-50/60 px-5 py-4 dark:border-[#272b37] dark:bg-[#1a1d25]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Hesaplanan KDV (Satış)
             </span>
-            <p className="mt-1 text-xl font-black text-rose-600 tabular-nums dark:text-rose-400">
+            <p className="mt-1.5 text-xl font-black text-rose-600 tabular-nums dark:text-rose-400">
               {formatTRY(totalOutputVat)}
             </p>
-            <span className="text-[11px] text-slate-400">Müşterilerden tahsil edilen KDV yükü</span>
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#272b37] dark:bg-[#1a1d25]">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              İndirilecek KDV (Giderlerden)
+          <div className="flex flex-col justify-center rounded-xl border border-slate-100 bg-slate-50/60 px-5 py-4 dark:border-[#272b37] dark:bg-[#1a1d25]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              İndirilecek KDV (Gider)
             </span>
-            <p className="mt-1 text-xl font-black text-emerald-600 tabular-nums dark:text-emerald-400">
+            <p className="mt-1.5 text-xl font-black text-emerald-600 tabular-nums dark:text-emerald-400">
               {formatTRY(totalInputVat)}
             </p>
-            <span className="text-[11px] text-slate-400">Alış faturası ve KDV&apos;li gider mahsubu</span>
           </div>
 
           <div
-            className={`rounded-xl border p-4 ${
+            className={`flex flex-col justify-center rounded-xl border px-5 py-4 ${
               netVatPosition > 0
                 ? 'border-amber-200/80 bg-amber-50/40 dark:border-amber-900/50 dark:bg-amber-950/20'
                 : 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20'
             }`}
           >
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              {netVatPosition >= 0 ? 'Tahmini Ödenecek Net KDV' : 'Sonraki Aya Devreden KDV'}
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              {netVatPosition >= 0 ? 'Ödenecek Net KDV' : 'Devreden KDV'}
             </span>
             <p
-              className={`mt-1 text-xl font-black tabular-nums ${
+              className={`mt-1.5 text-xl font-black tabular-nums ${
                 netVatPosition > 0
                   ? 'text-amber-700 dark:text-amber-300'
                   : 'text-emerald-700 dark:text-emerald-300'
@@ -199,9 +197,6 @@ export function FinanceExpensesTaxesTab({
             >
               {formatTRY(Math.abs(netVatPosition))}
             </p>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Hesaplanan KDV − İndirilecek KDV
-            </span>
           </div>
         </div>
       </div>

@@ -48,16 +48,18 @@ export function AgencyMetricsRow({
         return (
           <div
             key={item.label}
-            className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white dark:border-[#272b37] dark:bg-[#16181f] p-5 shadow-xs transition-all hover:border-slate-300 dark:hover:border-[#383d4e]"
+            className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs transition-all hover:border-slate-300 dark:border-[#272b37] dark:bg-[#16181f] dark:hover:border-[#383d4e]"
           >
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${item.iconBg}`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${item.iconBg}`}
             >
-              <Icon className="h-6 w-6" />
+              <Icon className="h-5.5 w-5.5" />
             </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{item.label}</p>
-              <p className="mt-0.5 text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100">
+            <div className="flex min-w-0 flex-1 flex-col justify-center">
+              <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+                {item.label}
+              </p>
+              <p className="mt-2 text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
                 {item.value}
               </p>
             </div>

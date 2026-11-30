@@ -158,118 +158,92 @@ export function FinanceOverviewTab({
       {/* 1. 4'lü Ana Finansal KPI Kartları */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Kart 1: Tahsil Edilen Gelir */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Tahsil Edilen Gelir ({periodLabel})
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
-              <TrendingUp className="h-4.5 w-4.5" />
-            </div>
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs transition-all hover:border-slate-300 dark:border-[#272b37] dark:bg-[#16181f] dark:hover:border-[#383d4e]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-950/50 dark:text-emerald-400">
+            <TrendingUp className="h-5.5 w-5.5" />
           </div>
-          <p className="mt-2.5 text-2xl font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(collectedIncome)}
-          </p>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Aylık Sözleşme Bazı: {formatCompactTRY(contractMRR)}</span>
-            {pendingReceivables > 0 && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab('invoices')}
-                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400 cursor-pointer"
-              >
-                +{formatCompactTRY(pendingReceivables)} alacak
-              </button>
-            )}
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+              Tahsil Edilen Gelir
+            </p>
+            <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
+              {formatTRY(collectedIncome)}
+            </p>
           </div>
         </div>
 
         {/* Kart 2: Gerçekleşen Nakit Gideri */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Toplam Gider Çıkışı ({periodLabel})
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
-              <TrendingDown className="h-4.5 w-4.5" />
-            </div>
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs transition-all hover:border-slate-300 dark:border-[#272b37] dark:bg-[#16181f] dark:hover:border-[#383d4e]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-100 bg-rose-50 text-rose-600 dark:border-rose-900/40 dark:bg-rose-950/50 dark:text-rose-400">
+            <TrendingDown className="h-5.5 w-5.5" />
           </div>
-          <p className="mt-2.5 text-2xl font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(realizedExpense)}
-          </p>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Sabit Maaş Yükü: {formatCompactTRY(fixedPayrollBase)}</span>
-            {pendingPayrollSum > 0 && (
-              <button
-                type="button"
-                onClick={() => onNavigateTab('payroll')}
-                className="font-semibold text-rose-600 hover:underline dark:text-rose-400 cursor-pointer"
-              >
-                {formatCompactTRY(pendingPayrollSum)} bekliyor
-              </button>
-            )}
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+              Toplam Gider Çıkışı
+            </p>
+            <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
+              {formatTRY(realizedExpense)}
+            </p>
           </div>
         </div>
 
         {/* Kart 3: Net Kâr & Marj */}
         <div
-          className={`rounded-2xl border p-5 shadow-xs ${
+          className={`flex items-center gap-4 rounded-2xl border px-5 py-4.5 shadow-xs transition-all ${
             netCashProfit >= 0
               ? 'border-emerald-200/80 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/20'
               : 'border-rose-200/80 bg-rose-50/30 dark:border-rose-900/50 dark:bg-rose-950/20'
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Net Nakit Kârı
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                netCashProfit >= 0
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                  : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
-              }`}
-            >
-              %{profitMarginPct} Marj
-            </span>
-          </div>
-          <p
-            className={`mt-2.5 text-2xl font-black tabular-nums ${
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${
               netCashProfit >= 0
-                ? 'text-emerald-700 dark:text-emerald-300'
-                : 'text-rose-700 dark:text-rose-300'
+                ? 'border-emerald-200/70 bg-emerald-100/70 text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/70 dark:text-emerald-300'
+                : 'border-rose-200/70 bg-rose-100/70 text-rose-700 dark:border-rose-800/50 dark:bg-rose-950/70 dark:text-rose-300'
             }`}
           >
-            {netCashProfit >= 0 ? '+' : ''}
-            {formatTRY(netCashProfit)}
-          </p>
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-            Tahsil Edilen Gelir − Ödenen Tüm Giderler
-          </p>
+            <Wallet className="h-5.5 w-5.5" />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <div className="flex items-center justify-between gap-2 leading-none">
+              <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                Net Nakit Kârı
+              </p>
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                  netCashProfit >= 0
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                }`}
+              >
+                %{profitMarginPct} Marj
+              </span>
+            </div>
+            <p
+              className={`mt-2 truncate text-2xl font-black tracking-tight tabular-nums leading-none ${
+                netCashProfit >= 0
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-rose-700 dark:text-rose-300'
+              }`}
+            >
+              {netCashProfit >= 0 ? '+' : ''}
+              {formatTRY(netCashProfit)}
+            </p>
+          </div>
         </div>
 
         {/* Kart 4: Bekleyen Vergi & Gecikmiş Tahsilat */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Açık Vergi & Geciken Alacak
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
-              <AlertTriangle className="h-4.5 w-4.5" />
-            </div>
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs transition-all hover:border-slate-300 dark:border-[#272b37] dark:bg-[#16181f] dark:hover:border-[#383d4e]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50 text-amber-600 dark:border-amber-900/40 dark:bg-amber-950/50 dark:text-amber-400">
+            <AlertTriangle className="h-5.5 w-5.5" />
           </div>
-          <p className="mt-2.5 text-2xl font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(overdueReceivables + pendingTaxSum)}
-          </p>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Geciken Alacak: {formatCompactTRY(overdueReceivables)}</span>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('expenses_taxes')}
-              className="font-semibold text-amber-600 hover:underline dark:text-amber-400 cursor-pointer"
-            >
-              Vergi: {formatCompactTRY(pendingTaxSum)}
-            </button>
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+              Açık Vergi & Geciken
+            </p>
+            <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
+              {formatTRY(overdueReceivables + pendingTaxSum)}
+            </p>
           </div>
         </div>
       </div>

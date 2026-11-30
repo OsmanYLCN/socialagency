@@ -90,8 +90,8 @@ export function SecurityTab() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs flex items-start gap-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/50">
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs flex items-center gap-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/50">
               <MailCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -104,14 +104,11 @@ export function SecurityTab() {
               <p className="mt-1 truncate text-xs font-medium text-slate-600 dark:text-slate-300">
                 {info?.email || 'Yükleniyor...'}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
-                Şifrenizi üst menüdeki &quot;Kişisel Bilgiler&quot; penceresinden mevcut şifre onayıyla değiştirebilirsiniz.
-              </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs flex items-start gap-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900/50">
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-xs flex items-center gap-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900/50">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -132,9 +129,6 @@ export function SecurityTab() {
                       minute: '2-digit',
                     })
                   : 'Şu anda aktif'}
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
-                HTTP-Only çerez ve her istekte Supabase JWT doğrulaması ile korunmaktadır.
               </p>
             </div>
           </div>

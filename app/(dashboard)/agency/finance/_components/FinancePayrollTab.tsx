@@ -183,19 +183,19 @@ export function FinancePayrollTab({
       {/* 4'lü Bordro Özeti */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Baz Maaş Toplamı
           </span>
-          <p className="mt-0.5 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
+          <p className="mt-1 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
             {formatTRY(totalBase)}
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Prim (+) / Kesinti (-)
           </span>
-          <p className="mt-0.5 text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
             <span className="text-emerald-600 dark:text-emerald-400">+{formatTRY(totalBonus)}</span>{' '}
             <span className="text-xs text-slate-400">/</span>{' '}
             <span className="text-rose-600 dark:text-rose-400">-{formatTRY(totalDeduction)}</span>
@@ -203,19 +203,19 @@ export function FinancePayrollTab({
         </div>
 
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Ödenecek Net Maaş (+SGK: {formatTRY(totalEmployerSgk)})
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Ödenecek Net Maaş
           </span>
-          <p className="mt-0.5 text-lg font-black text-indigo-600 tabular-nums dark:text-indigo-400">
+          <p className="mt-1 text-lg font-black text-indigo-600 tabular-nums dark:text-indigo-400">
             {formatTRY(totalNetPayable)}
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Gerçekleşen Maaş Çıkışı
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Ödenen Maaş Çıkışı
           </span>
-          <p className="mt-0.5 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
+          <p className="mt-1 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
             {formatTRY(paidSum)}
           </p>
         </div>
