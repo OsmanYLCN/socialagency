@@ -116,6 +116,19 @@ export function SettingsShell({ children }: SettingsShellProps) {
   const updateSetting = <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => {
     setSettings((prev) => {
       const next = { ...prev, [key]: value }
+      // Dil seçildiğinde anında tüm arayüze uygula ve kalıcı olarak kaydet
+      if (key === 'language') {
+        saveSettings(next)
+        setSavedSettings(next)
+        saveUserSettingsToServerAction({ ...next }).catch(() => {})
+        setToastMessage(
+          value === 'en' ? 'Language updated to English.' : 'Dil tercihiniz güncellendi.'
+        )
+        setShowToast(true)
+        setTimeout(() => setShowToast(false), 2500)
+        return next
+      }
+
       // Anında canlı görsel önizleme uygula (Tema, Yoğunluk, Animasyon)
       if (key === 'theme' || key === 'density' || key === 'animations') {
         applyAllPreferences(next)

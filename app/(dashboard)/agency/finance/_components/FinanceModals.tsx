@@ -34,7 +34,8 @@ import {
   updatePayrollItemAction,
 } from '@/app/actions/finance'
 import { getLocalDateString } from '@/lib/utils'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, getSavedSettings } from '@/lib/settings'
+import { translateStringToEn } from '@/lib/i18n'
 
 function escapeHtml(val: string | null | undefined): string {
   if (!val) return ''
@@ -517,11 +518,16 @@ export function PrintableInvoiceModal({
         ? `${invoice.counterpartyTaxOffice || '-'} / ${invoice.counterpartyTaxId || '-'}`
         : `${agency.taxOffice || '-'} / ${agency.taxId || '-'}`
 
+    const isEn = getSavedSettings().language === 'en'
+    const paymentLabel = isEn
+      ? translateStringToEn(PAYMENT_METHOD_LABELS[invoice.paymentMethod])
+      : PAYMENT_METHOD_LABELS[invoice.paymentMethod]
+
     const html = `<!DOCTYPE html>
-<html lang="tr">
+<html lang="${isEn ? 'en' : 'tr'}">
 <head>
   <meta charset="UTF-8" />
-  <title>Fatura Özeti - ${escapeHtml(invoice.invoiceNumber)}</title>
+  <title>${isEn ? 'Invoice Summary' : 'Fatura Özeti'} - ${escapeHtml(invoice.invoiceNumber)}</title>
   <style>
     @page { size: A4; margin: 18mm; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; line-height: 1.5; margin: 0; padding: 24px; }
@@ -543,39 +549,53 @@ export function PrintableInvoiceModal({
 <body>
   <div class="header">
     <div>
-      <span class="badge">${invoice.direction === 'outgoing' ? 'HİZMET SATIŞ FATURA ÖZETİ' : 'GİDER / ALIŞ FATURA ÖZETİ'}</span>
+      <span class="badge">${
+        isEn
+          ? invoice.direction === 'outgoing'
+            ? 'SALES INVOICE SUMMARY'
+            : 'VENDOR / EXPENSE BILL SUMMARY'
+          : invoice.direction === 'outgoing'
+          ? 'HİZMET SATIŞ FATURA ÖZETİ'
+          : 'GİDER / ALIŞ FATURA ÖZETİ'
+      }</span>
       <h1 style="margin: 8px 0 2px; font-size: 22px;">#${escapeHtml(invoice.invoiceNumber)}</h1>
-      <p style="margin: 0; font-size: 12px; color: #64748b;">Durum: ${
-        invoice.effectiveStatus === 'paid' ? 'Ödendi / Tahsil Edildi' : 'Ödeme Bekliyor'
+      <p style="margin: 0; font-size: 12px; color: #64748b;">${isEn ? 'Status' : 'Durum'}: ${
+        invoice.effectiveStatus === 'paid'
+          ? isEn
+            ? 'Paid / Collected'
+            : 'Ödendi / Tahsil Edildi'
+          : isEn
+          ? 'Payment Pending'
+          : 'Ödeme Bekliyor'
       }</p>
     </div>
     <div style="text-align: right; font-size: 13px;">
-      <p style="margin: 2px 0;"><strong>Fatura Tarihi:</strong> ${escapeHtml(formatDateWithSettings(invoice.issueDate))}</p>
-      <p style="margin: 2px 0;"><strong>Son Ödeme (Vade):</strong> ${escapeHtml(formatDateWithSettings(invoice.dueDate))}</p>
-      <p style="margin: 2px 0;"><strong>Ödeme Kanalı:</strong> ${escapeHtml(PAYMENT_METHOD_LABELS[invoice.paymentMethod])}</p>
+      <p style="margin: 2px 0;"><strong>${isEn ? 'Issue Date' : 'Fatura Tarihi'}:</strong> ${escapeHtml(formatDateWithSettings(invoice.issueDate))}</p>
+      <p style="margin: 2px 0;"><strong>${isEn ? 'Due Date' : 'Son Ödeme (Vade)'}:</strong> ${escapeHtml(formatDateWithSettings(invoice.dueDate))}</p>
+      <p style="margin: 2px 0;"><strong>${isEn ? 'Payment Channel' : 'Ödeme Kanalı'}:</strong> ${escapeHtml(paymentLabel)}</p>
     </div>
   </div>
 
   <div class="parties">
     <div class="box">
-      <h4>Düzenleyen (Satıcı)</h4>
+      <h4>${isEn ? 'Issued By (Seller)' : 'Düzenleyen (Satıcı)'}</h4>
       <p><strong>${escapeHtml(issuerTitle)}</strong></p>
-      <p>Vergi Dairesi / VKN: ${escapeHtml(issuerTax)}</p>
+      <p>${isEn ? 'Tax Office / ID' : 'Vergi Dairesi / VKN'}: ${escapeHtml(issuerTax)}</p>
       ${issuerAddress ? `<p>${escapeHtml(issuerAddress)}</p>` : ''}
     </div>
     <div class="box">
-      <h4>Sayın (Alıcı / Muhatap)</h4>
+      <h4>${isEn ? 'Bill To (Recipient)' : 'Sayın (Alıcı / Muhatap)'}</h4>
       <p><strong>${escapeHtml(recipientTitle)}</strong></p>
-      <p>Vergi Dairesi / VKN: ${escapeHtml(recipientTax)}</p>
+      <p>${isEn ? 'Tax Office / ID' : 'Vergi Dairesi / VKN'}: ${escapeHtml(recipientTax)}</p>
     </div>
   </div>
 
   <table>
     <thead>
       <tr>
-        <th>Hizmet / Kalem Açıklaması</th>
-        <th style="text-align: right;">KDV Oranı</th>
-        <th style="text-align: right;">Birim / Net Tutar</th>
+        <th>${isEn ? 'Service / Line Description' : 'Hizmet / Kalem Açıklaması'}</th>
+        <th style="text-align: right;">${isEn ? 'VAT Rate' : 'KDV Oranı'}</th>
+        <th style="text-align: right;">${isEn ? 'Net Amount' : 'Birim / Net Tutar'}</th>
       </tr>
     </thead>
     <tbody>
@@ -584,7 +604,7 @@ export function PrintableInvoiceModal({
           <strong>${escapeHtml(invoice.title)}</strong>
           ${invoice.notes ? `<div style="font-size: 11px; color: #64748b; margin-top: 4px;">${escapeHtml(invoice.notes)}</div>` : ''}
         </td>
-        <td style="text-align: right;">%${invoice.taxRate}</td>
+        <td style="text-align: right;">${isEn ? `${invoice.taxRate}%` : `%${invoice.taxRate}`}</td>
         <td style="text-align: right; font-weight: 700;">${escapeHtml(formatTRY(invoice.subtotal))}</td>
       </tr>
     </tbody>
@@ -592,26 +612,30 @@ export function PrintableInvoiceModal({
 
   <div class="totals">
     <div class="totals-row">
-      <span>Ara Toplam (KDV Hariç):</span>
+      <span>${isEn ? 'Subtotal (Excl. VAT):' : 'Ara Toplam (KDV Hariç):'}</span>
       <strong>${escapeHtml(formatTRY(invoice.subtotal))}</strong>
     </div>
     <div class="totals-row">
-      <span>Hesaplanan KDV (%${invoice.taxRate}):</span>
+      <span>${isEn ? `VAT (${invoice.taxRate}%):` : `Hesaplanan KDV (%${invoice.taxRate}):`}</span>
       <strong>${escapeHtml(formatTRY(invoice.taxAmount))}</strong>
     </div>
     ${
       invoice.withholdingAmount > 0
-        ? `<div class="totals-row"><span>Stopaj / Tevkifat Kesintisi:</span><strong>-${escapeHtml(formatTRY(invoice.withholdingAmount))}</strong></div>`
+        ? `<div class="totals-row"><span>${isEn ? 'Withholding Deduction:' : 'Stopaj / Tevkifat Kesintisi:'}</span><strong>-${escapeHtml(formatTRY(invoice.withholdingAmount))}</strong></div>`
         : ''
     }
     <div class="totals-final">
-      <span>Genel Toplam:</span>
+      <span>${isEn ? 'Grand Total:' : 'Genel Toplam:'}</span>
       <span>${escapeHtml(formatTRY(invoice.totalAmount))}</span>
     </div>
   </div>
 
   <div class="footer">
-    Bu belge ${escapeHtml(agency.name)} tarafından SMAUP Finans Yönetimi üzerinden oluşturulmuştur.
+    ${
+      isEn
+        ? `Generated by ${escapeHtml(agency.name)} via SMAUP Finance Management.`
+        : `Bu belge ${escapeHtml(agency.name)} tarafından SMAUP Finans Yönetimi üzerinden oluşturulmuştur.`
+    }
   </div>
   <script>window.onload = function() { window.print(); };</script>
 </body>

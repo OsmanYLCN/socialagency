@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('smaup_user_settings');if(s){var c=JSON.parse(s);var d=c.theme==='dark'||(c.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}if(c.density==='compact'){document.documentElement.classList.add('compact-mode')}if(c.animations===false){document.documentElement.classList.add('reduce-motion')}}}catch(e){}})();`,
+            __html: `(function(){try{var s=localStorage.getItem('smaup_user_settings');if(s){var c=JSON.parse(s);var d=c.theme==='dark'||(c.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}if(c.density==='compact'){document.documentElement.classList.add('compact-mode')}if(c.animations===false){document.documentElement.classList.add('reduce-motion')}if(c.language==='en'){document.documentElement.lang='en'}}}catch(e){}})();`,
           }}
         />
       </head>

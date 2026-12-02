@@ -1,0 +1,1671 @@
+// Uygulama Geneli Türkçe <-> İngilizce (TR / EN) Çeviri Sözlüğü ve Canlı DOM Çeviri Motoru
+
+import type { LanguageMode } from './settings'
+
+const MONTHS_TR_TO_EN: Record<string, string> = {
+  Ocak: 'January',
+  Şubat: 'February',
+  Mart: 'March',
+  Nisan: 'April',
+  Mayıs: 'May',
+  Haziran: 'June',
+  Temmuz: 'July',
+  Ağustos: 'August',
+  Eylül: 'September',
+  Ekim: 'October',
+  Kasım: 'November',
+  Aralık: 'December',
+}
+
+const SHORT_MONTHS_TR_TO_EN: Record<string, string> = {
+  Oca: 'Jan',
+  Şub: 'Feb',
+  Mar: 'Mar',
+  Nis: 'Apr',
+  May: 'May',
+  Haz: 'Jun',
+  Tem: 'Jul',
+  Ağu: 'Aug',
+  Eyl: 'Sep',
+  Eki: 'Oct',
+  Kas: 'Nov',
+  Ara: 'Dec',
+}
+
+export const TR_TO_EN_EXACT: Record<string, string> = {
+  // Navigasyon & Roller
+  Menü: 'Menu',
+  Dashboard: 'Dashboard',
+  Müşteriler: 'Clients',
+  Çalışanlar: 'Team',
+  'Görev Yönetimi': 'Task Management',
+  'İçerik Planı': 'Content Plan',
+  'Finans Yönetimi': 'Finance Management',
+  'Ajans Bilgileri': 'Agency Profile',
+  Mesajlar: 'Messages',
+  Toplantılar: 'Meetings',
+  Görevlerim: 'My Tasks',
+  İçeriklerim: 'My Content',
+  Ajanslar: 'Agencies',
+  Kullanıcılar: 'Users',
+  'Süper Admin': 'Super Admin',
+  'Ajans Sahibi': 'Agency Owner',
+  'Ajans Yöneticisi': 'Agency Manager',
+  Çalışan: 'Employee',
+  'Ekip Üyesi': 'Team Member',
+  Müşteri: 'Client',
+  Kullanıcı: 'User',
+  Ayarlar: 'Settings',
+  Profil: 'Profile',
+  'Kişisel Bilgiler': 'Personal Info',
+  'Çıkış Yap': 'Sign Out',
+  'Ana navigasyon': 'Main navigation',
+  'Kullanıcı menüsü': 'User menu',
+  'Menüyü Daralt': 'Collapse Menu',
+  'Menüyü Genişlet': 'Expand Menu',
+
+  // Karşılama, Giriş & Kayıt
+  AJANS: 'AGENCY',
+  GİRİŞİ: 'PORTAL',
+  MÜŞTERİ: 'CLIENT',
+  '& ÇALIŞAN': '& TEAM',
+  'Giriş Yap': 'Sign In',
+  'Giriş yapın': 'Sign in',
+  'Giriş yapılıyor...': 'Signing in...',
+  'Kayıt Ol': 'Sign Up',
+  'Kayıt olun': 'Sign up',
+  'Kayıt oluşturuluyor...': 'Creating account...',
+  'Hesabınıza Giriş Yapın': 'Sign In to Your Account',
+  'E-posta ve şifrenizle platforma erişebilirsiniz.': 'Access the platform with your email and password.',
+  'Ajans sahibi misiniz?': 'Are you an agency owner?',
+  'Zaten hesabınız var mı?': 'Already have an account?',
+  'Ajansınızı Kaydedin': 'Register Your Agency',
+  'Ajans sahibi hesabı oluşturun ve platformu yönetmeye başlayın.': 'Create an agency owner account and start managing your workspace.',
+  'Ajans / Şirket Adı': 'Agency / Company Name',
+  'Adınız Soyadınız': 'Full Name',
+  'Kurumsal E-posta': 'Work Email',
+  'E-posta Adresi': 'Email Address',
+  Şifre: 'Password',
+  'Ajansı Kaydet': 'Register Agency',
+  'Kayıt olarak': 'By signing up, you agree to the',
+  'Kullanım Koşulları': 'Terms of Use',
+  ve: 'and',
+  'Gizlilik Politikası': 'Privacy Policy',
+  'nı kabul etmiş olursunuz.': '.',
+  'Ajans Girişi': 'Agency Portal',
+
+  // Ortak Butonlar, Filtreler & Durumlar
+  Kaydet: 'Save',
+  'Kaydediliyor...': 'Saving...',
+  Kaydedildi: 'Saved',
+  'Değişiklikleri Kaydet': 'Save Changes',
+  Vazgeç: 'Cancel',
+  İptal: 'Cancel',
+  Kapat: 'Close',
+  Sil: 'Delete',
+  'Siliniyor...': 'Deleting...',
+  Düzenle: 'Edit',
+  Güncelle: 'Update',
+  'Güncelleniyor...': 'Updating...',
+  Ekle: 'Add',
+  Oluştur: 'Create',
+  Gönder: 'Send',
+  Onayla: 'Approve',
+  'Onaya Sun': 'Submit for Approval',
+  'Kaydet ve Onaya Gönder': 'Save & Submit for Approval',
+  Görüntüle: 'View',
+  Değiştir: 'Change',
+  Kaldır: 'Remove',
+  Sıfırla: 'Reset',
+  'Sıfırlanıyor...': 'Resetting...',
+  'Filtreleri Sıfırla': 'Reset Filters',
+  'Tümünü Sıfırla': 'Reset All',
+  'Tekrar Dene': 'Try Again',
+  'Devam Et': 'Continue',
+  Kopyala: 'Copy',
+  Kopyalandı: 'Copied',
+  'Geri Al': 'Undo',
+  '← Geri dön': '← Go back',
+  'Ana sayfaya dön': 'Back to home',
+  Önceki: 'Previous',
+  Sonraki: 'Next',
+  Sayfa: 'Page',
+  Bugün: 'Today',
+  '(Bugün)': '(Today)',
+  '(Bugün Son Gün)': '(Due Today)',
+  'Bu Hafta': 'This Week',
+  Aktif: 'Active',
+  aktif: 'active',
+  Pasif: 'Inactive',
+  Askıda: 'Suspended',
+  'Askıya Al': 'Suspend',
+  Aktifleştir: 'Activate',
+  'Devre Dışı': 'Disabled',
+  Etkin: 'Enabled',
+  Doğrulandı: 'Verified',
+  Kilitli: 'Locked',
+  Önerilen: 'Recommended',
+  Belirtilmedi: 'Not specified',
+  Tanımsız: 'Undefined',
+  Atanmadı: 'Unassigned',
+  'Yetkili Atanmadı': 'No Contact Assigned',
+  'Hesap atanmamış': 'No account assigned',
+  'Sektör Belirtilmemiş': 'No Sector Specified',
+  Yok: 'None',
+  'Kayıt Yok': 'No Records',
+  'Eşleşme bulunamadı': 'No matches found',
+  Yükleniyor: 'Loading',
+  'Yükleniyor...': 'Loading...',
+  'Az önce': 'Just now',
+  'Yakın zamanda': 'Recently',
+  Yeni: 'New',
+  yeni: 'new',
+  Toplam: 'Total',
+  'Toplam:': 'Total:',
+  Tutar: 'Amount',
+  'Tutar (₺)': 'Amount (₺)',
+  'Toplam Tutar (₺)': 'Total Amount (₺)',
+  'Toplam Tutar (TL)': 'Total Amount (TRY)',
+  Tarih: 'Date',
+  Durum: 'Status',
+  İşlem: 'Action',
+  İşlemler: 'Actions',
+  Not: 'Note',
+  'Not:': 'Note:',
+  Açıklama: 'Description',
+  'Açıklama / Not': 'Description / Note',
+  Kategori: 'Category',
+  Platform: 'Platform',
+  Format: 'Format',
+  Marka: 'Brand',
+  'Marka:': 'Brand:',
+  'Marka)': 'Brands)',
+  Görev: 'Task',
+  'Görev)': 'Tasks)',
+  Görevler: 'Tasks',
+  'Çalışan)': 'Employees)',
+  Kanban: 'Kanban',
+  'Kanban Panosu': 'Kanban Board',
+  Liste: 'List',
+  'Aramayı temizle': 'Clear search',
+  'Sağa Kaydır': 'Scroll Right',
+  'Sola Kaydır': 'Scroll Left',
+  'Sekmeleri sağa kaydır': 'Scroll tabs right',
+  'Sekmeleri sola kaydır': 'Scroll tabs left',
+  'Önceki Ay': 'Previous Month',
+  'Sonraki Ay': 'Next Month',
+  'Başarıyla Eklendi!': 'Successfully Added!',
+  'Bu işlem geri alınamaz': 'This action cannot be undone',
+  'Bu işlem kalıcıdır ve geri alınamaz': 'This action is permanent and cannot be undone',
+  'Kalıcı Olarak Sil': 'Delete Permanently',
+  '(İsteğe Bağlı)': '(Optional)',
+  '(İsteğe bağlı)': '(Optional)',
+  'Seçiniz...': 'Select...',
+  'Seçiniz (isteğe bağlı)': 'Select (optional)',
+  'Panel yüklenemedi': 'Failed to load panel',
+  'Ajans paneli yüklenemedi': 'Failed to load agency panel',
+  'Panel verileri alınırken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.': 'An unexpected error occurred while loading panel data. Please try again.',
+  'Ajans verileri alınırken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.': 'An unexpected error occurred while loading agency data. Please try again.',
+
+  // Günler & Aylar
+  Pazartesi: 'Monday',
+  'Pazartesi (Varsayılan)': 'Monday (Default)',
+  Salı: 'Tuesday',
+  Çarşamba: 'Wednesday',
+  Perşembe: 'Thursday',
+  Cuma: 'Friday',
+  Cumartesi: 'Saturday',
+  Pazar: 'Sunday',
+  Pzt: 'Mon',
+  Sal: 'Tue',
+  Çar: 'Wed',
+  Per: 'Thu',
+  Cum: 'Fri',
+  Cmt: 'Sat',
+  Paz: 'Sun',
+  Ocak: 'January',
+  Şubat: 'February',
+  Mart: 'March',
+  Nisan: 'April',
+  Mayıs: 'May',
+  Haziran: 'June',
+  Temmuz: 'July',
+  Ağustos: 'August',
+  Eylül: 'September',
+  Ekim: 'October',
+  Kasım: 'November',
+  Aralık: 'December',
+  Oca: 'Jan',
+  Şub: 'Feb',
+  Mar: 'Mar',
+  Nis: 'Apr',
+  May: 'May',
+  Haz: 'Jun',
+  Tem: 'Jul',
+  Ağu: 'Aug',
+  Eyl: 'Sep',
+  Eki: 'Oct',
+  Kas: 'Nov',
+  Ara: 'Dec',
+
+  // Ajans Dashboard
+  'Genel Bakış': 'Overview',
+  'Aktif Müşteri': 'Active Clients',
+  'Çalışan Sayısı': 'Team Members',
+  'Bugünkü Görevler': "Today's Tasks",
+  'Onay Bekleyen İşler': 'Pending Approvals',
+  'Yeni Görev Ata': 'Assign New Task',
+  'Yeni Müşteri Ekle': 'Add New Client',
+  'Yeni Çalışan Ekle': 'Add New Member',
+  'Hızlı Onay Masası': 'Quick Approval Desk',
+  'Bekleyen Teslim': 'Pending Delivery',
+  'Tüm Görev Panosunu Aç →': 'Open Full Task Board →',
+  'Tüm Görev Panosunu Aç &rarr;': 'Open Full Task Board →',
+  'İçeriği İncele': 'Inspect Deliverable',
+  'Link Eklenmemiş': 'No Link Attached',
+  'Revizyon İste': 'Request Revision',
+  'Revizyonu Gönder': 'Send Revision',
+  'Görevli:': 'Assignee:',
+  'Teslim:': 'Due:',
+  'Aylık Müşteri Artışı': 'Monthly Client Growth',
+  'Görev Tamamlama Oranı': 'Task Completion Rate',
+  'Yüksek Başarı': 'High Performance',
+  'İyi Durumda': 'On Track',
+  İlerlemede: 'In Progress',
+  'Görev Yok': 'No Tasks',
+  Tamamlanan: 'Completed',
+  'Toplam Görev': 'Total Tasks',
+  'İçerik Dağılımı': 'Content Breakdown',
+  'Reels / Shorts': 'Reels / Shorts',
+  'Post / Tweet': 'Post / Tweet',
+  'Carousel (Kaydırmalı)': 'Carousel',
+  'Görev Pipeline & Akış Durumu': 'Task Pipeline & Workflow',
+  'İş Havuzu': 'Task Pool',
+  'Atanmamış görev yok': 'No unassigned tasks',
+  Üretimde: 'In Production',
+  'Üretimde görev yok': 'No tasks in production',
+  'Onay Bekliyor': 'Pending Approval',
+  'Onay bekleyen yok': 'None pending approval',
+  Revizyonda: 'In Revision',
+  'Revizyonda iş yok': 'No tasks in revision',
+  Tamamlandı: 'Completed',
+  'Tamamlanan yok': 'None completed yet',
+  'daha fazla →': 'more →',
+  'daha fazla &rarr;': 'more →',
+  'Haftalık İçerik Takvimi': 'Weekly Content Schedule',
+  'İçerik Planını Aç': 'Open Content Plan',
+   Açık: 'Open',
+  'Aktif Müşteriler': 'Active Clients',
+  'Tüm Müşteriler': 'All Clients',
+  'Henüz Kayıtlı Müşteri Bulunmuyor': 'No Registered Clients Yet',
+  'Müşterilerinizi eklemek, düzenlemek ve sözleşmelerini yönetmek için sol menüdeki': 'To add, edit, and manage client contracts, use the',
+  'bölümünü kullanabilirsiniz.': 'section in the left sidebar.',
+  'Yetkili:': 'Contact:',
+  'Aktif Görev': 'Active Tasks',
+  'Son Aktiviteler': 'Recent Activity',
+  'Henüz Bir Aktivite Kaydı Bulunmuyor': 'No Activity Recorded Yet',
+  'Yeni bir görev atandığında, müşteri eklendiğinde veya onay süreçlerinde gerçekleşen anlık hareketler burada listelenecektir.': 'Real-time events from task assignments, client onboarding, and approvals will appear here.',
+  'Ajans portföyüne katıldı': 'Joined agency portfolio',
+  'Marka Seçin': 'Select Brand',
+  'Bir marka seçin...': 'Choose a brand...',
+  'İçerik Türü': 'Content Type',
+  'Tweet / Metin': 'Tweet / Text',
+  'Teslim Tarihi': 'Due Date',
+  'Atanan Çalışan': 'Assigned Member',
+  'Atama Yapma (Boşta)': 'Leave Unassigned (Task Pool)',
+  '(Henüz kayıtlı marka yok, önce Müşteriler sayfasından marka ekleyin)': '(No brands yet — add a brand on the Clients page first)',
+  'Görev Notu / Brief': 'Task Note / Brief',
+  'Görev Ekleniyor...': 'Creating Task...',
+  'Görevi Ata': 'Assign Task',
+
+  // Görev Yönetimi (Agency & Employee)
+  'Yeni Görev Oluştur': 'Create New Task',
+  'Üretim Aşamasında': 'In Production',
+  'Devam Eden': 'In Progress',
+  'Onay & Revizyon': 'Approval & Revision',
+  'İnceleme Bekleyen': 'Awaiting Review',
+  'Geciken Görevler': 'Overdue Tasks',
+  'Acil Eylem Gerekli': 'Urgent Action Needed',
+  Zamanında: 'On Schedule',
+  'Tüm Markalar': 'All Brands',
+  'Tüm Markalar (': 'All Brands (',
+  'Tüm Ekip & Havuz': 'All Team & Pool',
+  '📋 İş Havuzu (Atanmamış)': '📋 Task Pool (Unassigned)',
+  '📋 İş Havuzu': '📋 Task Pool',
+  '📋 Havuz': '📋 Pool',
+  'Tüm Platformlar': 'All Platforms',
+  'Tüm Durumlar': 'All Statuses',
+  '📅 Bugün Teslim': '📅 Due Today',
+  '🗓️ Bu Hafta Teslim': '🗓️ Due This Week',
+  '⚠️ Sadece Gecikenler': '⚠️ Overdue Only',
+  'İş Havuzunda': 'In Task Pool',
+  'İş Havuzunda (Atanmamış)': 'In Task Pool (Unassigned)',
+  'Revizyon İsteniyor': 'Revision Requested',
+  Gecikti: 'Overdue',
+  '(Gecikti)': '(Overdue)',
+  Gecikmiş: 'Overdue',
+  '(Gecikmiş)': '(Overdue)',
+  'Bu aşamada görev yok': 'No tasks in this stage',
+  'Personele Ata': 'Assign to Member',
+  'Görevliyi Değiştir': 'Change Assignee',
+  'Görevliyi değiştir': 'Change assignee',
+  '📋 İş Havuzuna Gönder': '📋 Move to Task Pool',
+  '📋 İş Havuzuna Gönder (Atanmamış)': '📋 Move to Task Pool (Unassigned)',
+  'Filtrelere uygun görev bulunamadı': 'No tasks match your filters',
+  'Kriterlere uygun görev bulunamadı': 'No tasks match your criteria',
+  'Arama kriterlerinizi değiştirmeyi deneyin.': 'Try adjusting your search or filter criteria.',
+  'Arama veya filtrelerinizi değiştirerek tekrar deneyebilirsiniz.': 'Try changing your search query or active filters.',
+  'Platform & Format': 'Platform & Format',
+  'Platform & Format:': 'Platform & Format:',
+  'Marka & Brief Notu': 'Brand & Brief Note',
+  'Marka & Brief': 'Brand & Brief',
+  'Görevli Personel': 'Assigned Member',
+  'Aşama / Durum': 'Stage / Status',
+  'İçerik Linki': 'Content Link',
+  'Brief girilmemiş': 'No brief provided',
+  'Brief açıklaması girilmemiş': 'No brief description provided',
+  'Bu görev için brief açıklaması girilmemiş.': 'No brief description was provided for this task.',
+  'Bu görev için ek bir not veya brief belirtilmemiş.': 'No additional notes or brief specified for this task.',
+  'Linki Aç': 'Open Link',
+  'Bağlantıyı Aç': 'Open Link',
+  'Mevcut Linki Aç': 'Open Current Link',
+  Link: 'Link',
+  'Yeni İçerik Görevi Oluştur': 'Create New Content Task',
+  'Marka Seçiniz...': 'Select Brand...',
+  'Personel seçmezseniz görev İş Havuzunda toplanır.': 'If left empty, the task is placed in the Task Pool.',
+  'Sosyal Medya Platformu': 'Social Media Platform',
+  'İçerik Formatı': 'Content Format',
+  'Teslim / Prodüksiyon Tarihi': 'Delivery / Production Date',
+  'Referans / Çalışma Bağlantısı': 'Reference / Deliverable URL',
+  'Kreatif Brief & Prodüksiyon Notu': 'Creative Brief & Production Notes',
+  'Taslak koruma aktif — girdiğiniz bilgiler otomatik saklanır.': 'Draft protection active — your input is saved automatically.',
+  'Taslağı Temizle': 'Clear Draft',
+  'Görevi Kaydet': 'Save Task',
+  'Görevi Düzenle': 'Edit Task',
+  'Görevi Düzenle —': 'Edit Task —',
+  'Görev Durumu': 'Task Status',
+  'Tasarım / İçerik Linki': 'Design / Content URL',
+  'Görevi Sil': 'Delete Task',
+  'Bu içerik görevini sistemden kalıcı olarak kaldırmak üzeresiniz.': 'You are about to permanently remove this content task from the workspace.',
+  'Bağlı Öğeler:': 'Linked Records:',
+  'yorum silinecek': 'comments will be deleted',
+  'revizyon silinecek': 'revisions will be deleted',
+  'Evet, Görevi Sil': 'Yes, Delete Task',
+  'Görev Bilgileri': 'Task Details',
+  'Görev Detayı': 'Task Details',
+  'Teslim Tarihi:': 'Due Date:',
+  'Aşama Değiştir': 'Change Stage',
+  'Aşama Değiştir:': 'Change Stage:',
+  'Üretime Al': 'Move to Production',
+  'Üretilen İçerik / Tasarım Bağlantısı': 'Deliverable / Design Link',
+  'Kaydedildiğinde görevi doğrudan "Onay Bekliyor" aşamasına taşı': 'Automatically move task to "Pending Approval" upon saving',
+  'Kaydederken görevi doğrudan ajans onayına gönder': 'Submit task directly for agency approval upon saving',
+  'İçerik linki başarıyla kaydedildi!': 'Content link saved successfully!',
+  '+ Revizyon Talep Et': '+ Request Revision',
+  'Revizyon Notu Yazın': 'Write Revision Feedback',
+  'Önceki Tasarım Bağlantısı': 'Previous Deliverable URL',
+  'Önceki link:': 'Previous link:',
+  'Revizyona Gönder': 'Send for Revision',
+  'Revizyon Geçmişi (': 'Revision History (',
+  'Revizyon #': 'Revision #',
+  'Revizyon Notu:': 'Revision Note:',
+  'Revizyon:': 'Revision:',
+  'Bu görev için henüz revizyon talebi girilmemiş.': 'No revision requests have been submitted for this task yet.',
+  'Ajans İçi Yorumlar (': 'Internal Comments (',
+  'Ekip İçi Yorumlar (': 'Team Comments (',
+  'Bu görevde henüz bir yorum bulunmuyor.': 'No comments on this task yet.',
+  'Henüz yorum yazılmamış.': 'No comments yet.',
+
+  // İçerik Planı & Takvim
+  'İçerik Planı & Strateji': 'Content Plan & Strategy',
+  'Şablon Matrisi': 'Template Matrix',
+  'Canlı Takvim': 'Live Calendar',
+  'Yeni Şablon Ekle': 'Add Template',
+  'Haftalık Görevleri Üret': 'Generate Weekly Tasks',
+  'Haftalık İçerik Hedefi': 'Weekly Content Target',
+  'İçerik / Hafta': 'Items / Week',
+  'Aktif Rutin Şablon': 'Active Routine Templates',
+  Şablon: 'Templates',
+  Şablonlar: 'Templates',
+  'Bu Ayki Üretim': 'Monthly Production',
+  'Lider Platform': 'Top Platform',
+  'Şablon Ekle': 'Add Template',
+  'Adet:': 'Qty:',
+  'Şablonu Düzenle': 'Edit Template',
+  'Şablonu Sil': 'Delete Template',
+  'Şablonu aktifleştir': 'Enable template',
+  'Şablonu duraklat': 'Pause template',
+  'Yeni İçerik Şablonu Ekle': 'Add New Content Template',
+  'İçerik Şablonunu Düzenle': 'Edit Content Template',
+  'Yayınlanacağı Gün': 'Scheduled Day',
+  'Yayın Günü:': 'Publish Day:',
+  'Yayın Platformu': 'Target Platform',
+  'Haftalık Paylaşım Adedi': 'Weekly Post Quantity',
+  'Belirtilen gün içinde bu formattan kaç adet üretileceğini belirler (Genelde 1).': 'Number of deliverables to generate on the selected day (usually 1).',
+  'Varsayılan Brief / Strateji Notu': 'Default Brief / Strategy Note',
+  'Şablonu Kaydet': 'Save Template',
+  'Bu kural haftalık plandan kaldırılacak': 'This rule will be removed from the weekly plan',
+  'Bu işlem içerik şablonunu haftalık plandan silecektir.': 'This action will remove the content template from the weekly schedule.',
+  'Bilgilendirme:': 'Note:',
+  'Geçmişte bu şablondan üretilmiş olan mevcut görevleriniz silinmez ve korunur.': 'Existing tasks previously generated from this template will remain untouched.',
+  'Görevlerin Açılacağı Hedef Hafta': 'Target Week for Task Generation',
+  'Kapsam Marka': 'Target Brand Scope',
+  'Kapsamdaki Aktif Şablonlar:': 'Active Templates in Scope:',
+  'Üretilecek Toplam Görev Sayısı:': 'Estimated Tasks to Generate:',
+  'Akıllı Mükerrer Koruması:': 'Smart Duplicate Guard:',
+  'Hedef hafta için daha önce açılmış görevler otomatik tespit edilir ve çift görev açılması engellenir. Üretilen tüm işler "İş Havuzu"nda bekler.': 'Tasks already generated for the target week are automatically skipped to prevent duplicates. New tasks are placed in the "Task Pool".',
+  'Görevler Üretiliyor...': 'Generating Tasks...',
+  Üret: 'Generate',
+  'Görevler Başarıyla Oluşturuldu!': 'Tasks Generated Successfully!',
+  'başarıyla açılarak': 'successfully created and added to',
+  'yeni görev': 'new tasks',
+  "'na aktarıldı.": '.',
+  '&apos;na aktarıldı.': '.',
+  'görev bu hafta için daha önce açılmış olduğu için mükerrer olmaması adına atlandı)': 'tasks skipped as they were already generated for this week)',
+  'Sırada Ne Var?': 'What Happens Next?',
+  'Görev Yönetimi sayfasındaki "İş Havuzu" sütunundan yeni üretilen bu içerikleri ekip üyelerinize atayabilir veya ekiplerin kendi görevlerini havuzdan almasını sağlayabilirsiniz.': 'Assign newly generated deliverables to your team from the "Task Pool" column in Task Management, or let team members claim them directly.',
+  'Görev Yönetimine Git': 'Go to Task Management',
+  'içerik daha': 'more items',
+  'Bu tarihte henüz bir içerik görevi bulunmuyor': 'No content tasks scheduled for this date',
+  'Şablon Matrisi üzerinden rutin ekleyebilir veya toplu görev üretebilirsiniz.': 'Add routines via the Template Matrix or generate weekly tasks in bulk.',
+  'Yönetimde Aç': 'Open in Tasks',
+
+  // Müşteriler & Çalışanlar
+  'Toplam Marka': 'Total Brands',
+  'Aktif Markalar': 'Active Brands',
+  'Aylık Toplam Gelir': 'Total Monthly Retainer',
+  'Aktif Görevler': 'Active Tasks',
+  'Müşteri ve Marka Yönetimi': 'Client & Brand Directory',
+  'Tüm Sektörler': 'All Sectors',
+  'Sektör seçin...': 'Filter by sector...',
+  'Yüksek Bütçe': 'Highest Retainer',
+  'Düşük Bütçe': 'Lowest Retainer',
+  'En Çok İş': 'Most Active Tasks',
+  'Henüz Müşteri Eklenmemiş': 'No Clients Added Yet',
+  'Yukarıdaki butonu kullanarak ilk müşteri ve markayı ekleyebilirsiniz.': 'Use the button above to onboard your first client and brand.',
+  'İlk Müşteriyi Ekle': 'Add First Client',
+  'Müşteri / Marka': 'Client / Brand',
+  'Marka Yetkilisi': 'Brand Contact',
+  'Aylık Hizmet Bedeli': 'Monthly Retainer',
+  'Aylık Hizmet Bedeli (₺)': 'Monthly Retainer (₺)',
+  'Ücret yok': 'No fee set',
+  'Dosyayı Düzenle': 'Edit Record',
+  'Hesabı askıya al': 'Suspend account',
+  'Hesabı aktifleştir': 'Activate account',
+  'Markayı Sil': 'Delete Brand',
+  'Müşteriyi ve Markayı Sil': 'Delete Client & Brand',
+  'markasını silmek üzeresiniz.': 'is about to be permanently deleted.',
+  'Müşteri giriş hesabı (': 'Client portal account (',
+  ') kalıcı olarak silinir.': ') will be permanently deleted.',
+  'Markaya ait tüm aktif ve geçmiş görevler silinir.': 'All active and past tasks for this brand will be deleted.',
+  'İçerik takvimi ve şablonlar kaldırılır.': 'Content schedules and routine templates will be removed.',
+  'Onaylamak için lütfen kutuya': 'To confirm, please type',
+  'Onaylamak için': 'To confirm, type',
+  'yazın:': 'below:',
+  'Müşteriler Listesine Dön': 'Back to Clients',
+  'Yeni Müşteri & Marka Kaydı': 'New Client & Brand Onboarding',
+  'Müşteriyi ve Markayı Kaydet': 'Save Client & Brand',
+  'Müşteri Oluşturuluyor...': 'Creating Client...',
+  'Müşteri ve marka profili başarıyla oluşturuldu! Müşteriler sayfasına yönlendiriliyorsunuz...': 'Client and brand profile created! Redirecting to Clients...',
+  'Marka & Şirket Profili': 'Brand & Company Profile',
+  'Marka Adı': 'Brand Name',
+  'Faaliyet Alanı / Sektör': 'Industry / Sector',
+  'Faaliyet Sektörü': 'Industry Sector',
+  'Sektör / Faaliyet Alanı': 'Sector / Industry',
+  'Sektör Seçiniz (Opsiyonel)': 'Select Sector (Optional)',
+  'Web Sitesi': 'Website',
+  'Instagram / Sosyal Medya': 'Instagram / Social Handle',
+  'Instagram Kullanıcı Adı': 'Instagram Username',
+  'Şehir / Bölge': 'City / Region',
+  'Şehir / Lokasyon': 'City / Location',
+  'Şehir / Adres': 'City / Address',
+  'Yetkili & İletişim': 'Contact Person & Details',
+  'Yetkili Bilgileri': 'Contact Person',
+  'Yetkili Adı & Soyadı': 'Contact Full Name',
+  'Yetkili Telefon Numarası': 'Contact Phone Number',
+  'İletişim Telefonu': 'Contact Phone',
+  'Operasyonel süreçlerde ve revizyon bildirimlerinde kullanılır.': 'Used for operational coordination and revision notifications.',
+  'Finans & Fatura': 'Billing & Retainer',
+  'Fatura & Vergi Bilgileri': 'Billing & Tax Details',
+  'Fatura Şirket Ünvanı': 'Legal Billing Title',
+  'Resmi Ticari Ünvan': 'Official Legal Title',
+  'Vergi No / T.C.': 'Tax ID / National ID',
+  'Vergi No / TCKN': 'Tax ID',
+  'Vergi Dairesi': 'Tax Office',
+  'Hizmet Notları & Kapsam': 'Service Scope & Notes',
+  'Ajans İçi Marka Brief & Notları': 'Internal Brand Brief & Notes',
+  'Ajans İçi Marka Notları & Özel Brief': 'Internal Brand Notes & Custom Brief',
+  'Müşteri Giriş Hesabı': 'Client Portal Account',
+  'Müşteri Portalı Hesabı': 'Client Portal Account',
+  'Giriş Hesabı': 'Login Account',
+  'Giriş E-postası': 'Login Email',
+  'Portal Giriş E-postası': 'Portal Login Email',
+  'Giriş Şifresi': 'Login Password',
+  'En az 6 karakter, harf ve rakam içermesi önerilir.': 'Recommended: at least 6 characters with letters and numbers.',
+  'Kayıt tamamlandığında müşteri için bir hesap oluşturulur. Müşteri kendi paneline girerek üretilen içerikleri inceleyebilir ve onaylayabilir.': 'Upon saving, a client portal account is created so the client can review and approve deliverables.',
+  'Bu şifreyi müşterinizle paylaşarak onay ve içerik panelini kullanmasını sağlayabilirsiniz.': 'Share this password with your client so they can sign in to their review portal.',
+  'Marka & Müşteri Dosyasını Düzenle': 'Edit Brand & Client File',
+  'İletişim & Dijital Kanallar': 'Contact & Digital Channels',
+  'Bu markaya henüz giriş hesabı atanmamış.': 'No portal login account is linked to this brand yet.',
+  'Markaya Ait Görevler (': 'Brand Tasks (',
+  'Bu markaya ait aktif görev bulunmuyor.': 'No active tasks for this brand.',
+
+  // Çalışanlar
+  'Ekip & Çalışanlar': 'Team & Employees',
+  'Toplam Ekip': 'Total Team',
+  'Aktif Personel': 'Active Staff',
+  'Aylık Toplam Bordro': 'Monthly Payroll Base',
+  'Atanmış Aktif İşler': 'Assigned Active Tasks',
+  'Departman seçin...': 'Filter by department...',
+  'Model seçin...': 'Work model...',
+  'Yüksek Maaş': 'Highest Salary',
+  'Düşük Maaş': 'Lowest Salary',
+  'Henüz Çalışan Eklenmemiş': 'No Team Members Added Yet',
+  'Yukarıdaki butonu kullanarak ilk ekip üyesini ekleyebilirsiniz.': 'Use the button above to add your first team member.',
+  'İlk Çalışanı Ekle': 'Add First Member',
+  'Çalışan & Departman': 'Employee & Department',
+  Departman: 'Department',
+  'Departman / Birim': 'Department / Unit',
+  'Departman / Uzmanlık Alanı': 'Department / Specialty',
+  'Departman Seçiniz (Opsiyonel)': 'Select Department (Optional)',
+  'Pozisyon / Ünvan': 'Role / Title',
+  'Görev Unvanı / Pozisyon': 'Job Title / Position',
+  'Çalışma Modeli': 'Work Model',
+  'Çalışma Şekli & Modeli': 'Employment & Work Model',
+  'Çalışma Modeli Seçiniz': 'Select Work Model',
+  'Aylık Net Maaş': 'Monthly Net Salary',
+  'Aylık Net Maaş (₺)': 'Monthly Net Salary (₺)',
+  'Maaş yok': 'No salary set',
+  'Üzerindeki İşler': 'Assigned Workload',
+  'Aktif / Tamamlanan': 'Active / Completed',
+  'Şifre Sıfırla': 'Reset Password',
+  'Şifreyi Sıfırla': 'Reset Password',
+  'için yeni şifre tanımlayın': '— set a new login password',
+  'Yeni şifre tanımladıktan sonra çalışanı bilgilendirmeniz gerekir. Şifreyi kopyalamayı unutmayın.': 'Make sure to copy and share the new password with the team member after resetting.',
+  'Çalışanı Sil': 'Remove Employee',
+  'adlı çalışanı silmek üzeresiniz.': 'is about to be permanently removed.',
+  'Çalışanın giriş hesabı kalıcı olarak silinir.': "The employee's login account will be permanently deleted.",
+  'Üzerindeki tüm aktif ve bekleyen görevler': 'All active and pending tasks assigned to them will be returned to the',
+  'atanmamış iş havuzuna': 'unassigned task pool',
+  'iade edilir; görevler silinmez.': '; tasks are never deleted.',
+  'Bu çalışanın': 'This member has',
+  'aktif görevi iş havuzuna düşecek.': 'active tasks that will return to the pool.',
+  'Ekip Listesine Dön': 'Back to Team List',
+  'Yeni Çalışan & Personel Kaydı': 'New Team Member Onboarding',
+  'Çalışanı Kaydet': 'Save Employee',
+  'Çalışan Oluşturuluyor...': 'Creating Employee...',
+  'Çalışan hesabı başarıyla oluşturuldu! Ekip sayfasına yönlendiriliyorsunuz...': 'Employee account created! Redirecting to Team page...',
+  'Kişisel & İletişim Bilgileri': 'Personal & Contact Details',
+  Ad: 'First Name',
+  Soyad: 'Last Name',
+  'Telefon Numarası': 'Phone Number',
+  Telefon: 'Phone',
+  'Cep Telefonu': 'Mobile Phone',
+  'Şehir / İkamet': 'City / Residence',
+  'İşe Başlama Tarihi': 'Start Date',
+  'Departman & Görev Pozisyonu': 'Department & Role',
+  'Departman & Özlük Bilgileri': 'Department & HR Details',
+  'Maaş & İK Bilgileri': 'Compensation & HR Details',
+  'Bu bilgi yalnızca ajans sahibi tarafından görüntülenebilir; çalışan göremez.': 'Visible strictly to the agency owner; hidden from employees.',
+  'Banka IBAN Numarası': 'Bank IBAN',
+  'Acil Durum İletişim Kişisi & Tel': 'Emergency Contact & Phone',
+  'Acil Durum İletişim Kişisi': 'Emergency Contact',
+  'Acil Durum Kişisi': 'Emergency Contact',
+  'Personel Notları & Portfolyo': 'Staff Notes & Portfolio',
+  'Ajans İçi Personel Notu': 'Internal Staff Note',
+  'Yetkinlik & Yönetici Notu': 'Skills & Manager Notes',
+  'Çalışan Giriş Hesabı': 'Employee Login Account',
+  'Personel Yetkilendirmesi:': 'Staff Access:',
+  'Oluşturulan çalışan hesabı ile personel, kendi paneline giriş yapabilir; kendine atanmış iş havuzundaki görevleri üretir ve onaya sunar.': 'Allows the team member to sign in to the Employee Portal, claim tasks from the pool, and submit deliverables for approval.',
+  'Bu şifreyi personele ileterek görev paneline giriş yapmasını sağlayabilirsiniz.': 'Share this password with the employee so they can sign in to their workspace.',
+  'Çalışan & Özlük Dosyasını Düzenle': 'Edit Employee & HR File',
+  'İsimsiz Çalışan': 'Unnamed Employee',
+  'Atanmış Görevler (': 'Assigned Tasks (',
+  'Bu çalışana henüz görev atanmamış.': 'No tasks assigned to this team member yet.',
+
+  // Finans Modülü
+  '— Finans Yönetimi': '— Finance Management',
+  'CSV İndir': 'Export CSV',
+  'Seçili dönemin finansal hareketlerini Excel uyumlu CSV olarak indir': 'Download financial transactions for the selected period as Excel-compatible CSV',
+  'Gelir / Gider Ekle': 'Add Income / Expense',
+  'Yeni Gelir / Gider Ekle': 'Add Income / Expense',
+  'Yeni Fatura Kes / Ekle': 'New Invoice',
+  'Genel Bakış & Nakit Akışı': 'Overview & Cash Flow',
+  'Faturalar & Tahsilat': 'Invoices & Receivables',
+  'Çalışan Maaş & Bordro': 'Payroll & Salaries',
+  'Personel Maaş & Bordro': 'Staff Payroll & Salaries',
+  'Giderler & Vergiler': 'Expenses & Taxes',
+  'Müşteri Kârlılık Analizi': 'Client Profitability',
+  'Seçili Ay': 'Selected Month',
+  'Son 3 Ay': 'Last 3 Months',
+  'Tüm Yıl': 'Full Year',
+  'Tüm Zamanlar': 'All Time',
+  'Tüm Dönemler': 'All Periods',
+  'Tahsil Edilen Gelir': 'Collected Revenue',
+  'Toplam Gider Çıkışı': 'Total Expense Outflow',
+  'Net Nakit Kârı': 'Net Cash Profit',
+  Marj: 'Margin',
+  'Açık Vergi & Geciken': 'Unpaid Tax & Overdue',
+  '6 Aylık Nakit Akışı (Gelir vs Gider)': '6-Month Cash Flow (Income vs Expense)',
+  Gelir: 'Income',
+  Gider: 'Expense',
+  'Gider Dağılımı (': 'Expense Breakdown (',
+  'Bu dönemde ödenmiş gider kaydı yok': 'No paid expenses recorded in this period',
+  'Maaş, fatura veya gider eklediğinizde dağılım otomatik hesaplanır.': 'Breakdown calculates automatically as payroll, bills, or expenses are recorded.',
+  'Yaklaşan & Gecikmiş Faturalar': 'Upcoming & Overdue Invoices',
+  'Tüm Faturalar': 'All Invoices',
+  'Yakın vadeli veya gecikmiş açık fatura bulunmuyor.': 'No upcoming or overdue open invoices.',
+  'Tahsilat Bekliyor': 'Awaiting Collection',
+  'Ödeme Bekliyor': 'Payment Pending',
+  'Vadesi Geçti': 'Overdue',
+  Yaklaşıyor: 'Due Soon',
+  'Yaklaşan Vergi & SGK Yükümlülükleri': 'Upcoming Tax & Social Security',
+  'Vergi Merkezi': 'Tax Center',
+  'Önümüzdeki 10 gün içinde vadesi gelen açık vergi kaydı yok.': 'No open tax obligations due within the next 10 days.',
+  Bekliyor: 'Pending',
+  Ödendi: 'Paid',
+  'Aylık Sözleşme Faturalarını Otomatik Üret (': 'Auto-Generate Monthly Retainer Invoices (',
+  'Sözleşme Faturalarını Üret': 'Generate Retainer Invoices',
+  'Manuel Fatura Ekle': 'Add Manual Invoice',
+  'Kesilen Satış Faturaları': 'Issued Sales Invoices',
+  'Tahsil Edilen Faturalar': 'Collected Invoices',
+  'Gelen Alış / Gider Faturaları': 'Incoming Vendor Bills',
+  'Tüm Faturalar (Giden + Gelen)': 'All Invoices (Outgoing + Incoming)',
+  'Giden (Müşteri Satış Faturası)': 'Outgoing (Client Sales Invoice)',
+  'Gelen (Tedarikçi / Gider Faturası)': 'Incoming (Vendor / Expense Bill)',
+  'Ödendi / Tahsil Edildi': 'Paid / Collected',
+  'Tahsil Edildi / Ödendi': 'Collected / Paid',
+  'Vadesi Bekliyor': 'Pending Due',
+  Taslak: 'Draft',
+  'Seçili kriterlerde fatura kaydı bulunmuyor': 'No invoices match the selected filters',
+  'Yukarıdaki butonla ayın sözleşme faturalarını otomatik üretebilir veya manuel fatura ekleyebilirsiniz.': 'Generate monthly client retainer invoices automatically above or add a manual invoice.',
+  'Fatura No & Tür': 'Invoice No & Type',
+  'Muhatap / Hizmet': 'Counterparty / Service',
+  'Tarih / Vade': 'Issue / Due Date',
+  'Net + KDV': 'Net + VAT',
+  'Genel Toplam': 'Grand Total',
+  'Genel Toplam:': 'Grand Total:',
+  'Satış Faturası': 'Sales Invoice',
+  'Alış / Gider': 'Vendor Bill',
+  'Giden Satış Faturası': 'Outgoing Sales Invoice',
+  'Gelen Gider Faturası': 'Incoming Expense Bill',
+  'Tahsil Edildi / Ödendi Olarak İşaretle': 'Mark as Paid / Collected',
+  'Tahsilatı Geri Al (Bekliyor Yap)': 'Revert Collection (Set Pending)',
+  'Fatura Özeti Görüntüle / Yazdır (PDF)': 'Preview / Print Invoice Summary (PDF)',
+  'Faturayı Sil': 'Delete Invoice',
+  'Öde': 'Pay',
+  'Personel Maaş & Bordro Listesi (': 'Staff Salary & Payroll List (',
+  'Dönem Bordrosunu Oluştur': 'Generate Monthly Payroll',
+  'Bekleyenleri Öde (': 'Pay All Pending (',
+  'Baz Maaş Toplamı': 'Total Base Salary',
+  'Baz Maaş': 'Base Salary',
+  'Baz Maaş (₺)': 'Base Salary (₺)',
+  'Prim (+) / Kesinti (-)': 'Bonus (+) / Deduction (-)',
+  'Prim / Kesinti': 'Bonus / Deduction',
+  'Ödenecek Net Maaş': 'Total Net Payable',
+  'Net Ödenecek': 'Net Payable',
+  'Ödenen Maaş Çıkışı': 'Paid Payroll Outflow',
+  'SGK / Vergi': 'Employer Tax/SSK',
+  'için henüz bordro kaydı oluşturulmamış': 'has no payroll records generated yet',
+  '“Dönem Bordrosunu Oluştur” butonuna tıklayarak çalışanlarınızın tanımlı maaşlarını bu aya aktarabilirsiniz.': 'Click "Generate Monthly Payroll" to import your active employees and their base salaries for this period.',
+  '&ldquo;Dönem Bordrosunu Oluştur&rdquo; butonuna tıklayarak çalışanlarınızın tanımlı maaşlarını bu aya aktarabilirsiniz.': 'Click "Generate Monthly Payroll" to import your active employees and their base salaries for this period.',
+  'IBAN Kopyala': 'Copy IBAN',
+  'Maaşı Öde': 'Pay Salary',
+  'Prim, Kesinti veya SGK Düzenle': 'Edit Bonus, Deduction or Tax',
+  'Bordro Kaydını Sil': 'Delete Payroll Entry',
+  'Canlı KDV Mahsup Özeti (': 'Live VAT Offset Summary (',
+  'Vergi / SGK Tahakkuku Ekle': 'Add Tax / SSK Accrual',
+  'Vergi & SGK Tahakkuku Ekle': 'Add Tax & SSK Accrual',
+  'Hesaplanan KDV (Satış)': 'Output VAT (Sales)',
+  'İndirilecek KDV (Gider)': 'Input VAT (Expenses)',
+  'Ödenecek Net KDV': 'Net Payable VAT',
+  'Devreden KDV': 'Carried-Forward VAT',
+  'Vergi & SGK Beyan / Ödeme Takvimi (': 'Tax & Social Security Filing Schedule (',
+  'Kayıtlı vergi veya SGK tahakkuku bulunmuyor': 'No tax or social security accruals recorded',
+  'Muhasebecinizden gelen tahakkuk fişlerini vade tarihiyle buraya ekleyip takip edebilirsiniz.': 'Add tax and social security accrual slips from your accountant to track due dates.',
+  'Vergi Türü & Dönem': 'Tax Type & Period',
+  'Tahakkuk / Not': 'Reference / Note',
+  'Son Ödeme Tarihi': 'Due Date',
+  'Ödendi İşaretle': 'Mark Paid',
+  'Nakit Akışı & Operasyonel Gider Defteri (': 'Cash Flow & Operating Ledger (',
+  'Tüm Hareketler (Gelir + Gider)': 'All Transactions (Income + Expense)',
+  'Sadece Giderler (-)': 'Expenses Only (-)',
+  'Sadece Gelirler (+)': 'Income Only (+)',
+  'Tüm Kategoriler': 'All Categories',
+  'Bu dönemde filtrelere uygun nakit hareketi bulunmuyor': 'No cash transactions match your filters for this period',
+  'Kategori & Açıklama': 'Category & Description',
+  'Kaynak / Kanal': 'Source / Channel',
+  'KDV Payı': 'VAT Portion',
+  'Aylık Sabit': 'Monthly Recurring',
+  Fatura: 'Invoice',
+  Bordro: 'Payroll',
+  Vergi: 'Tax',
+  'Hareketi Sil': 'Delete Transaction',
+  'Sabit Gider Karşılama Oranı': 'Fixed Burn Coverage Ratio',
+  'Aylık Sözleşme:': 'Monthly Retainer:',
+  '• Sabit Yük:': '• Fixed Burn:',
+  Karşılama: 'Coverage',
+  'Ort. Sözleşme Değeri': 'Avg. Retainer Value',
+  'Müşteri & Marka Bazlı Gelir, Tahsilat ve Net Katkı (': 'Client & Brand Revenue, Collection & Net Contribution (',
+  'Henüz kayıtlı müşteri markası bulunmuyor': 'No client brands registered yet',
+  'Aylık Sözleşme': 'Monthly Retainer',
+  Faturalanan: 'Invoiced',
+  'Tahsil Edilen': 'Collected',
+  'Açık Bakiye': 'Open Balance',
+  'Marka Gideri': 'Brand Expense',
+  'Net Katkı': 'Net Contribution',
+  'Tahsilat %': 'Collection %',
+  // Finans Modalları & Sabit Etiketler
+  'Müşteri Tahsilatı & Hizmet Bedeli': 'Client Payment & Retainer',
+  'Yazılım & SaaS Abonelik': 'Software & SaaS Subscriptions',
+  'Ofis, Kira & Genel Gider': 'Office, Rent & Overhead',
+  'Reklam & Medya Harcaması': 'Ad Spend & Media Buying',
+  'Freelance & Dış Prodüksiyon': 'Freelance & Outsourced Production',
+  'Vergi & SGK Ödemesi': 'Tax & Social Security Payment',
+  'Ekipman & Donanım': 'Equipment & Hardware',
+  'Diğer Gelir / Gider': 'Other Income / Expense',
+  'Diğer Gider': 'Other Expense',
+  'KDV Beyannamesi': 'VAT Return (KDV)',
+  'Muhtasar & Stopaj': 'Withholding Tax',
+  'SGK Prim Ödemesi': 'Social Security Premium (SGK)',
+  'Geçici Vergi': 'Provisional Corporate Tax',
+  'Kurumlar / Gelir Vergisi': 'Corporate / Income Tax',
+  'Damga Vergisi': 'Stamp Tax',
+  'Diğer Vergi & Harç': 'Other Taxes & Fees',
+  'Banka Havale / EFT': 'Bank Wire / EFT',
+  'Kurumsal Kredi Kartı': 'Corporate Credit Card',
+  'Nakit / Kasa': 'Cash / Petty Cash',
+  'Diğer Ödeme Kanalı': 'Other Payment Method',
+  'Yeni Fatura Kaydı Oluştur': 'Create New Invoice',
+  'Giden Fatura (Müşteriye Satış +)': 'Outgoing Invoice (Client Sale +)',
+  'Gelen Fatura (Alış / Gider -)': 'Incoming Bill (Vendor Expense -)',
+  'Fatura Numarası': 'Invoice Number',
+  'Müşteri Markası (Otomatik Doldur)': 'Client Brand (Auto-Fill)',
+  'Bağımsız / Marka Seçiniz...': 'Independent / Select Brand...',
+  'Gider Kategorisi': 'Expense Category',
+  'Muhatap / Resmi Unvan': 'Counterparty / Legal Name',
+  'VKN / TCKN': 'Tax ID (VKN)',
+  'Fatura Kalem Başlığı / Açıklaması': 'Invoice Line Title / Description',
+  'KDV Hariç Net Tutar (₺)': 'Subtotal Excl. VAT (₺)',
+  'KDV Oranı (%)': 'VAT Rate (%)',
+  '%20 KDV': '20% VAT',
+  '%10 KDV': '10% VAT',
+  '%1 KDV': '1% VAT',
+  '%0 (KDV İstisna)': '0% (VAT Exempt)',
+  '%20 KDV Dahil': '20% VAT Incl.',
+  '%10 KDV Dahil': '10% VAT Incl.',
+  '%1 KDV Dahil': '1% VAT Incl.',
+  '%0 / Fişsiz': '0% / No VAT',
+  'Stopaj / Tevkifat Kesintisi (₺)': 'Withholding Deduction (₺)',
+  'Net:': 'Net:',
+  '+ KDV:': '+ VAT:',
+  '- Stopaj:': '- Withholding:',
+  'Fatura Tarihi': 'Issue Date',
+  'Son Ödeme (Vade)': 'Due Date',
+  'Ödeme Durumu': 'Payment Status',
+  'Ödeme Yöntemi': 'Payment Method',
+  'Ödeme Kanalı': 'Payment Channel',
+  'İç Not / Açıklama': 'Internal Note',
+  'Faturayı Kaydet': 'Save Invoice',
+  'Hizmet / Açıklama:': 'Service / Item:',
+  'Fatura / Vade Tarihi:': 'Issue / Due Date:',
+  'Vergi Dairesi / VKN:': 'Tax Office / ID:',
+  'Net Tutar:': 'Subtotal:',
+  'Stopaj Kesintisi:': 'Withholding:',
+  'Yazdır / PDF Olarak Kaydet': 'Print / Save as PDF',
+  'Yeni Gelir / Gider Hareketi': 'New Income / Expense Entry',
+  'Gider Çıkışı (-)': 'Expense Outflow (-)',
+  'Gelir Girişi (+)': 'Income Inflow (+)',
+  'İlgili Marka (Opsiyonel)': 'Related Brand (Optional)',
+  'Genel Ajans Hareketi': 'General Agency Overhead',
+  'İçindeki KDV': 'Included VAT',
+  'KDV Mahsup Payı:': 'VAT Offset Portion:',
+  'otomatik ayrıştırılacak.': 'will be separated automatically.',
+  'Aylık Tekrarlayan Sabit Gider': 'Monthly Recurring Fixed Cost',
+  'Vergi / Prim Türü': 'Tax / Filing Type',
+  'Vergilendirme Dönemi': 'Tax Period',
+  'Tahakkuk / Barkod No': 'Assessment / Reference No',
+  'Tahakkuku Kaydet': 'Save Tax Record',
+  'Bordro Düzenle —': 'Edit Payroll —',
+  'Prim / Mesai (+)': 'Bonus / Overtime (+)',
+  'Avans / Kesinti (-)': 'Advance / Deduction (-)',
+  'İşveren SGK/Vergi': 'Employer SSK/Tax',
+  'Baz maaşın yaklaşık %22.5 SGK işveren payını hesapla': 'Calculate approx. 22.5% employer social security cost',
+  'Çalışana Net Ödenecek:': 'Net Payable to Employee:',
+  'Toplam Ajans Maliyeti (Net + SGK):': 'Total Agency Cost (Net + SSK):',
+  'Bordro Notu': 'Payroll Note',
+
+  // Ajans Bilgileri (Organization)
+  '— Ajans Bilgileri': '— Agency Profile',
+  'Finans Yönetimine Git': 'Go to Finance Management',
+  'Kurumsal Kimlik & Operasyon Yapısı': 'Corporate Identity & Operations',
+  'Ajans Adı': 'Agency Name',
+  'Uzmanlık / Ana Sektör': 'Specialty / Primary Sector',
+  'Kuruluş Yılı': 'Founded Year',
+  'Kapasite (Kişi)': 'Team Capacity',
+  'Ekip Büyüklüğü': 'Team Size',
+  'Kurumsal Tanıtım & Vizyon Notu': 'Company Bio & Vision',
+  'İletişim, Merkez Ofis Adresi & Lokasyon': 'Contact, Headquarters & Location',
+  'Resmi İletişim E-postası': 'Official Contact Email',
+  'Kurumsal Telefon': 'Corporate Phone',
+  'Açık Merkez Ofis Adresi': 'Headquarters Street Address',
+  'Google Maps Konum Bağlantısı (URL)': 'Google Maps Location URL',
+  'Dijital Varlıklar & Sosyal Medya': 'Digital Presence & Social Media',
+  'Resmi Web Sitesi': 'Official Website',
+  'Instagram Hesabı': 'Instagram Handle',
+  'LinkedIn Şirket Sayfası': 'LinkedIn Company Page',
+  'Vergi & Resmi Fatura Bilgileri': 'Tax & Official Billing Info',
+  'Vergi Numarası / VKN': 'Tax Identification Number (VKN)',
+  'Kurumsal Bilgileri Kaydet': 'Save Agency Profile',
+  'Ajans içi ve müşterilerle anlık mesajlaşma modülü.': 'Internal team and client real-time messaging module.',
+  'Ajans İçi & Müşteri Mesajlaşması': 'Team & Client Messaging',
+  'Online Görüşmeler & Takvim': 'Online Meetings & Video Rooms',
+  'Bu modül çok yakında kullanıma açılacaktır.': 'This module will be available very soon.',
+
+  // Çalışan Paneli
+  'Merhaba,': 'Hello,',
+  'Tüm Görevlerim': 'All My Tasks',
+  'Üretimdeki Görevler': 'Tasks in Production',
+  'Revizyon Talepleri': 'Revision Requests',
+  'Acil Düzeltme': 'Urgent Fix',
+  Temiz: 'Clear',
+  'Onay Aşamasındakiler': 'Awaiting Approval',
+  İncelemede: 'In Review',
+  'Tamamlanan İşler': 'Completed Work',
+  'İncele ve Düzelt': 'Review & Fix',
+  'İş akışının aksamaması için lütfen öncelikle bu görevlerin durumunu güncelleyin veya revize içerikleri sisteme yükleyin.': 'Please update these tasks or upload revised deliverables first to keep production moving smoothly.',
+  'Aktif Görevlerim & Üretim Akışı': 'My Active Tasks & Production Queue',
+  'Tümü (': 'All (',
+  'Revizyondakiler (': 'Revisions (',
+  'Üretimde (': 'In Production (',
+  'Onayda (': 'In Approval (',
+  'Bu kategoride bekleyen bir görev bulunmuyor': 'No pending tasks in this category',
+  'İş havuzundan yeni bir görev alabilir veya tamamlanan işlerinizi inceleyebilirsiniz.': 'Claim a new task from the open pool or review your completed deliverables.',
+  'İş Havuzuna Git': 'Go to Task Pool',
+  'İncele / Teslim Et': 'Inspect / Submit',
+  'Açık İş Havuzu (Ajans Görevleri)': 'Open Task Pool (Agency Queue)',
+  'Tümünü Gör (': 'View All (',
+  'Üzerime Al': 'Claim Task',
+  'Bu Görevi Üzerime Al': 'Claim This Task',
+  'Alınıyor...': 'Claiming...',
+  'Şu an ajans iş havuzunda boşta bekleyen görev bulunmuyor.': 'There are currently no unassigned tasks waiting in the agency pool.',
+  'İş havuzunda şu an açık görev yok': 'No open tasks in the pool right now',
+  'Ajans yöneticiniz yeni bir içerik görevi ürettiğinde burada listelenecektir.': 'New content tasks generated by your agency manager will appear here.',
+  'Haftalık Teslim Takvimim': 'My Weekly Delivery Schedule',
+  'Yaklaşan Teslimler': 'Upcoming Deliveries',
+  'Bu hafta bekleyen teslim göreviniz yok.': 'You have no pending deliveries due this week.',
+  'Son Bildirimler & Geri Bildirimler': 'Recent Notifications & Feedback',
+  'Henüz yeni bir bildiriminiz bulunmuyor.': 'You have no new notifications yet.',
+  'Tıklayarak ilgili göreve hızlıca gidebilirsiniz': 'Click any item to jump directly to the related task',
+  'Görevlerim & İş Havuzu': 'My Tasks & Open Pool',
+  'Ajans İş Havuzu (': 'Agency Task Pool (',
+  'Tüm Formatlar': 'All Formats',
+  '⏳ Üretimde': '⏳ In Production',
+  '📤 Onaya Sun': '📤 Submit for Approval',
+  '✅ Tamamlandı': '✅ Completed',
+  'İş Havuzuna Bırak': 'Return to Pool',
+  'Mevcut İçerik Linki': 'Current Deliverable Link',
+  'İçerik / Referans Linki': 'Deliverable / Reference Link',
+  'İçerik Linki Teslim Et (Drive / Figma / WeTransfer)': 'Submit Deliverable Link (Drive / Figma / WeTransfer)',
+  'Teslimi Güncelle': 'Update Submission',
+  'İçerik Yükle': 'Submit Content',
+  'Detay Gör & Yorum': 'Details & Comments',
+  'Detay →': 'Details →',
+
+  // Bildirimler, Profil & Ayarlar
+  Bildirimler: 'Notifications',
+  'Tümünü Okundu Say': 'Mark All as Read',
+  'Henüz bir bildiriminiz yok': 'No notifications yet',
+  'Görev atamaları ve revizyonlar burada listelenir.': 'Task assignments, comments, and revisions appear here.',
+  'görevi görüntüle →': 'view task →',
+  'Hesap & Profil Yönetimi': 'Account & Profile Settings',
+  'Şifre Değiştir': 'Change Password',
+  'Profil Fotoğrafı': 'Profile Photo',
+  'PNG, JPG veya WEBP (Maksimum 5MB)': 'PNG, JPG or WEBP (Max 5MB)',
+  'Fotoğraf Ekle': 'Upload Photo',
+  'Fotoğrafı Değiştir': 'Change Photo',
+  'Fotoğrafı Konumlandır': 'Position Photo',
+  Konumlandır: 'Position',
+  Yakınlaştırma: 'Zoom',
+  Yakınlaştır: 'Zoom In',
+  Uzaklaştır: 'Zoom Out',
+  Döndür: 'Rotate',
+  '90 Derece Döndür': 'Rotate 90°',
+  'Kırp ve Uygula': 'Crop & Apply',
+  'Ad ve soyad bilginiz ajans yöneticiniz tarafından tanımlanmıştır ve değiştirilemez.': 'Your first and last name are managed by your agency owner and cannot be modified here.',
+  'E-posta adresinizi değiştirdiğinizde giriş bilgileriniz de güncellenir.': 'Updating your email address also updates your sign-in credentials.',
+  'Henüz bir telefon numarası eklenmemiş.': 'No phone number added yet.',
+  'Numara Ekle': 'Add Number',
+  'Başında 0 olmadan boşluksuz 10 hane girin': 'Enter 10 digits without a leading 0',
+  'Telefon numarası 5 ile başlamalıdır.': 'Phone number must start with 5.',
+  '✓ 10 haneli geçerli numara formatı.': '✓ Valid 10-digit phone number.',
+  'Bilgileri Düzenle': 'Edit Details',
+  'Hesap Güvenliği': 'Account Security',
+  'Hesabınızı korumak için en az 6 karakterden oluşan güçlü bir şifre belirleyin.': 'Use a strong password of at least 6 characters to keep your account secure.',
+  'Mevcut Şifre': 'Current Password',
+  'Yeni Şifre': 'New Password',
+  'Yeni Şifre (Tekrar)': 'Confirm New Password',
+  'Şifre en az 6 karakter olmalıdır.': 'Password must be at least 6 characters.',
+  'Şifreler eşleşmiyor.': 'Passwords do not match.',
+  '✓ Şifreler eşleşiyor.': '✓ Passwords match.',
+  'Şifreyi Güncelle': 'Update Password',
+  'Şifreyi göster': 'Show password',
+  'Şifreyi gizle': 'Hide password',
+  'Şifreyi kopyala': 'Copy password',
+  'Güvenli şifre üret': 'Generate strong password',
+
+  // Sistem Ayarları (SettingsShell & Sekmeler)
+  'Sistem Ayarları': 'System Settings',
+  'Tüm ayarları sıfırla': 'Reset all settings',
+  'Görünüm & Tema': 'Appearance & Theme',
+  'Dil & Bölge': 'Language & Region',
+  'Bildirim Tercihleri': 'Notifications',
+  'Güvenlik & Oturumlar': 'Security & Sessions',
+  'Çalışma Alanı': 'Workspace',
+  'Kaydedilmemiş değişiklikleriniz var.': 'You have unsaved changes.',
+  'Ayarlarınız tarayıcıya ve hesabınıza kaydedildi.': 'Your settings have been saved to your browser and account.',
+  'Değişiklikler başarıyla kaydedildi.': 'Changes saved successfully.',
+  'Ayarlar varsayılan değerlere sıfırlandı.': 'Settings have been reset to factory defaults.',
+  'Arayüz Teması': 'Interface Theme',
+  'Açık Tema': 'Light Theme',
+  'Koyu Tema': 'Dark Theme',
+  'Sistem Teması': 'System Theme',
+  'Arayüz Yoğunluğu': 'Interface Density',
+  'Rahat (Comfortable)': 'Comfortable',
+  'Geniş boşluklar, standart kart boyutları ve ferah yerleşim.': 'Spacious padding, standard card sizing, and airy layout.',
+  'Kompakt (Compact)': 'Compact',
+  'Sıkıştırılmış satırlar ve tek ekranda daha fazla bilgi görünümü.': 'Tighter spacing to fit more rows and information on screen.',
+  'Akıcı Animasyonlar': 'Smooth Animations',
+  'Sayfa geçişleri, menü daralma ve mikro etkileşim animasyonlarını etkinleştirir.': 'Enables page transitions, sidebar animations, and micro-interactions.',
+  'Arayüz Dili': 'Interface Language',
+  Türkçe: 'Turkish',
+  English: 'English',
+  'Saat Dilimi (Timezone)': 'Timezone',
+  'İstanbul (GMT+3)': 'Istanbul (GMT+3)',
+  'Londra (GMT+0)': 'London (GMT+0)',
+  'Berlin / Paris (GMT+1)': 'Berlin / Paris (GMT+1)',
+  'New York (GMT-5)': 'New York (GMT-5)',
+  'Dubai (GMT+4)': 'Dubai (GMT+4)',
+  'Tokyo (GMT+9)': 'Tokyo (GMT+9)',
+  'Tarih Formatı': 'Date Format',
+  'Gün.Ay.Yıl': 'Day.Month.Year',
+  'Yıl-Ay-Gün': 'Year-Month-Day',
+  'Ay/Gün/Yıl': 'Month/Day/Year',
+  'Haftanın Başlangıç Günü': 'First Day of Week',
+  'E-posta Bildirimleri': 'Email Notifications',
+  'Yeni Görev Atamaları': 'New Task Assignments',
+  'Size veya ekibinize yeni bir görev atandığında anında e-posta gönder.': 'Send an instant email when a new task is assigned to you or your team.',
+  'Görev Durumu Değişiklikleri': 'Task Status Updates',
+  'Görevler revizeye gönderildiğinde veya tamamlandığında e-posta bildirimi al.': 'Receive email alerts when tasks are sent for revision or completed.',
+  'İçerik Planı Onay & Revize': 'Content Approval & Revisions',
+  'Müşteri bir içerik taslağını onayladığında veya geri bildirim bıraktığında haber ver.': 'Notify when a client approves a draft or submits revision feedback.',
+  'Haftalık Performans Özeti': 'Weekly Performance Digest',
+  'Her pazartesi sabahı haftalık ajans aktivite ve görev özet raporunu ilet.': 'Deliver a weekly agency activity and task digest every Monday morning.',
+  'Uygulama İçi ve Masaüstü Bildirimleri': 'In-App & Desktop Notifications',
+  'Bildirim Sesleri': 'Notification Sounds',
+  'Yeni bir mesaj, görev veya bildirim geldiğinde hafif bir ses uyarısı çal.': 'Play a subtle chime when a new notification or task update arrives.',
+  'Masaüstü Anlık Bildirimleri': 'Desktop Push Notifications',
+  'Platform sekmesi arka planda kalsa dahi masaüstünüze anlık bildirim kutucuğu gönder.': 'Show desktop notification banners even when the browser tab is in the background.',
+  'Hesap Güvenlik Durumu': 'Account Security Status',
+  'E-posta & Kimlik Onayı': 'Email & Identity Verification',
+  'Oturum Kalkanı (Anti-Spoofing)': 'Session Shield (Anti-Spoofing)',
+  'Şu anda aktif': 'Active now',
+  'Şu Anda Aktif': 'Active Now',
+  'Aktif Cihazlar & Açık Oturumlar (': 'Active Devices & Open Sessions (',
+  'Diğer Oturumları Kapat': 'Sign Out Other Sessions',
+  'Mevcut cihazınız dışında açık başka bir oturum bulunamadı.': 'No other active sessions were found outside your current device.',
+  'Aktif oturumlar yükleniyor...': 'Loading active sessions...',
+  'Mevcut Tarayıcı Oturumu': 'Current Browser Session',
+  'En Güncel Oturum': 'Most Recent Session',
+  'Web Tarayıcısı': 'Web Browser',
+  Bilgisayar: 'Desktop',
+  'Görev Yönetimi Varsayılan Görünümü': 'Default Task Management View',
+  'Görsel sütunlar ve kartlar üzerinden iş akışı takibi.': 'Visual workflow tracking across status columns and cards.',
+  'Liste Tablosu': 'Table List',
+  'Kompakt veri satırları ve hızlı sıralanabilir tablo görünümü.': 'Compact data rows for fast scanning and sorting.',
+  'İçerik Planı Varsayılan Görünümü': 'Default Content Plan View',
+  '7 Günlük Haftalık Matris': '7-Day Weekly Matrix',
+  'Günlük içerik slotları ve haftalık planlama matrisi.': 'Daily content slots organized in a weekly routine grid.',
+  'Aylık Takvim': 'Monthly Calendar',
+  'Tüm ayı tek bakışta gösteren geniş takvim ızgarası.': 'Full-month calendar grid with daily deliverable breakdown.',
+  'Otomatik Taslak Kaydetme': 'Auto-Save Form Drafts',
+  'İçerik yazarken veya görev formu doldururken değişiklikleri anlık olarak tarayıcı taslağına kaydet.': 'Automatically save task and brief form inputs locally while typing.',
+  'Varsayılan Ayarlara Dön': 'Reset to Factory Defaults',
+  'Tüm tema, dil, bildirim ve çalışma alanı ayarlarınızı ilk fabrika değerlerine sıfırlar.': 'Resets all theme, language, notification, and workspace preferences to defaults.',
+
+  // Sektörler, Departmanlar & Çalışma Modelleri
+  'Teknoloji & Yazılım (SaaS)': 'Technology & Software (SaaS)',
+  'E-Ticaret & Perakende': 'E-Commerce & Retail',
+  'E-Ticaret Danışmanlığı': 'E-Commerce Consulting',
+  'Moda & Tekstil & Perakende': 'Fashion, Apparel & Retail',
+  'Moda & Giyim': 'Fashion & Apparel',
+  'Sağlık & Kozmetik & Estetik': 'Healthcare, Cosmetics & Aesthetics',
+  'Sağlık & Medikal': 'Healthcare & Medical',
+  'Kozmetik & Güzellik': 'Cosmetics & Beauty',
+  'Yiyecek & İçecek / Restoran': 'Food & Beverage / Restaurant',
+  'Gastronomi & Restoran': 'Gastronomy & Restaurant',
+  'Gayrimenkul & İnşaat': 'Real Estate & Construction',
+  'Eğitim & Akademi': 'Education & Academy',
+  'Finans & Sigorta & Yatırım': 'Finance, Insurance & Investment',
+  'Finans & Fintech': 'Finance & Fintech',
+  'Otomotiv & Yedek Parça': 'Automotive & Mobility',
+  Otomotiv: 'Automotive',
+  'Turizm & Otelcilik': 'Tourism & Hospitality',
+  'Mobilya & Ev Yaşam': 'Furniture & Home Living',
+  'Medya & Eğlence & Prodüksiyon': 'Media, Entertainment & Production',
+  'Hukuk & Danışmanlık': 'Legal & Consulting',
+  'Spor & Fitness': 'Sports & Fitness',
+  Diğer: 'Other',
+  'Sosyal Medya Yönetimi': 'Social Media Management',
+  'Kreatif & Grafik Tasarım': 'Creative & Graphic Design',
+  'Grafik Tasarım & Kreatif': 'Graphic Design & Creative',
+  'Video Prodüksiyon & Reels / Motion': 'Video Production & Motion',
+  'Fotoğrafçılık & Prodüksiyon': 'Photography & Production',
+  'Metin Yazarlığı & İçerik Stratejisi': 'Copywriting & Content Strategy',
+  'Reklam & Medya Satın Alma (Meta/Google)': 'Paid Media & Ads (Meta/Google)',
+  'Medya Satın Alma': 'Media Buying',
+  'SEO & Arama Motoru Pazarlaması': 'SEO & Search Marketing',
+  'Müşteri İlişkileri & Hesap Yönetimi (Account)': 'Client Relations & Account Management',
+  'Web & Mobil Geliştirme': 'Web & Mobile Development',
+  'Yazılım & Web Geliştirme': 'Software & Web Development',
+  'Halkla İlişkiler (PR)': 'Public Relations (PR)',
+  'Marka Danışmanlığı': 'Brand Consulting',
+  'Yönetim & Operasyon': 'Management & Operations',
+  'Tam Zamanlı (Ofis)': 'Full-Time (On-Site)',
+  'Tam Zamanlı Ofis': 'Full-Time On-Site',
+  'Hibrit (Ofis + Remote)': 'Hybrid (Office + Remote)',
+  Hibrit: 'Hybrid',
+  'Tam Zamanlı (Uzaktan / Remote)': 'Full-Time (Remote)',
+  'Uzaktan (Remote)': 'Remote',
+  'Yarı Zamanlı (Part-time)': 'Part-Time',
+  'Freelance / Proje Bazlı': 'Freelance / Project-Based',
+  Stajyer: 'Intern',
+  '2–5 kişi': '2–5 people',
+  '6–10 kişi': '6–10 people',
+  '11–30 kişi': '11–30 people',
+  '31–50 kişi': '31–50 people',
+  '51–100 kişi': '51–100 people',
+  '100+ kişi': '100+ people',
+
+  // Diğer Sayfalar (Admin / Customer iskeletleri)
+  'Müşteri Paneli': 'Client Portal',
+  'Süper Admin Paneli': 'Super Admin Panel',
+  'Hoş Geldiniz, Müşteri Paneline giriş yaptınız. İçerikler buraya eklenecektir.': 'Welcome to the Client Portal. Deliverables will appear here.',
+  'Hoş Geldiniz, Süper Admin Paneline giriş yaptınız. İçerikler buraya eklenecektir.': 'Welcome to the Super Admin Panel.',
+
+  // Ek JSX Parçaları & Bildirim / Durum Metinleri
+  'Ajans Detayları': 'Agency Details',
+  Ajansım: 'My Agency',
+  'Brief & İçerik Notu': 'Brief & Content Note',
+  'Canlı Akış': 'Live Feed',
+  'Doğrulanmış Oturum • Son işlem: Az önce': 'Verified Session • Last active: Just now',
+  '• Son aktivite:': '• Last activity:',
+  'Dönem:': 'Period:',
+  'Son Giriş:': 'Last Sign-In:',
+  'Son Ödeme:': 'Due Date:',
+  'Vade:': 'Due:',
+  'Tahakkuk:': 'Ref:',
+  'VKN:': 'Tax ID:',
+  'Görev yok': 'No tasks',
+  'Görseli sürükleyerek daire içerisine istediğiniz gibi hizalayın': 'Drag the image to center it inside the circle',
+  'Güvenlik Önerisi': 'Security Tip',
+  'Haftalık Şablon': 'Weekly Templates',
+  'Haftalık Rutin': 'Weekly Routine',
+  'İçerik Üretimi': 'Content Production',
+  İçerik: 'Content',
+  Tüm: 'All',
+  'Tüm Görevleri Yönet': 'Manage All Tasks',
+  'Tamamlamak için': 'To complete,',
+  'Müşteri veya ajansınızdan': 'From your client or agency:',
+  'adet revizyon talebi geldi!': 'revision request(s) received!',
+  'Teslim tarihi geçmiş': 'Overdue:',
+  'adet göreviniz bulunuyor.': 'task(s) past due date.',
+  'Dikkat:': 'Attention:',
+  'revizyon talebi ve': 'revision request(s) and',
+  'gecikmiş göreviniz var!': 'overdue task(s)!',
+  'görev listeleniyor': 'tasks listed',
+  'sonuç bulundu': 'results found',
+  tamamlandı: 'completed',
+  'hane daha girin.': 'more digits required.',
+  '" için sonuç bulunamadı. Farklı bir arama deneyin.': '" returned no results. Try a different search.',
+  'İsim & Telefon': 'Name & Phone',
+  'İçerik linki eklendi': 'Deliverable link attached',
+  '(Müşteri)': '(Client)',
+  'Sosyal Medya Ajansı': 'Social Media Agency',
+  'Reklam Ajansı': 'Advertising Agency',
+  'Bilgileriniz başarıyla güncellendi.': 'Your profile details have been updated.',
+  'Kişisel bilgileriniz başarıyla güncellendi.': 'Your personal information has been updated.',
+  'Şifreniz başarıyla güncellendi.': 'Your password has been updated successfully.',
+  'Şifreniz güvenli bir şekilde güncellendi.': 'Your password has been securely updated.',
+  'Ajans kurumsal bilgileri başarıyla güncellendi.': 'Agency corporate profile updated successfully.',
+  'Bordro kaydı silindi.': 'Payroll entry deleted.',
+  'Finansal hareket başarıyla kaydedildi.': 'Financial transaction saved successfully.',
+  'Finansal hareket silindi.': 'Financial transaction deleted.',
+  'Vergi / SGK tahakkuk kaydı eklendi.': 'Tax / social security accrual added.',
+  'Vergi kaydı silindi.': 'Tax record deleted.',
+  'Dil tercihiniz güncellendi.': 'Language preference updated.',
+  'Language updated to English.': 'Language updated to English.',
+  'Ferah ve aydınlık çalışma ortamı': 'Clean and bright workspace',
+  'Gözü yormayan modern karanlık mod': 'Eye-friendly modern dark interface',
+  'Cihaz ayarınıza göre otomatik değişir': 'Syncs automatically with your OS theme',
+  'Arayüz teması, yoğunluk ve animasyonlar': 'Theme, density, and motion preferences',
+  'Arayüz dili, saat dilimi ve tarih formatı': 'Interface language, timezone, and date format',
+  'E-posta ve uygulama içi bildirim kanalları': 'Email and in-app notification channels',
+  'İki adımlı doğrulama ve aktif cihazlar': 'Session verification and active devices',
+  'Varsayılan panolar ve iş akışı tercihleri': 'Default board views and workflow preferences',
+  'HİZMET SATIŞ FATURA ÖZETİ': 'SALES INVOICE SUMMARY',
+  'GİDER / ALIŞ FATURA ÖZETİ': 'VENDOR / EXPENSE BILL SUMMARY',
+  'Fotoğraf boyutu en fazla 15MB olabilir.': 'Maximum photo size is 15MB.',
+  'Lütfen geçerli bir görsel dosyası (PNG, JPG, WEBP) seçin.': 'Please select a valid image file (PNG, JPG, WEBP).',
+  'Lütfen revizyon nedenini kısaca belirtin.': 'Please briefly describe the reason for revision.',
+  'Geçerli bir e-posta adresi girilmelidir.': 'Please enter a valid email address.',
+  'Geçerli bir tarih seçilmelidir.': 'Please select a valid date.',
+  'Telefon numarası başında 0 olmadan 10 haneli olmalı ve 5 ile başlamalıdır.': 'Phone number must be 10 digits starting with 5 (no leading 0).',
+  'Müşteriler & Markalar – SMAUP': 'Clients & Brands – SMAUP',
+  'Ekip & Çalışanlar – SMAUP': 'Team & Employees – SMAUP',
+  'Görevlerim & İş Havuzu – SMAUP': 'My Tasks & Pool – SMAUP',
+  'Yeni Müşteri & Marka Ekle – SMAUP': 'Add Client & Brand – SMAUP',
+  'Yeni Çalışan & Personel Ekle – SMAUP': 'Add Team Member – SMAUP',
+  'Çalışan Paneli – SMAUP': 'Employee Portal – SMAUP',
+  'Panel – SMAUP': 'Dashboard – SMAUP',
+  'Ajans Sistemi – B2B Sosyal Medya Yönetim Platformu': 'SMAUP – B2B Social Media Agency Management Platform',
+  'SMAUP – B2B Sosyal Medya Ajans Yönetim Platformu': 'SMAUP – B2B Social Media Agency Management Platform',
+}
+
+const TR_TO_EN_ATTR: Record<string, string> = {
+  'Marka, görevli, brief veya platformda ara...': 'Search brand, assignee, brief, or platform...',
+  'Marka adı, görev notu veya platform ara...': 'Search brand name, task note, or platform...',
+  'Marka adı, sektör, şehir, yetkili veya e-posta ile ara...': 'Search brand, sector, city, contact, or email...',
+  'Ad, soyad, departman, ünvan veya e-posta ile ara...': 'Search name, department, title, or email...',
+  'Fatura no, müşteri unvanı, marka veya açıklamada ara...': 'Search invoice no, client title, brand, or description...',
+  'Açıklama, yazılım adı, marka veya kategoride ara...': 'Search description, software, brand, or category...',
+  'Ekip için not veya yorum yazın...': 'Write a comment or note for the team...',
+  'Görekle ilgili bir soru veya not yazın...': 'Write a question or note about this task...',
+  'Çalışana iletilecek revizyon notunu yazın (Örn: Kapak görselindeki tipografiyi büyütelim)...': 'Describe requested revisions for the assignee (e.g., enlarge cover typography)...',
+  "Müşterinin veya ajansın talep ettiği düzeltmeler (örn: kapak görseli fontu değişecek, saniye 5'teki logo büyütülecek)...": 'Describe requested changes (e.g., update cover font, enlarge logo at 0:05)...',
+  'Video kurgu talimatları, metin taslağı, kullanılacak müzik veya kreatif yönlendirmeler...': 'Video editing instructions, caption draft, audio track, or creative direction...',
+  'Örn: Haftalık ürün tanıtım videosu veya eğlenceli reels konsepti...': 'e.g., Weekly product showcase video or behind-the-scenes Reels concept...',
+  'Aylık 12 Reels, 8 post, haftalık raporlama...': '12 Reels/mo, 8 posts, weekly analytics reporting...',
+  'Kullandığı yazılımlar, portfolyo linki, özel yetkinlikler...': 'Software stack, portfolio URL, special skills...',
+  'Yetkinlikler, kullanılan yazılımlar...': 'Skills, tools & software...',
+  'Markanın iletişim dili, renk kodları veya sözleşme özel şartları...': 'Brand tone of voice, color palette, or special contract terms...',
+  'Ajansınızın hizmet kapsamı ve operasyonel çalışma prensipleri...': 'Your agency service scope and operational principles...',
+  'İçerik hakkında detaylar...': 'Details about the deliverable...',
+  'Opsiyonel tahsilat veya sözleşme notu...': 'Optional collection or contract note...',
+  'Opsiyonel GİB / SGK tahakkuk no': 'Optional tax / filing reference number',
+  'Opsiyonel açıklama...': 'Optional note...',
+  'Kasım 2026 veya 2026 Q4': 'November 2026 or 2026 Q4',
+  'Örn: Kasım 2026 Sosyal Medya Yönetimi & Video Prodüksiyon Hizmeti': 'e.g., Monthly Social Media Management & Video Production Retainer',
+  'Örn: Adobe Creative Cloud Ekip Lisansı / Ofis Kirası': 'e.g., Adobe Creative Cloud Team License / Office Rent',
+  'Örn: Proje teslim primi eklendi': 'e.g., Project delivery bonus included',
+  'Örn: 360° Dijital Pazarlama & Sosyal Medya': 'e.g., 360° Digital Marketing & Social Media',
+  'Örn: Kıdemli Sosyal Medya Yöneticisi, Lead Video Editor': 'e.g., Senior Social Media Manager, Lead Video Editor',
+  'Örn: Kıdemli Video Editörü': 'e.g., Senior Video Editor',
+  '10 Haneli Vergi No': '10-Digit Tax ID',
+  'En az 6 karakter': 'At least 6 characters',
+  'Mevcut şifreniz': 'Your current password',
+  'Şifrenizi tekrar girin': 'Re-enter new password',
+  'Marka adını girin': 'Enter brand name',
+  Adınız: 'First name',
+  Soyadınız: 'Last name',
+  'Kanban Panosu Görünümü': 'Kanban Board View',
+  'Liste / Tablo Görünümü': 'List / Table View',
+  'Liste Görünümü': 'List View',
+  'Yorum Gönder': 'Post Comment',
+  'Kırpılacak görsel': 'Image to crop',
+}
+
+function replaceTurkishMonths(str: string): string {
+  let out = str
+  for (const [tr, en] of Object.entries(MONTHS_TR_TO_EN)) {
+    if (out.includes(tr)) {
+      out = out.replace(new RegExp(tr, 'g'), en)
+    }
+  }
+  for (const [tr, en] of Object.entries(SHORT_MONTHS_TR_TO_EN)) {
+    if (out.includes(tr)) {
+      out = out.replace(new RegExp(`\\b${tr}\\b`, 'g'), en)
+    }
+  }
+  return out
+}
+
+const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
+  // Yüzdeli rozetler (%85 Tamamlandı, %100 Oran, %35 Marj, %120 Karşılama, %90 Başarı)
+  [/^%(\d+(?:[.,]\d+)?)\s+Tamamlandı$/, (_, n) => `${n}% Completed`],
+  [/^%(\d+(?:[.,]\d+)?)\s+Oran$/, (_, n) => `${n}% Ratio`],
+  [/^%(\d+(?:[.,]\d+)?)\s+Marj$/, (_, n) => `${n}% Margin`],
+  [/^%(\d+(?:[.,]\d+)?)\s+Karşılama$/, (_, n) => `${n}% Coverage`],
+  [/^%(\d+(?:[.,]\d+)?)\s+Başarı$/, (_, n) => `${n}% Success`],
+  [/^\(%(\d+(?:[.,]\d+)?)\)$/, (_, n) => `(${n}%)`],
+
+  // Sayılı ifadeler (3 Aktif, 5 Marka, 4 Görev, / 8 Şablon, +3 içerik daha, 2 rev)
+  [/^(\d+)\s+Aktif$/, (_, n) => `${n} Active`],
+  [/^(\d+)\s+Marka$/, (_, n) => `${n} ${Number(n) === 1 ? 'Brand' : 'Brands'}`],
+  [/^(\d+)\s+Görev$/, (_, n) => `${n} ${Number(n) === 1 ? 'Task' : 'Tasks'}`],
+  [/^(\d+)\s+Bekleyen Teslim$/, (_, n) => `${n} Pending`],
+  [/^Toplam:\s*(\d+)\s+Görev$/, (_, n) => `Total: ${n} Tasks`],
+  [/^\/\s*(\d+)\s+Şablon$/, (_, n) => `/ ${n} Templates`],
+  [/^\+(\d+)\s+içerik daha$/, (_, n) => `+${n} more`],
+  [/^(\d+)\s+rev$/, (_, n) => `${n} rev`],
+  [/^(\d+)\s+kez revizyon istendi$/, (_, n) => `Requested ${n} revision(s)`],
+  [/^(\d+)\s+yorum$/, (_, n) => `${n} comment(s)`],
+  [/^(\d+)\s+sonuç bulundu$/, (_, n) => `${n} results found`],
+  [/^(\d+)\s+görev listeleniyor$/, (_, n) => `${n} tasks listed`],
+  [/^(\d+)\s+hane daha girin\.$/, (_, n) => `Enter ${n} more digit(s).`],
+
+  // Zaman ifadeleri (5 dk önce, 2 sa önce, 3 gün önce)
+  [/^(\d+)\s+dk önce$/, (_, n) => `${n}m ago`],
+  [/^(\d+)\s+sa önce$/, (_, n) => `${n}h ago`],
+  [/^(\d+)\s+gün önce$/, (_, n) => `${n}d ago`],
+
+  // Başlık & Etiket birleşimleri
+  [/^(.+?)\s+Genel Bakış$/, (_, name) => `${name} Overview`],
+  [/^(.+?)\s+—\s+Finans Yönetimi$/, (_, name) => `${name} — Finance Management`],
+  [/^(.+?)\s+—\s+Ajans Bilgileri$/, (_, name) => `${name} — Agency Profile`],
+  [/^Görevi Düzenle\s+—\s+(.+)$/, (_, name) => `Edit Task — ${name}`],
+  [/^Bordro Düzenle\s+—\s+(.+)$/, (_, rest) => `Edit Payroll — ${replaceTurkishMonths(rest)}`],
+  [/^Canlı KDV Mahsup Özeti \((.+)\)$/, (_, p) => `Live VAT Offset Summary (${replaceTurkishMonths(p)})`],
+  [/^Gider Dağılımı \((.+)\)$/, (_, p) => `Expense Breakdown (${replaceTurkishMonths(p)})`],
+  [
+    /^Müşteri & Marka Bazlı Gelir, Tahsilat ve Net Katkı \((.+)\)$/,
+    (_, p) => `Client & Brand Revenue, Collection & Net Contribution (${replaceTurkishMonths(p)})`,
+  ],
+  [
+    /^Aylık Sözleşme Faturalarını Otomatik Üret \((.+)\)$/,
+    (_, p) => `Auto-Generate Monthly Retainer Invoices (${replaceTurkishMonths(p)})`,
+  ],
+  [
+    /^([A-ZaİĞÜŞÖÇ][a-zçğıöşü]+\s+\d{4})\s+Personel Maaş & Bordro Listesi\s*\((\d+)\s+Çalışan\)$/,
+    (_, period, count) => `${replaceTurkishMonths(period)} Staff Salary & Payroll List (${count} Staff)`,
+  ],
+  [
+    /^Vergi & SGK Beyan \/ Ödeme Takvimi \((\d+)\)$/,
+    (_, n) => `Tax & Social Security Filing Schedule (${n})`,
+  ],
+  [
+    /^Nakit Akışı & Operasyonel Gider Defteri \((\d+)\)$/,
+    (_, n) => `Cash Flow & Operating Ledger (${n})`,
+  ],
+  [/^Aktif Cihazlar & Açık Oturumlar \((\d+)\)$/, (_, n) => `Active Devices & Open Sessions (${n})`],
+  [/^Ajans İş Havuzu \((\d+)\s+Görev\)$/, (_, n) => `Agency Task Pool (${n} Tasks)`],
+
+  // Vade / Dönem / Son Ödeme / Son Giriş satırları
+  [
+    /^Vade:\s*(.+?)\s*•\s*(Tahsilat Bekliyor|Ödeme Bekliyor)$/,
+    (_, d, st) => `Due: ${d} • ${st === 'Tahsilat Bekliyor' ? 'Awaiting Collection' : 'Payment Pending'}`,
+  ],
+  [/^Son Ödeme:\s*(.+)$/, (_, d) => `Due Date: ${d}`],
+  [/^Teslim:\s*(.+)$/, (_, d) => `Due: ${d}`],
+  [/^Dönem:\s*(.+)$/, (_, p) => `Period: ${replaceTurkishMonths(p)}`],
+  [/^Tahakkuk:\s*(.+)$/, (_, r) => `Ref: ${r}`],
+  [/^Son Giriş:\s*(.+)$/, (_, d) => `Last Sign-In: ${replaceTurkishMonths(d)}`],
+  [/^KDV \(%(\d+)\):$/, (_, r) => `VAT (${r}%):`],
+
+  // Çalışan acil uyarıları
+  [
+    /^Dikkat:\s*(\d+)\s+revizyon talebi ve\s+(\d+)\s+gecikmiş göreviniz var!$/,
+    (_, r, o) => `Attention: You have ${r} revision request(s) and ${o} overdue task(s)!`,
+  ],
+  [
+    /^Müşteri veya ajansınızdan\s+(\d+)\s+adet revizyon talebi geldi!$/,
+    (_, r) => `You have ${r} revision request(s) from your agency or client!`,
+  ],
+  [
+    /^Teslim tarihi geçmiş\s+(\d+)\s+adet göreviniz bulunuyor\.$/,
+    (_, o) => `You have ${o} overdue task(s) past their delivery date.`,
+  ],
+
+  // Aktivite ve Bildirim mesaj şablonları
+  [/^Yeni görev:\s*(.+)$/, (_, b) => `New task: ${b}`],
+  [/^Müşteri eklendi:\s*(.+)$/, (_, b) => `Client added: ${b}`],
+  [/^([a-zA-Z0-9_]+)\s+için\s+([a-zA-Z0-9_]+)\s+oluşturuldu$/, (_, p, c) => `${c} created for ${p}`],
+  [
+    /^(.+?)\s+markası için yeni bir\s+(.+?)\s+görevi size atandı\.$/,
+    (_, b, c) => `A new ${c} task for ${b} has been assigned to you.`,
+  ],
+  [
+    /^(.+?)\s+markası için görev size devredildi \/ atandı\.$/,
+    (_, b) => `A task for ${b} has been assigned to you.`,
+  ],
+  [
+    /^(.+?)\s+markası için görev size atandı\.$/,
+    (_, b) => `A task for ${b} has been assigned to you.`,
+  ],
+  [
+    /^(.+?)\s+markasına ait\s+(.+?)\s+göreviniz onaylandı ve tamamlandı\.$/,
+    (_, b, c) => `Your ${c} deliverable for ${b} has been approved and completed.`,
+  ],
+  [
+    /^(.+?)\s+görevi için revizyon talep edildi:\s*(.+)$/,
+    (_, b, note) => `Revision requested for ${b}: ${note}`,
+  ],
+  [/^Görevinize yeni bir ajans içi yorum eklendi\.$/, () => 'A new internal comment was added to your task.'],
+  [
+    /^(.+?),\s+(.+?)\s+markasına ait görevi iş havuzundan üzerine aldı\.$/,
+    (_, emp, b) => `${emp} claimed the ${b} task from the open pool.`,
+  ],
+  [
+    /^(.+?),\s+(.+?)\s+markasına ait görevi iş havuzuna geri bıraktı\.$/,
+    (_, emp, b) => `${emp} returned the ${b} task to the open pool.`,
+  ],
+  [
+    /^(.+?),\s+(.+?)\s+markasına ait görevi incelemeniz için onaya gönderdi\.$/,
+    (_, emp, b) => `${emp} submitted the ${b} task for your approval.`,
+  ],
+  [
+    /^(.+?),\s+(.+?)\s+görevine yeni bir yorum yazdı:\s*(.+)$/,
+    (_, emp, b, c) => `${emp} commented on ${b}: ${c}`,
+  ],
+
+  // Tarih & Ay kombinasyonları ("Kasım 2026", "15 Kas", "2 Ara 2026", "30.11.2026 • Pazartesi")
+  [
+    /^(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(\d{4})$/,
+    (_, m, y) => `${MONTHS_TR_TO_EN[m] ?? m} ${y}`,
+  ],
+  [
+    /^(\d{1,2})\s+(Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)$/,
+    (_, d, m) => `${SHORT_MONTHS_TR_TO_EN[m] ?? m} ${d}`,
+  ],
+  [
+    /^(.+?)\s*•\s*(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar)$/,
+    (_, dt, day) => `${dt} • ${TR_TO_EN_EXACT[day] ?? day}`,
+  ],
+
+  // Finans aksiyon geri bildirimleri
+  [
+    /^Fatura #(.+?) ödendi olarak işaretlendi ve nakit akışına işlendi\.$/,
+    (_, no) => `Invoice #${no} marked as paid and recorded in cash flow.`,
+  ],
+  [
+    /^Fatura #(.+?) tekrar bekleyen duruma alındı\.$/,
+    (_, no) => `Invoice #${no} reverted to pending status.`,
+  ],
+  [/^Fatura #(.+?) silindi\.$/, (_, no) => `Invoice #${no} deleted.`],
+  [/^Fatura #(.+?) başarıyla kaydedildi\.$/, (_, no) => `Invoice #${no} saved successfully.`],
+]
+
+export function translateStringToEn(raw: string, isAttr = false): string {
+  if (!raw || !/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(raw)) return raw
+
+  const leadingMatch = raw.match(/^\s*/)
+  const trailingMatch = raw.match(/\s*$/)
+  const leading = leadingMatch ? leadingMatch[0] : ''
+  const trailing = trailingMatch ? trailingMatch[0] : ''
+  const trimmed = raw.trim()
+
+  if (!trimmed) return raw
+
+  if (isAttr && TR_TO_EN_ATTR[trimmed]) {
+    return `${leading}${TR_TO_EN_ATTR[trimmed]}${trailing}`
+  }
+
+  if (TR_TO_EN_EXACT[trimmed]) {
+    return `${leading}${TR_TO_EN_EXACT[trimmed]}${trailing}`
+  }
+
+  if (TR_TO_EN_ATTR[trimmed]) {
+    return `${leading}${TR_TO_EN_ATTR[trimmed]}${trailing}`
+  }
+
+  if (isAttr) {
+    const exampleMatch = trimmed.match(/^Örn(?:ek)?:\s*(.+)$/)
+    if (exampleMatch) {
+      return `${leading}e.g., ${exampleMatch[1]}${trailing}`
+    }
+  }
+
+  for (const [regex, replacer] of TR_PATTERNS) {
+    const match = trimmed.match(regex)
+    if (match) {
+      return `${leading}${replacer(...match)}${trailing}`
+    }
+  }
+
+  // JSX interpolasyonlarından kalan basit noktalama sarmalayıcılarını kontrol et (örn. "— Finans Yönetimi", "Markalar (")
+  const wrapperMatch = trimmed.match(/^([—–•+\-/(\s]*?)(.+?)([:)\s→]*?)$/)
+  if (wrapperMatch) {
+    const [, prefix, core, suffix] = wrapperMatch
+    if ((prefix || suffix) && TR_TO_EN_EXACT[core]) {
+      return `${leading}${prefix}${TR_TO_EN_EXACT[core]}${suffix}${trailing}`
+    }
+  }
+
+  // Sayfa başlığı ("Görev Yönetimi – SMAUP")
+  if (trimmed.endsWith('– SMAUP')) {
+    const pageTitle = trimmed.slice(0, -7).trim()
+    if (TR_TO_EN_EXACT[pageTitle]) {
+      return `${leading}${TR_TO_EN_EXACT[pageTitle]} – SMAUP${trailing}`
+    }
+  }
+
+  return raw
+}
+
+// ============================================================================
+// Canlı ve Geri Döndürülebilir (TR <-> EN) DOM Çeviri Motoru
+// ============================================================================
+
+const textCache = new WeakMap<Text, { tr: string; en: string }>()
+const attrCache = new WeakMap<Element, Record<string, { tr: string; en: string }>>()
+const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'] as const
+
+let currentActiveLang: LanguageMode = 'tr'
+let domObserver: MutationObserver | null = null
+let isInternalMutation = false
+let scheduledPass = false
+let originalTitleTr: string | null = null
+let lastTitleEn: string | null = null
+
+function shouldSkipElement(el: Element | null): boolean {
+  if (!el) return true
+  const tag = el.tagName
+  if (
+    tag === 'SCRIPT' ||
+    tag === 'STYLE' ||
+    tag === 'NOSCRIPT' ||
+    tag === 'CODE' ||
+    tag === 'PRE' ||
+    tag === 'TEXTAREA'
+  ) {
+    return true
+  }
+  return Boolean(el.closest('script, style, noscript, code, pre, textarea, [data-no-translate="true"]'))
+}
+
+function translateTextNodeToEn(node: Text): void {
+  if (shouldSkipElement(node.parentElement)) return
+  const val = node.nodeValue
+  if (!val || !val.trim()) return
+
+  const cached = textCache.get(node)
+  if (cached) {
+    if (val === cached.en) return
+    if (val === cached.tr) {
+      if (cached.en !== cached.tr) {
+        node.nodeValue = cached.en
+      }
+      return
+    }
+  }
+
+  const en = translateStringToEn(val, false)
+  textCache.set(node, { tr: val, en })
+  if (en !== val) {
+    node.nodeValue = en
+  }
+}
+
+function restoreTextNodeToTr(node: Text): void {
+  const cached = textCache.get(node)
+  if (!cached) return
+  if (node.nodeValue === cached.en && cached.tr !== cached.en) {
+    node.nodeValue = cached.tr
+  }
+}
+
+function translateElementAttrsToEn(el: Element): void {
+  if (shouldSkipElement(el)) return
+  let map = attrCache.get(el)
+
+  for (const attr of TRANSLATABLE_ATTRS) {
+    const val = el.getAttribute(attr)
+    if (!val || !val.trim()) continue
+
+    const existing = map?.[attr]
+    if (existing) {
+      if (val === existing.en) continue
+      if (val === existing.tr) {
+        if (existing.en !== existing.tr) {
+          el.setAttribute(attr, existing.en)
+        }
+        continue
+      }
+    }
+
+    const en = translateStringToEn(val, true)
+    if (!map) {
+      map = {}
+      attrCache.set(el, map)
+    }
+    map[attr] = { tr: val, en }
+    if (en !== val) {
+      el.setAttribute(attr, en)
+    }
+  }
+}
+
+function restoreElementAttrsToTr(el: Element): void {
+  const map = attrCache.get(el)
+  if (!map) return
+  for (const attr of TRANSLATABLE_ATTRS) {
+    const entry = map[attr]
+    if (entry && el.getAttribute(attr) === entry.en && entry.tr !== entry.en) {
+      el.setAttribute(attr, entry.tr)
+    }
+  }
+}
+
+function translateSubtreeToEn(root: Node): void {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNodeToEn(root as Text)
+    return
+  }
+
+  if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) {
+    return
+  }
+
+  if (root.nodeType === Node.ELEMENT_NODE) {
+    translateElementAttrsToEn(root as Element)
+  }
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let current = walker.nextNode()
+  while (current) {
+    translateTextNodeToEn(current as Text)
+    current = walker.nextNode()
+  }
+
+  if ('querySelectorAll' in root) {
+    const elements = (root as ParentNode).querySelectorAll('[placeholder], [title], [aria-label]')
+    elements.forEach((el) => translateElementAttrsToEn(el))
+  }
+}
+
+function syncDocumentTitle(lang: LanguageMode): void {
+  if (typeof document === 'undefined' || !document.title) return
+  if (lang === 'en') {
+    if (document.title !== lastTitleEn) {
+      originalTitleTr = document.title
+      const enTitle = translateStringToEn(document.title, false)
+      lastTitleEn = enTitle
+      if (enTitle !== document.title) {
+        document.title = enTitle
+      }
+    }
+  } else if (originalTitleTr && document.title === lastTitleEn) {
+    document.title = originalTitleTr
+  }
+}
+
+function runEnglishPass(): void {
+  if (typeof document === 'undefined' || !document.body || currentActiveLang !== 'en') return
+  isInternalMutation = true
+  try {
+    translateSubtreeToEn(document.body)
+    syncDocumentTitle('en')
+    domObserver?.takeRecords()
+  } finally {
+    isInternalMutation = false
+  }
+}
+
+function runTurkishRestorePass(): void {
+  if (typeof document === 'undefined' || !document.body) return
+  isInternalMutation = true
+  try {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    let current = walker.nextNode()
+    while (current) {
+      restoreTextNodeToTr(current as Text)
+      current = walker.nextNode()
+    }
+
+    const elements = document.body.querySelectorAll('[placeholder], [title], [aria-label]')
+    elements.forEach((el) => restoreElementAttrsToTr(el))
+    syncDocumentTitle('tr')
+    domObserver?.takeRecords()
+  } finally {
+    isInternalMutation = false
+  }
+}
+
+function ensureObserverConnected(): void {
+  if (typeof document === 'undefined' || !document.body) return
+  if (!domObserver) {
+    domObserver = new MutationObserver((mutations) => {
+      if (isInternalMutation || currentActiveLang !== 'en') return
+
+      let needsPass = false
+      for (const m of mutations) {
+        if (m.type === 'characterData' || m.addedNodes.length > 0 || m.type === 'attributes') {
+          needsPass = true
+          break
+        }
+      }
+
+      if (needsPass && !scheduledPass) {
+        scheduledPass = true
+        queueMicrotask(() => {
+          scheduledPass = false
+          if (currentActiveLang === 'en') {
+            runEnglishPass()
+          }
+        })
+      }
+    })
+  }
+
+  domObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['placeholder', 'title', 'aria-label'],
+  })
+}
+
+export function applyDomLanguage(lang: LanguageMode): void {
+  if (typeof document === 'undefined') return
+  currentActiveLang = lang
+  document.documentElement.lang = lang === 'en' ? 'en' : 'tr'
+
+  if (lang === 'en') {
+    ensureObserverConnected()
+    runEnglishPass()
+  } else {
+    domObserver?.disconnect()
+    runTurkishRestorePass()
+  }
+}

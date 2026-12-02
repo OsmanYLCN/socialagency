@@ -1,5 +1,7 @@
 // Sistem ve Kullanıcı Ayarları Türleri ve Varsayılanları
 
+import { applyDomLanguage } from './i18n'
+
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type DensityMode = 'comfortable' | 'compact'
 export type LanguageMode = 'tr' | 'en'
@@ -76,7 +78,8 @@ export function saveSettings(settings: UserSettings): void {
   if (typeof window === 'undefined') return
   try {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings))
-    // Tüm tercihleri anında HTML sınıflarına yansıt
+    document.cookie = `smaup-lang=${settings.language}; path=/; max-age=31536000; SameSite=Lax`
+    // Tüm tercihleri anında HTML sınıflarına ve arayüz diline yansıt
     applyAllPreferences(settings)
     window.dispatchEvent(new Event('smaup-settings-changed'))
   } catch (error) {
@@ -125,10 +128,10 @@ export function applyAnimationPreference(animations: boolean): void {
   }
 }
 
-// Dil tercihini HTML lang özniteliğine yansıtır
+// Dil tercihini HTML lang özniteliğine ve canlı arayüz çevirisine uygular
 export function applyLanguagePreference(language: LanguageMode): void {
   if (typeof document === 'undefined') return
-  document.documentElement.lang = language === 'en' ? 'en' : 'tr'
+  applyDomLanguage(language === 'en' ? 'en' : 'tr')
 }
 
 // Tüm tercihleri tek seferde HTML elementine uygular
