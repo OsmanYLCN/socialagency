@@ -1170,6 +1170,9 @@ export const TR_TO_EN_EXACT: Record<string, string> = {
   'Panel – SMAUP': 'Dashboard – SMAUP',
   'Ajans Sistemi – B2B Sosyal Medya Yönetim Platformu': 'SMAUP – B2B Social Media Agency Management Platform',
   'SMAUP – B2B Sosyal Medya Ajans Yönetim Platformu': 'SMAUP – B2B Social Media Agency Management Platform',
+  'Gelecek Hafta': 'Next Week',
+  '2 Hafta Sonra': 'In 2 Weeks',
+  'Bilinmeyen Marka': 'Unknown Brand',
 }
 
 const TR_TO_EN_ATTR: Record<string, string> = {
@@ -1231,7 +1234,8 @@ function replaceTurkishMonths(str: string): string {
 }
 
 const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
-  // Yüzdeli rozetler (%85 Tamamlandı, %100 Oran, %35 Marj, %120 Karşılama, %90 Başarı)
+  // Yüzdeli rozetler (%85 Tamamlandı, %33, %100 Oran, %35 Marj, %120 Karşılama, %90 Başarı)
+  [/^%(\d+(?:[.,]\d+)?)$/, (_, n) => `${n}%`],
   [/^%(\d+(?:[.,]\d+)?)\s+Tamamlandı$/, (_, n) => `${n}% Completed`],
   [/^%(\d+(?:[.,]\d+)?)\s+Oran$/, (_, n) => `${n}% Ratio`],
   [/^%(\d+(?:[.,]\d+)?)\s+Marj$/, (_, n) => `${n}% Margin`],
@@ -1358,7 +1362,37 @@ const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
     (_, emp, b, c) => `${emp} commented on ${b}: ${c}`,
   ],
 
-  // Tarih & Ay kombinasyonları ("Kasım 2026", "15 Kas", "2 Ara 2026", "30.11.2026 • Pazartesi")
+  // Tarih & Ay kombinasyonları ("2 Aralık 2026, Çarşamba", "2 Aralık 2026", "2 Aralık - 8 Aralık", "Kasım 2026", "15 Kas", "2 Ara 2026 14:30", "30.11.2026 • Pazartesi")
+  [
+    /^(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(\d{4}),\s*(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar)$/,
+    (_, d, m, y, day) => `${TR_TO_EN_EXACT[day] ?? day}, ${MONTHS_TR_TO_EN[m] ?? m} ${d}, ${y}`,
+  ],
+  [
+    /^(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(\d{4})$/,
+    (_, d, m, y) => `${MONTHS_TR_TO_EN[m] ?? m} ${d}, ${y}`,
+  ],
+  [
+    /^(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s*[-–]\s*(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)$/,
+    (_, d1, m1, d2, m2) =>
+      `${MONTHS_TR_TO_EN[m1] ?? m1} ${d1} - ${MONTHS_TR_TO_EN[m2] ?? m2} ${d2}`,
+  ],
+  [
+    /^(\d{1,2})\s+(Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)\s+(\d{4}),?\s*(\d{1,2}:\d{2})$/,
+    (_, d, m, y, t) => `${SHORT_MONTHS_TR_TO_EN[m] ?? m} ${d}, ${y} ${t}`,
+  ],
+  [
+    /^(\d{1,2})\s+(Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara),?\s*(\d{1,2}:\d{2})$/,
+    (_, d, m, t) => `${SHORT_MONTHS_TR_TO_EN[m] ?? m} ${d}, ${t}`,
+  ],
+  [
+    /^IP:\s*(.+?)\s*•\s*Son aktivite:\s*(.+)$/,
+    (_, ip, dt) => `IP: ${ip} • Last active: ${replaceTurkishMonths(dt)}`,
+  ],
+  [
+    /^(Google Chrome|Microsoft Edge|Mozilla Firefox|Apple Safari|Web Tarayıcısı)\s*\((.+)\)$/,
+    (_, browser, os) =>
+      `${browser === 'Web Tarayıcısı' ? 'Web Browser' : browser} (${os === 'Bilgisayar' ? 'Desktop' : os})`,
+  ],
   [
     /^(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(\d{4})$/,
     (_, m, y) => `${MONTHS_TR_TO_EN[m] ?? m} ${y}`,
@@ -1386,7 +1420,7 @@ const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
 ]
 
 export function translateStringToEn(raw: string, isAttr = false): string {
-  if (!raw || !/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(raw)) return raw
+  if (!raw || !/[a-zA-ZçğıöşüÇĞİÖŞÜ%]/.test(raw)) return raw
 
   const leadingMatch = raw.match(/^\s*/)
   const trailingMatch = raw.match(/\s*$/)
