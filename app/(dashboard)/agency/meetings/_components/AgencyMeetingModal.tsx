@@ -346,7 +346,7 @@ export function AgencyMeetingModal({
             <div className="mb-2 flex items-center justify-between">
               <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                 <Users className="h-3.5 w-3.5 text-indigo-500" />
-                <span>Katılacak Çalışanlar ({selectedParticipants.length} seçili)</span>
+                <span>{`Katılacak Çalışanlar (${selectedParticipants.length} seçili)`}</span>
               </label>
               {employees.length > 0 && (
                 <button

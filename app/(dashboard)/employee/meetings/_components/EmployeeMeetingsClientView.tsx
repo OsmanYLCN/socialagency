@@ -79,7 +79,7 @@ export function EmployeeMeetingsClientView({ meetings }: EmployeeMeetingsClientV
           <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
             <Clock className="h-3.5 w-3.5" />
             <span>
-              {formatMeetingClock(m.scheduledAt)} • {m.durationMinutes} dk
+              {`${formatMeetingClock(m.scheduledAt)} • ${m.durationMinutes} dk`}
             </span>
           </span>
         </div>

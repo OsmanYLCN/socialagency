@@ -213,7 +213,7 @@ export function AgencyMeetingsClientView({
           <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
             <Clock className="h-3 w-3" />
             <span>
-              {formatMeetingClock(m.scheduledAt)} • {m.durationMinutes} dk
+              {`${formatMeetingClock(m.scheduledAt)} • ${m.durationMinutes} dk`}
             </span>
           </span>
         </div>
@@ -391,7 +391,7 @@ export function AgencyMeetingsClientView({
             <div className="flex items-center gap-2">
               <Inbox className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Müşteri Toplantı Talepleri ({pendingRequests.length})
+                {`Müşteri Toplantı Talepleri (${pendingRequests.length})`}
               </h2>
             </div>
           </div>
@@ -427,8 +427,7 @@ export function AgencyMeetingsClientView({
                     </h3>
 
                     <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                      İstenen Zaman: {formatMeetingDate(req.scheduledAt)} •{' '}
-                      {formatMeetingClock(req.scheduledAt)} ({req.durationMinutes} dk)
+                      {`İstenen Zaman: ${formatMeetingDate(req.scheduledAt)} • ${formatMeetingClock(req.scheduledAt)} (${req.durationMinutes} dk)`}
                     </p>
 
                     {req.requestNote && (
@@ -720,7 +719,7 @@ export function AgencyMeetingsClientView({
                             {formatMeetingDate(m.scheduledAt)}
                           </span>
                           <span className="text-[11px] text-slate-400 tabular-nums">
-                            {formatMeetingClock(m.scheduledAt)} ({m.durationMinutes} dk)
+                            {`${formatMeetingClock(m.scheduledAt)} (${m.durationMinutes} dk)`}
                           </span>
                         </td>
                         <td className="px-4 py-3.5">
