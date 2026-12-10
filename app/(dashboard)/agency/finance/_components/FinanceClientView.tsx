@@ -296,7 +296,7 @@ export function FinanceClientView({
       {/* Üst Başlık & Hızlı Aksiyon Barı */}
       <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 lg:flex-row lg:items-center lg:justify-between dark:border-[#272b37]">
         <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
-          {agencyProfile.name} — Finans Yönetimi
+          Finans Yönetimi
         </h1>
 
         {/* Hızlı Ekleme & Dışa Aktarma Butonları */}

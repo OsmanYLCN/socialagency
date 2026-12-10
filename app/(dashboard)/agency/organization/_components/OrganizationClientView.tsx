@@ -62,7 +62,7 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
       {/* Üst Başlık ve Finans Kısayolu */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center dark:border-[#272b37]">
         <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-          {agency.name} — Ajans Bilgileri
+          Ajans Bilgileri
         </h1>
 
         <Link

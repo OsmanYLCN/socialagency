@@ -1178,6 +1178,8 @@ export const TR_TO_EN_EXACT: Record<string, string> = {
   'Toplantılar & Planner – SMAUP': 'Meetings & Planner – SMAUP',
   'Toplantılarım – SMAUP': 'My Meetings – SMAUP',
   'Toplantılar & Talepler – SMAUP': 'Meetings & Requests – SMAUP',
+  'Toplantılar & Planner': 'Meetings & Planner',
+  'Toplantılar & Talepler': 'Meetings & Requests',
   '— Toplantılar & Planner': '— Meetings & Planner',
   '— Toplantılar & Talepler': '— Meetings & Requests',
   'Yeni Toplantı Oluştur': 'Create New Meeting',

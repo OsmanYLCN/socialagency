@@ -232,7 +232,6 @@ function RequestMeetingModal({ onClose }: { onClose: () => void }) {
 }
 
 export function CustomerMeetingsClientView({
-  brandName,
   meetings,
 }: CustomerMeetingsClientViewProps) {
   const [modalOpen, setModalOpen] = useState(false)
@@ -241,7 +240,7 @@ export function CustomerMeetingsClientView({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#272b37]">
         <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
-          {brandName} — Toplantılar & Talepler
+          Toplantılar & Talepler
         </h1>
 
         <button
