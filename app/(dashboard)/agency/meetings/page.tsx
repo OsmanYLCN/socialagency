@@ -1,28 +1,123 @@
 import type { Metadata } from 'next'
-import { Video } from 'lucide-react'
 import { requireAgencyOwner } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
+import { ensureMeetingsSchema, syncUpcomingMeetingNotifications } from '@/lib/meetings-db'
+import type {
+  MeetingBrandOption,
+  MeetingEmployeeOption,
+  MeetingItemDTO,
+  MeetingPlatform,
+  MeetingStatus,
+  PlannerBucket,
+} from '@/lib/meetings-types'
+import { AgencyMeetingsClientView } from './_components/AgencyMeetingsClientView'
 
 export const metadata: Metadata = {
-  title: 'Toplantılar – SMAUP',
-  description: 'Ajans ve müşteri video görüşme ve randevu planlama modülü.',
+  title: 'Toplantılar & Planner – SMAUP',
+  description: 'Ajans toplantıları, müşteri talepleri ve Teams Planner görünümlü görüşme takvimi.',
 }
 
 export default async function AgencyMeetingsPage() {
-  await requireAgencyOwner()
+  const owner = await requireAgencyOwner()
+  const agencyId = owner.agencyId
+
+  await ensureMeetingsSchema()
+  await syncUpcomingMeetingNotifications(agencyId)
+
+  const [agency, brandsRaw, employeesRaw, meetingsRaw] = await Promise.all([
+    prisma.agencies.findUnique({
+      where: { id: agencyId },
+      select: { name: true },
+    }),
+    prisma.brands.findMany({
+      where: { agency_id: agencyId },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.profiles.findMany({
+      where: {
+        agency_id: agencyId,
+        role: 'employee',
+        is_active: { not: false },
+      },
+      include: {
+        users: { select: { raw_user_meta_data: true } },
+      },
+      orderBy: { first_name: 'asc' },
+    }),
+    prisma.meetings.findMany({
+      where: { agency_id: agencyId },
+      include: {
+        brands: { select: { id: true, name: true } },
+        requester: { select: { first_name: true, last_name: true } },
+        meeting_participants: {
+          include: {
+            profiles: {
+              select: {
+                id: true,
+                first_name: true,
+                last_name: true,
+                role: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { scheduled_at: 'asc' },
+    }),
+  ])
+
+  const brands: MeetingBrandOption[] = brandsRaw.map((b) => ({
+    id: b.id,
+    name: b.name,
+  }))
+
+  const employees: MeetingEmployeeOption[] = employeesRaw.map((e) => {
+    const meta =
+      e.users?.raw_user_meta_data &&
+      typeof e.users.raw_user_meta_data === 'object' &&
+      !Array.isArray(e.users.raw_user_meta_data)
+        ? (e.users.raw_user_meta_data as Record<string, unknown>)
+        : {}
+    return {
+      id: e.id,
+      fullName: [e.first_name, e.last_name].filter(Boolean).join(' ') || 'Çalışan',
+      department: typeof meta.department === 'string' ? meta.department : null,
+      title: typeof meta.title === 'string' ? meta.title : null,
+    }
+  })
+
+  const meetings: MeetingItemDTO[] = meetingsRaw.map((m) => ({
+    id: m.id,
+    title: m.title,
+    description: m.description,
+    platform: m.platform as MeetingPlatform,
+    meetingUrl: m.meeting_url,
+    scheduledAt: m.scheduled_at.toISOString(),
+    durationMinutes: m.duration_minutes,
+    status: m.status as MeetingStatus,
+    plannerBucket: m.planner_bucket as PlannerBucket,
+    brandId: m.brand_id,
+    brandName: m.brands?.name ?? null,
+    requesterName: m.requester
+      ? [m.requester.first_name, m.requester.last_name].filter(Boolean).join(' ')
+      : null,
+    requestNote: m.request_note,
+    rejectionReason: m.rejection_reason,
+    participants: m.meeting_participants.map((mp) => ({
+      id: mp.profiles.id,
+      fullName:
+        [mp.profiles.first_name, mp.profiles.last_name].filter(Boolean).join(' ') || 'Çalışan',
+      role: mp.profiles.role,
+    })),
+  }))
 
   return (
-    <div className="flex flex-1 items-center justify-center py-20">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 dark:border-blue-900/40 dark:bg-blue-950/40">
-          <Video className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-        </div>
-        <h1 className="mb-2 text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100">
-          Online Görüşmeler & Takvim
-        </h1>
-        <p className="text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          Bu modül çok yakında kullanıma açılacaktır.
-        </p>
-      </div>
-    </div>
+    <AgencyMeetingsClientView
+      agencyName={agency?.name ?? 'Ajansım'}
+      meetings={meetings}
+      brands={brands}
+      employees={employees}
+    />
   )
 }

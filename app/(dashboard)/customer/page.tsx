@@ -1,4 +1,5 @@
-import { Users } from 'lucide-react'
+import Link from 'next/link'
+import { Users, Video } from 'lucide-react'
 import { requireRole } from '@/lib/auth'
 
 // Müşteri panelini gösterir
@@ -15,8 +16,17 @@ export default async function CustomerPage() {
           Müşteri Paneli
         </h1>
         <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          Hoş Geldiniz, Müşteri Paneline giriş yaptınız. İçerikler buraya eklenecektir.
+          Ajans yöneticinizden yeni toplantı talep edebilir ve planlanan görüşmelerinize tek tıkla katılabilirsiniz.
         </p>
+        <div className="mt-6 flex justify-center">
+          <Link
+            href="/customer/meetings"
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+          >
+            <Video className="h-4 w-4" />
+            <span>Toplantılar & Talep Ekranına Git</span>
+          </Link>
+        </div>
       </div>
     </div>
   )

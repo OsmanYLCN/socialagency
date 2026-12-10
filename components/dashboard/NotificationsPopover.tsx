@@ -154,12 +154,23 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
 
     setIsOpen(false)
 
-    // Göreve git
+    // Göreve veya Toplantılar sayfasına git
     if (item.task_id) {
       if (role === 'employee') {
         router.push(`/employee/tasks?taskId=${item.task_id}`)
       } else {
         router.push(`/agency/tasks?taskId=${item.task_id}`)
+      }
+    } else if (
+      item.type === 'system' ||
+      item.message.toLowerCase().includes('toplantı')
+    ) {
+      if (role === 'employee') {
+        router.push('/employee/meetings')
+      } else if (role === 'customer') {
+        router.push('/customer/meetings')
+      } else if (role === 'agency_owner') {
+        router.push('/agency/meetings')
       }
     }
   }

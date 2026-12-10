@@ -40,9 +40,11 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
   employee: [
     { label: 'Dashboard', href: '/employee', icon: LayoutDashboard },
     { label: 'Görevlerim', href: '/employee/tasks', icon: CheckSquare },
+    { label: 'Toplantılar', href: '/employee/meetings', icon: Video },
   ],
   customer: [
     { label: 'Dashboard', href: '/customer', icon: LayoutDashboard },
+    { label: 'Toplantılar', href: '/customer/meetings', icon: Video },
   ],
 }
 

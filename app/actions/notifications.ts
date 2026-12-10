@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getAuthenticatedUser } from '@/lib/auth'
+import { syncUpcomingMeetingNotifications } from '@/lib/meetings-db'
 import { notification_type } from '@prisma/client'
 
 export interface NotificationItemDTO {
@@ -24,6 +25,9 @@ export async function getNotificationsAction(): Promise<{
   if (!user) {
     return { notifications: [], unreadCount: 0 }
   }
+
+  // Yaklaşan toplantılar için otomatik bildirim kontrolü
+  await syncUpcomingMeetingNotifications(user.agencyId)
 
   const [rawNotifications, unreadCount] = await Promise.all([
     prisma.notifications.findMany({
@@ -76,6 +80,7 @@ export async function markNotificationAsReadAction(notificationId: string) {
 
     revalidatePath('/agency')
     revalidatePath('/employee')
+    revalidatePath('/customer')
     return { success: true }
   } catch {
     return { success: false }
@@ -98,6 +103,7 @@ export async function markAllNotificationsAsReadAction() {
 
     revalidatePath('/agency')
     revalidatePath('/employee')
+    revalidatePath('/customer')
     return { success: true }
   } catch {
     return { success: false }
