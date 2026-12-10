@@ -20,8 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     [user.firstName, user.lastName].filter(Boolean).join(' ') ||
     cookieStore.get('user-name')?.value ||
     ''
-  const userEmail = cookieStore.get('user-email')?.value || user.email || ''
-  const userPhone = cookieStore.get('user-phone')?.value || user.phone || ''
+  const userEmail = user.email || cookieStore.get('user-email')?.value || ''
+  const userPhone = user.phone || cookieStore.get('user-phone')?.value || ''
   const userAvatar = cookieStore.get('user-avatar')?.value ?? ''
 
   return (

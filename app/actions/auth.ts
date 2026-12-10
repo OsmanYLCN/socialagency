@@ -58,7 +58,7 @@ export async function loginAction(
     const serviceClient = getServiceClient()
     const { data, error: profileError } = await serviceClient
       .from('profiles')
-      .select('role, agency_id, first_name, last_name, avatar_url, is_active')
+      .select('role, agency_id, first_name, last_name, avatar_url, is_active, agencies(status)')
       .eq('id', authData.user.id)
       .maybeSingle()
 
@@ -67,8 +67,17 @@ export async function loginAction(
     }
 
     if (data.is_active === false) {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
       return { error: 'Hesabınız askıya alınmıştır veya aktif değildir. Lütfen yöneticinizle iletişime geçin.' }
     }
+
+    const agencyRel = Array.isArray(data.agencies) ? data.agencies[0] : data.agencies
+    const agencyStatus = (agencyRel as { status?: string } | null)?.status
+    if (agencyStatus === 'suspended' || agencyStatus === 'rejected') {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+      return { error: 'Ajans hesabınız askıya alınmış veya reddedilmiştir. Lütfen yöneticinizle iletişime geçin.' }
+    }
+
     profile = data
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Profil sorgulama hatası.'
@@ -84,6 +93,8 @@ export async function loginAction(
   const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ')
   if (fullName) {
     cookieStore.set('user-name', fullName, getCookieOptions(7))
+  } else {
+    cookieStore.delete('user-name')
   }
 
   if (profile.avatar_url) {
@@ -95,17 +106,25 @@ export async function loginAction(
   cookieStore.set('user-id', authData.user.id, getCookieOptions(7))
   if (authData.user.email) {
     cookieStore.set('user-email', authData.user.email, getCookieOptions(7))
+  } else {
+    cookieStore.delete('user-email')
   }
   const userPhone = authData.user.phone || (authData.user.user_metadata?.phone as string) || ''
   if (userPhone) {
     cookieStore.set('user-phone', userPhone, getCookieOptions(7))
+  } else {
+    cookieStore.delete('user-phone')
   }
 
   if (profile.agency_id) {
     cookieStore.set('agency-id', profile.agency_id, getCookieOptions(7))
+  } else {
+    cookieStore.delete('agency-id')
   }
 
-  const destination = ROLE_REDIRECT[profile.role] ?? '/agency'
+  const destination = Object.hasOwn(ROLE_REDIRECT, profile.role)
+    ? ROLE_REDIRECT[profile.role]
+    : '/agency'
   redirect(destination)
 }
 
@@ -228,6 +247,12 @@ export async function registerAction(
   cookieStore.set('user-id', newUser.user.id, getCookieOptions(7))
   cookieStore.set('user-email', email, getCookieOptions(7))
   cookieStore.set('agency-id', agency.id, getCookieOptions(7))
+  if (phone) {
+    cookieStore.set('user-phone', phone, getCookieOptions(7))
+  } else {
+    cookieStore.delete('user-phone')
+  }
+  cookieStore.delete('user-avatar')
 
   redirect('/agency')
 }

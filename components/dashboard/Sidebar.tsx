@@ -13,7 +13,6 @@ import {
   Video,
   Building2,
   Wallet,
-  FileImage,
   ChevronLeft,
 } from 'lucide-react'
 
@@ -26,8 +25,6 @@ interface NavItem {
 const NAV_ITEMS: Record<string, NavItem[]> = {
   super_admin: [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { label: 'Ajanslar', href: '/admin/agencies', icon: Building2 },
-    { label: 'Kullanıcılar', href: '/admin/users', icon: Users },
   ],
   agency_owner: [
     { label: 'Dashboard', href: '/agency', icon: LayoutDashboard },
@@ -46,7 +43,6 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
   ],
   customer: [
     { label: 'Dashboard', href: '/customer', icon: LayoutDashboard },
-    { label: 'İçeriklerim', href: '/customer/content', icon: FileImage },
   ],
 }
 
@@ -144,7 +140,7 @@ export function Sidebar({ role }: SidebarProps) {
         {navItems.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.href !== '/agency' && item.href !== '/employee' && item.href !== '/customer' && pathname.startsWith(item.href))
+            (item.href !== '/admin' && item.href !== '/agency' && item.href !== '/employee' && item.href !== '/customer' && pathname.startsWith(item.href))
           const Icon = item.icon
 
           return (

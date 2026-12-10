@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useMemo, useEffect } from 'react'
+import { useState, useTransition, useMemo, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import type { EmployeeTaskItem, BrandFilterOption } from '../../types'
 import { EmployeeTasksHeader } from './EmployeeTasksHeader'
@@ -146,6 +146,10 @@ export function EmployeeTasksClientView({
     setSelectedStatus('all')
   }
 
+  const handleTaskUpdated = useCallback(() => {
+    router.refresh()
+  }, [router])
+
   return (
     <div className="space-y-6">
       <EmployeeTasksHeader
@@ -197,9 +201,7 @@ export function EmployeeTasksClientView({
           setIsModalOpen(false)
           setSelectedTask(null)
         }}
-        onTaskUpdated={() => {
-          router.refresh()
-        }}
+        onTaskUpdated={handleTaskUpdated}
       />
     </div>
   )

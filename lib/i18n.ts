@@ -1227,15 +1227,21 @@ function replaceTurkishMonths(str: string): string {
   }
   for (const [tr, en] of Object.entries(SHORT_MONTHS_TR_TO_EN)) {
     if (out.includes(tr)) {
-      out = out.replace(new RegExp(`\\b${tr}\\b`, 'g'), en)
+      out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${tr}(?![\\p{L}\\p{N}_])`, 'gu'), en)
     }
   }
   return out
 }
 
 const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
-  // Yüzdeli rozetler (%85 Tamamlandı, %33, %100 Oran, %35 Marj, %120 Karşılama, %90 Başarı)
+  // Yüzdeli rozetler (%85 Tamamlandı, %33, (%85), %100 Oran, %35 Marj, %120 Karşılama, %90 Başarı)
   [/^%(\d+(?:[.,]\d+)?)$/, (_, n) => `${n}%`],
+  [/^\(%(\d+(?:[.,]\d+)?)\)$/, (_, n) => `(${n}%)`],
+  [/^(\d+)\s+yeni görev$/, (_, n) => `${n} new tasks`],
+  [
+    /^\((\d+)\s+görev bu hafta için daha önce açılmış olduğu için mükerrer olmaması adına atlandı\)$/,
+    (_, n) => `(${n} tasks skipped as they were already generated for this week)`,
+  ],
   [/^%(\d+(?:[.,]\d+)?)\s+Tamamlandı$/, (_, n) => `${n}% Completed`],
   [/^%(\d+(?:[.,]\d+)?)\s+Oran$/, (_, n) => `${n}% Ratio`],
   [/^%(\d+(?:[.,]\d+)?)\s+Marj$/, (_, n) => `${n}% Margin`],
@@ -1486,8 +1492,10 @@ const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'] as const
 
 let currentActiveLang: LanguageMode = 'tr'
 let domObserver: MutationObserver | null = null
+let headObserver: MutationObserver | null = null
 let isInternalMutation = false
 let scheduledPass = false
+const pendingMutationRoots = new Set<Node>()
 let originalTitleTr: string | null = null
 let lastTitleEn: string | null = null
 
@@ -1630,6 +1638,31 @@ function runEnglishPass(): void {
     translateSubtreeToEn(document.body)
     syncDocumentTitle('en')
     domObserver?.takeRecords()
+    headObserver?.takeRecords()
+  } finally {
+    isInternalMutation = false
+  }
+}
+
+function runIncrementalEnglishPass(): void {
+  if (typeof document === 'undefined' || !document.body || currentActiveLang !== 'en') {
+    pendingMutationRoots.clear()
+    return
+  }
+  const roots = Array.from(pendingMutationRoots)
+  pendingMutationRoots.clear()
+  if (roots.length === 0) return
+
+  isInternalMutation = true
+  try {
+    for (const root of roots) {
+      if (root.isConnected) {
+        translateSubtreeToEn(root)
+      }
+    }
+    syncDocumentTitle('en')
+    domObserver?.takeRecords()
+    headObserver?.takeRecords()
   } finally {
     isInternalMutation = false
   }
@@ -1637,6 +1670,7 @@ function runEnglishPass(): void {
 
 function runTurkishRestorePass(): void {
   if (typeof document === 'undefined' || !document.body) return
+  pendingMutationRoots.clear()
   isInternalMutation = true
   try {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -1650,6 +1684,7 @@ function runTurkishRestorePass(): void {
     elements.forEach((el) => restoreElementAttrsToTr(el))
     syncDocumentTitle('tr')
     domObserver?.takeRecords()
+    headObserver?.takeRecords()
   } finally {
     isInternalMutation = false
   }
@@ -1661,20 +1696,22 @@ function ensureObserverConnected(): void {
     domObserver = new MutationObserver((mutations) => {
       if (isInternalMutation || currentActiveLang !== 'en') return
 
-      let needsPass = false
       for (const m of mutations) {
-        if (m.type === 'characterData' || m.addedNodes.length > 0 || m.type === 'attributes') {
-          needsPass = true
-          break
+        if (m.type === 'characterData') {
+          pendingMutationRoots.add(m.target)
+        } else if (m.type === 'attributes') {
+          pendingMutationRoots.add(m.target)
+        } else if (m.addedNodes.length > 0) {
+          m.addedNodes.forEach((n) => pendingMutationRoots.add(n))
         }
       }
 
-      if (needsPass && !scheduledPass) {
+      if (pendingMutationRoots.size > 0 && !scheduledPass) {
         scheduledPass = true
         queueMicrotask(() => {
           scheduledPass = false
           if (currentActiveLang === 'en') {
-            runEnglishPass()
+            runIncrementalEnglishPass()
           }
         })
       }
@@ -1688,6 +1725,26 @@ function ensureObserverConnected(): void {
     attributes: true,
     attributeFilter: ['placeholder', 'title', 'aria-label'],
   })
+
+  if (document.head) {
+    if (!headObserver) {
+      headObserver = new MutationObserver(() => {
+        if (isInternalMutation || currentActiveLang !== 'en') return
+        isInternalMutation = true
+        try {
+          syncDocumentTitle('en')
+          headObserver?.takeRecords()
+        } finally {
+          isInternalMutation = false
+        }
+      })
+    }
+    headObserver.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    })
+  }
 }
 
 export function applyDomLanguage(lang: LanguageMode): void {
@@ -1700,6 +1757,7 @@ export function applyDomLanguage(lang: LanguageMode): void {
     runEnglishPass()
   } else {
     domObserver?.disconnect()
+    headObserver?.disconnect()
     runTurkishRestorePass()
   }
 }

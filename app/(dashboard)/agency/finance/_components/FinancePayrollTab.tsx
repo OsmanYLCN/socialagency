@@ -260,7 +260,7 @@ export function FinancePayrollTab({
                           {rec.title} • {rec.department}
                         </p>
                         {rec.note && (
-                          <p className="mt-0.5 text-[10px] text-indigo-600 dark:text-indigo-400">
+                          <p data-no-translate="true" className="mt-0.5 text-[10px] text-indigo-600 dark:text-indigo-400">
                             Not: {rec.note}
                           </p>
                         )}

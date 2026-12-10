@@ -6,9 +6,12 @@ import { prisma } from '@/lib/prisma'
 import { getAgencyOwner } from '@/lib/auth'
 import {
   getFormString,
+  normalizeHttpUrl,
   parseNonNegativeNumber,
+  sanitizeInstagramHandle,
   validateDate,
   validateEmail,
+  validateHttpUrl,
   validatePassword,
 } from '@/lib/validation'
 import { content_type, platform_type, task_status, notification_type, transaction_type, transaction_category, work_model_type } from '@prisma/client'
@@ -37,8 +40,8 @@ export async function createCustomerAction(
   const authorizedName = getFormString(formData, 'authorized_name')
   const phone = getFormString(formData, 'phone')
   const sector = getFormString(formData, 'sector')
-  const website = getFormString(formData, 'website')
-  const instagram = getFormString(formData, 'instagram')
+  const rawWebsite = getFormString(formData, 'website')
+  const rawInstagram = getFormString(formData, 'instagram')
   const city = getFormString(formData, 'city')
   const billingTitle = getFormString(formData, 'billing_title')
   const taxId = getFormString(formData, 'tax_id')
@@ -51,6 +54,10 @@ export async function createCustomerAction(
   if (emailError) return { error: emailError }
   const passwordError = validatePassword(password)
   if (passwordError) return { error: passwordError }
+  const websiteErr = validateHttpUrl(rawWebsite, 'Web sitesi', true)
+  if (websiteErr) return { error: websiteErr }
+  const website = normalizeHttpUrl(rawWebsite, true)
+  const instagram = sanitizeInstagramHandle(rawInstagram)
 
   const agencyOwner = await getAgencyOwner()
 
@@ -249,6 +256,8 @@ export async function createTaskAction(
   }
   const dateError = validateDate(dueDateStr)
   if (dateError) return { error: dateError }
+  const urlError = validateHttpUrl(contentUrl, 'İçerik linki')
+  if (urlError) return { error: urlError }
 
   const agencyOwner = await getAgencyOwner()
 
@@ -347,6 +356,8 @@ export async function updateTaskAction(
   }
   const dateError = validateDate(dueDateStr)
   if (dateError) return { error: dateError }
+  const urlError = validateHttpUrl(contentUrl, 'İçerik linki')
+  if (urlError) return { error: urlError }
 
   const agencyOwner = await getAgencyOwner()
   if (!agencyOwner?.agencyId) {
@@ -816,8 +827,8 @@ export async function updateCustomerAction(
   const authorizedName = getFormString(formData, 'authorized_name')
   const phone = getFormString(formData, 'phone')
   const sector = getFormString(formData, 'sector')
-  const website = getFormString(formData, 'website')
-  const instagram = getFormString(formData, 'instagram')
+  const rawWebsite = getFormString(formData, 'website')
+  const rawInstagram = getFormString(formData, 'instagram')
   const city = getFormString(formData, 'city')
   const billingTitle = getFormString(formData, 'billing_title')
   const taxId = getFormString(formData, 'tax_id')
@@ -827,6 +838,10 @@ export async function updateCustomerAction(
   if (!brandId) return { error: 'Marka kimliği gereklidir.' }
   if (!brandName) return { error: 'Marka adı zorunludur.' }
   if (brandName.length > 255) return { error: 'Marka adı çok uzun.' }
+  const websiteErr = validateHttpUrl(rawWebsite, 'Web sitesi', true)
+  if (websiteErr) return { error: websiteErr }
+  const website = normalizeHttpUrl(rawWebsite, true)
+  const instagram = sanitizeInstagramHandle(rawInstagram)
 
   const agencyOwner = await getAgencyOwner()
   if (!agencyOwner?.agencyId) {
@@ -1144,10 +1159,24 @@ export async function toggleEmployeeStatusAction(
   }
 
   try {
-    await prisma.profiles.update({
-      where: { id: employeeId },
-      data: { is_active: isActive },
+    await prisma.$transaction(async (tx) => {
+      await tx.profiles.update({
+        where: { id: employeeId },
+        data: { is_active: isActive },
+      })
+      if (!isActive) {
+        await tx.sessions.deleteMany({ where: { user_id: employeeId } })
+      }
     })
+
+    try {
+      const serviceClient = getServiceClient()
+      await serviceClient.auth.admin.updateUserById(employeeId, {
+        ban_duration: isActive ? 'none' : '876600h',
+      })
+    } catch {
+      // Auth ban başarısız olsa bile DB is_active + session temizliği aktiftir
+    }
 
     revalidatePath('/agency/employees')
     revalidatePath('/agency')
@@ -1240,17 +1269,58 @@ export async function deleteEmployeeAction(
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
+      const [payrollCount, txCount] = await Promise.all([
+        tx.payroll_records.count({
+          where: { employee_id: employeeId, agency_id: agencyOwner.agencyId },
+        }),
+        tx.transactions.count({
+          where: { employee_id: employeeId, agency_id: agencyOwner.agencyId },
+        }),
+      ])
+
+      if (payrollCount > 0 || txCount > 0) {
+        // Geçmiş bordro/finans kayıtlarını korumak için hard-delete yerine arşivle (soft-delete)
+        await tx.tasks.updateMany({
+          where: {
+            assignee_id: employeeId,
+            agency_id: agencyOwner.agencyId,
+            status: { not: 'completed' },
+          },
+          data: { assignee_id: null, status: 'unassigned' },
+        })
+        await tx.profiles.update({
+          where: { id: employeeId },
+          data: { is_active: false },
+        })
+        await tx.sessions.deleteMany({ where: { user_id: employeeId } })
+        return { archived: true }
+      }
+
       await tx.tasks.updateMany({
-        where: { assignee_id: employeeId },
+        where: { assignee_id: employeeId, agency_id: agencyOwner.agencyId },
         data: { assignee_id: null, status: 'unassigned' },
       })
-      await tx.profiles.deleteMany({ where: { id: employeeId } })
+      await tx.profiles.deleteMany({ where: { id: employeeId, agency_id: agencyOwner.agencyId } })
+      return { archived: false }
     })
 
-    await serviceClient.auth.admin.deleteUser(employeeId)
+    if (result.archived) {
+      await serviceClient.auth.admin
+        .updateUserById(employeeId, { ban_duration: '876600h' })
+        .catch(() => {})
+    } else {
+      const { error: deleteAuthErr } = await serviceClient.auth.admin.deleteUser(employeeId)
+      if (deleteAuthErr) {
+        return {
+          error:
+            'Çalışan profili silindi ancak kimlik doğrulama hesabı kaldırılamadı. Lütfen tekrar deneyin.',
+        }
+      }
+    }
 
     revalidatePath('/agency/employees')
+    revalidatePath('/agency/finance')
     revalidatePath('/agency')
     return { success: true }
   } catch (err: unknown) {
@@ -1728,15 +1798,17 @@ export async function updateAgencyDetailsAction(
       : null
 
   if (mapsUrl) {
-    try {
-      const parsed = new URL(mapsUrl)
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        return { error: 'Harita bağlantısı geçerli bir HTTP/HTTPS adresi olmalıdır.' }
-      }
-    } catch {
-      return { error: 'Geçersiz harita bağlantısı formatı.' }
-    }
+    const mapsErr = validateHttpUrl(mapsUrl, 'Harita bağlantısı', false)
+    if (mapsErr) return { error: mapsErr }
   }
+  const websiteErr = validateHttpUrl(website, 'Web sitesi', true)
+  if (websiteErr) return { error: websiteErr }
+  const linkedinErr = validateHttpUrl(linkedin, 'LinkedIn', true)
+  if (linkedinErr) return { error: linkedinErr }
+
+  const safeWebsite = normalizeHttpUrl(website, true)
+  const safeLinkedin = normalizeHttpUrl(linkedin, true)
+  const safeInstagram = sanitizeInstagramHandle(instagram)
 
   try {
     const currentAgency = await prisma.agencies.findUnique({
@@ -1753,9 +1825,9 @@ export async function updateAgencyDetailsAction(
 
     const socialMedia = {
       ...existingSocial,
-      website: website || null,
-      instagram: instagram || null,
-      linkedin: linkedin || null,
+      website: safeWebsite || null,
+      instagram: safeInstagram || null,
+      linkedin: safeLinkedin || null,
       sector: sector || null,
       tax_office: taxOffice || null,
       tax_id: taxId || null,
@@ -1835,6 +1907,7 @@ export async function createTransactionAction(
       },
     })
 
+    revalidatePath('/agency/finance')
     revalidatePath('/agency/organization')
     revalidatePath('/agency')
     return { success: true }
@@ -1844,7 +1917,7 @@ export async function createTransactionAction(
   }
 }
 
-// Ajans finansal gelir/gider hareketini siler
+// Ajans finansal gelir/gider hareketini siler (bağlı fatura/bordro/vergiyi güvenli senkronize eder)
 export async function deleteTransactionAction(
   prevState: { success?: boolean; error?: string } | null,
   formData: FormData
@@ -1856,10 +1929,16 @@ export async function deleteTransactionAction(
   if (!agencyOwner?.agencyId) {
     return { error: 'Bu işlem için yetkili ajans oturumu gereklidir.' }
   }
+  const agencyId = agencyOwner.agencyId
 
   const existing = await prisma.transactions.findFirst({
-    where: { id: transactionId, agency_id: agencyOwner.agencyId },
-    select: { id: true },
+    where: { id: transactionId, agency_id: agencyId },
+    select: {
+      id: true,
+      invoice_id: true,
+      payroll_id: true,
+      tax_record_id: true,
+    },
   })
 
   if (!existing) {
@@ -1867,10 +1946,32 @@ export async function deleteTransactionAction(
   }
 
   try {
-    await prisma.transactions.delete({
-      where: { id: transactionId },
+    await prisma.$transaction(async (tx) => {
+      if (existing.invoice_id) {
+        await tx.invoices.updateMany({
+          where: { id: existing.invoice_id, agency_id: agencyId },
+          data: { status: 'pending', paid_at: null, updated_at: new Date() },
+        })
+      }
+      if (existing.payroll_id) {
+        await tx.payroll_records.updateMany({
+          where: { id: existing.payroll_id, agency_id: agencyId },
+          data: { status: 'pending', paid_at: null, updated_at: new Date() },
+        })
+      }
+      if (existing.tax_record_id) {
+        await tx.tax_records.updateMany({
+          where: { id: existing.tax_record_id, agency_id: agencyId },
+          data: { status: 'pending', paid_at: null, updated_at: new Date() },
+        })
+      }
+
+      await tx.transactions.delete({
+        where: { id: existing.id },
+      })
     })
 
+    revalidatePath('/agency/finance')
     revalidatePath('/agency/organization')
     revalidatePath('/agency')
     return { success: true }

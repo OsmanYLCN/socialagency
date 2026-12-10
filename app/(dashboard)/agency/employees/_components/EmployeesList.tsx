@@ -120,7 +120,7 @@ function EmployeeCard({
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h4 className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h4 data-no-translate="true" className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                   {fullName || '—'}
                 </h4>
                 <span

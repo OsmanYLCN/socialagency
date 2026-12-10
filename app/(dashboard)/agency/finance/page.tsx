@@ -99,7 +99,6 @@ export default async function AgencyFinancePage() {
         profiles: { select: { id: true, first_name: true, last_name: true } },
       },
       orderBy: [{ transaction_date: 'desc' }, { created_at: 'desc' }],
-      take: 300,
     }),
   ])
 

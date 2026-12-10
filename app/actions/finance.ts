@@ -20,6 +20,19 @@ function roundCurrency(val: number): number {
   return Math.round(val * 100) / 100
 }
 
+function getFinanceErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object' && 'code' in err) {
+    const code = (err as { code?: unknown }).code
+    if (code === 'P2002') {
+      return 'Bu kayıt zaten mevcut (mükerrer fatura numarası veya dönem kaydı engellendi).'
+    }
+    if (code === 'P2034') {
+      return 'Eşzamanlı işlem çakışması oluştu. Lütfen tekrar deneyin.'
+    }
+  }
+  return err instanceof Error ? err.message : fallback
+}
+
 function revalidateFinancePaths() {
   revalidatePath('/agency/finance')
   revalidatePath('/agency/organization')
@@ -75,8 +88,9 @@ export async function createInvoiceAction(
     return { error: 'Muhatap / Firma unvanı zorunludur.' }
   }
 
-  const subtotal = parseNonNegativeNumber(subtotalStr, 'KDV hariç tutar')
-  if (typeof subtotal === 'string') return { error: subtotal }
+  const subtotalRaw = parseNonNegativeNumber(subtotalStr, 'KDV hariç tutar')
+  if (typeof subtotalRaw === 'string') return { error: subtotalRaw }
+  const subtotal = roundCurrency(subtotalRaw)
   if (subtotal <= 0) return { error: 'Fatura tutarı 0\'dan büyük olmalıdır.' }
 
   const taxRate = Number(taxRateStr)
@@ -84,8 +98,9 @@ export async function createInvoiceAction(
     return { error: 'Geçerli bir KDV oranı (%0, %1, %10, %20) seçilmelidir.' }
   }
 
-  const withholding = parseNonNegativeNumber(withholdingStr, 'Stopaj / Tevkifat')
-  if (typeof withholding === 'string') return { error: withholding }
+  const withholdingRaw = parseNonNegativeNumber(withholdingStr, 'Stopaj / Tevkifat')
+  if (typeof withholdingRaw === 'string') return { error: withholdingRaw }
+  const withholding = roundCurrency(withholdingRaw)
 
   const issueErr = validateDate(issueDateStr)
   if (issueErr) return { error: `Fatura tarihi: ${issueErr}` }
@@ -108,7 +123,11 @@ export async function createInvoiceAction(
   }
 
   const taxAmount = roundCurrency(subtotal * (taxRate / 100))
-  const totalAmount = roundCurrency(Math.max(0, subtotal + taxAmount - withholding))
+  const grossTotal = roundCurrency(subtotal + taxAmount)
+  if (withholding > grossTotal) {
+    return { error: 'Stopaj / tevkifat tutarı KDV dahil fatura toplamını aşamaz.' }
+  }
+  const totalAmount = roundCurrency(grossTotal - withholding)
   const direction = directionStr as invoice_direction
 
   const allowedCategories = Object.values(transaction_category) as string[]
@@ -117,57 +136,67 @@ export async function createInvoiceAction(
     : 'other'
 
   try {
-    await prisma.$transaction(async (tx) => {
-      const inv = await tx.invoices.create({
-        data: {
-          agency_id: agencyId,
-          brand_id: validBrandId,
-          direction,
-          invoice_number: invoiceNumber,
-          title,
-          counterparty_name: counterpartyName,
-          counterparty_tax_office: counterpartyTaxOffice || null,
-          counterparty_tax_id: counterpartyTaxId || null,
-          subtotal,
-          tax_rate: taxRate,
-          tax_amount: taxAmount,
-          withholding_amount: withholding,
-          total_amount: totalAmount,
-          status,
-          issue_date: new Date(`${issueDateStr}T00:00:00.000Z`),
-          due_date: new Date(`${dueDateStr}T00:00:00.000Z`),
-          paid_at: status === 'paid' ? new Date() : null,
-          payment_method: paymentMethod,
-          billing_period: issueDateStr.slice(0, 7),
-          notes: notes || null,
-        },
-      })
+    await prisma.$transaction(
+      async (tx) => {
+        const duplicate = await tx.invoices.findFirst({
+          where: { agency_id: agencyId, invoice_number: invoiceNumber },
+          select: { id: true },
+        })
+        if (duplicate) {
+          throw new Error(`#${invoiceNumber} numaralı fatura zaten mevcut.`)
+        }
 
-      if (status === 'paid') {
-        await tx.transactions.create({
+        const inv = await tx.invoices.create({
           data: {
             agency_id: agencyId,
             brand_id: validBrandId,
-            invoice_id: inv.id,
-            type: direction === 'outgoing' ? 'income' : 'expense',
-            category: direction === 'outgoing' ? 'client_payment' : incomingCategory,
-            status: 'completed',
-            amount: totalAmount,
+            direction,
+            invoice_number: invoiceNumber,
+            title,
+            counterparty_name: counterpartyName,
+            counterparty_tax_office: counterpartyTaxOffice || null,
+            counterparty_tax_id: counterpartyTaxId || null,
+            subtotal,
             tax_rate: taxRate,
             tax_amount: taxAmount,
+            withholding_amount: withholding,
+            total_amount: totalAmount,
+            status,
+            issue_date: new Date(`${issueDateStr}T00:00:00.000Z`),
+            due_date: new Date(`${dueDateStr}T00:00:00.000Z`),
+            paid_at: status === 'paid' ? new Date() : null,
             payment_method: paymentMethod,
-            transaction_date: new Date(`${issueDateStr}T00:00:00.000Z`),
-            description: `Fatura #${invoiceNumber} – ${title} (${counterpartyName})`,
+            billing_period: issueDateStr.slice(0, 7),
+            notes: notes ? notes.slice(0, 2000) : null,
           },
         })
-      }
-    })
+
+        if (status === 'paid') {
+          await tx.transactions.create({
+            data: {
+              agency_id: agencyId,
+              brand_id: validBrandId,
+              invoice_id: inv.id,
+              type: direction === 'outgoing' ? 'income' : 'expense',
+              category: direction === 'outgoing' ? 'client_payment' : incomingCategory,
+              status: 'completed',
+              amount: totalAmount,
+              tax_rate: taxRate,
+              tax_amount: taxAmount,
+              payment_method: paymentMethod,
+              transaction_date: new Date(`${issueDateStr}T00:00:00.000Z`),
+              description: `Fatura #${invoiceNumber} – ${title} (${counterpartyName})`,
+            },
+          })
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Fatura kaydedilirken hata oluştu.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Fatura kaydedilirken hata oluştu.') }
   }
 }
 
@@ -181,63 +210,85 @@ export async function toggleInvoicePaidAction(
     return { error: 'Yetkisiz erişim.' }
   }
   const agencyId = owner.agencyId
-
-  const invoice = await prisma.invoices.findFirst({
-    where: { id: invoiceId, agency_id: agencyId },
-  })
-  if (!invoice) {
-    return { error: 'Fatura bulunamadı.' }
-  }
-
-  const paymentMethod = paymentMethodStr
-    ? parsePaymentMethod(paymentMethodStr)
-    : invoice.payment_method ?? 'bank_transfer'
-
   const todayIso = new Date().toISOString().slice(0, 10)
-  const dueIso = invoice.due_date.toISOString().slice(0, 10)
-  const revertedStatus: invoice_status = dueIso < todayIso ? 'overdue' : 'pending'
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.invoices.update({
-        where: { id: invoice.id },
-        data: {
-          status: markPaid ? 'paid' : revertedStatus,
-          paid_at: markPaid ? new Date() : null,
-          payment_method: paymentMethod,
-          updated_at: new Date(),
-        },
-      })
+    await prisma.$transaction(
+      async (tx) => {
+        const invoice = await tx.invoices.findFirst({
+          where: { id: invoiceId, agency_id: agencyId },
+        })
+        if (!invoice) {
+          throw new Error('Fatura bulunamadı.')
+        }
+        if (invoice.status === 'cancelled' || invoice.status === 'draft') {
+          throw new Error('İptal edilmiş veya taslak faturaların ödeme durumu değiştirilemez.')
+        }
+        if (markPaid && invoice.status === 'paid') {
+          return
+        }
+        if (!markPaid && invoice.status !== 'paid') {
+          return
+        }
 
-      await tx.transactions.deleteMany({
-        where: { invoice_id: invoice.id, agency_id: agencyId },
-      })
+        const paymentMethod = paymentMethodStr
+          ? parsePaymentMethod(paymentMethodStr)
+          : invoice.payment_method ?? 'bank_transfer'
 
-      if (markPaid) {
-        await tx.transactions.create({
+        const dueIso = invoice.due_date.toISOString().slice(0, 10)
+        const revertedStatus: invoice_status = dueIso < todayIso ? 'overdue' : 'pending'
+
+        const updated = await tx.invoices.updateMany({
+          where: { id: invoice.id, agency_id: agencyId, status: invoice.status },
           data: {
-            agency_id: agencyId,
-            brand_id: invoice.brand_id,
-            invoice_id: invoice.id,
-            type: invoice.direction === 'outgoing' ? 'income' : 'expense',
-            category: invoice.direction === 'outgoing' ? 'client_payment' : 'other',
-            status: 'completed',
-            amount: invoice.total_amount,
-            tax_rate: invoice.tax_rate,
-            tax_amount: invoice.tax_amount,
+            status: markPaid ? 'paid' : revertedStatus,
+            paid_at: markPaid ? new Date() : null,
             payment_method: paymentMethod,
-            transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
-            description: `Fatura #${invoice.invoice_number} – ${invoice.title} (${invoice.counterparty_name})`,
+            updated_at: new Date(),
           },
         })
-      }
-    })
+        if (updated.count !== 1) {
+          throw new Error('Fatura durumu başka bir işlem tarafından güncellendi.')
+        }
+
+        const prevTx = await tx.transactions.findFirst({
+          where: { invoice_id: invoice.id, agency_id: agencyId },
+          select: { category: true },
+        })
+
+        await tx.transactions.deleteMany({
+          where: { invoice_id: invoice.id, agency_id: agencyId },
+        })
+
+        if (markPaid) {
+          await tx.transactions.create({
+            data: {
+              agency_id: agencyId,
+              brand_id: invoice.brand_id,
+              invoice_id: invoice.id,
+              type: invoice.direction === 'outgoing' ? 'income' : 'expense',
+              category:
+                invoice.direction === 'outgoing'
+                  ? 'client_payment'
+                  : (prevTx?.category ?? 'other'),
+              status: 'completed',
+              amount: invoice.total_amount,
+              tax_rate: invoice.tax_rate,
+              tax_amount: invoice.tax_amount,
+              payment_method: paymentMethod,
+              transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
+              description: `Fatura #${invoice.invoice_number} – ${invoice.title} (${invoice.counterparty_name})`,
+            },
+          })
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Fatura durumu güncellenemedi.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Fatura durumu güncellenemedi.') }
   }
 }
 
@@ -280,31 +331,17 @@ export async function generateMonthlyClientInvoicesAction(
   const periodStr = `${year}-${String(month).padStart(2, '0')}`
   const validTaxRate = [0, 1, 10, 20].includes(taxRate) ? taxRate : 20
 
-  const [brands, existingInvoices] = await Promise.all([
-    prisma.brands.findMany({
-      where: { agency_id: agencyId },
-      include: {
-        profiles: {
-          where: { role: 'customer' },
-          include: {
-            users: { select: { raw_user_meta_data: true } },
-          },
+  const brands = await prisma.brands.findMany({
+    where: { agency_id: agencyId },
+    include: {
+      profiles: {
+        where: { role: 'customer' },
+        include: {
+          users: { select: { raw_user_meta_data: true } },
         },
       },
-    }),
-    prisma.invoices.findMany({
-      where: {
-        agency_id: agencyId,
-        direction: 'outgoing',
-        billing_period: periodStr,
-      },
-      select: { brand_id: true, invoice_number: true },
-    }),
-  ])
-
-  const alreadyBilledBrandIds = new Set(
-    existingInvoices.map((i) => i.brand_id).filter((id): id is string => Boolean(id))
-  )
+    },
+  })
 
   const eligibleBrands = brands.filter((b) => {
     const fee = Number(b.monthly_fee ?? 0)
@@ -327,76 +364,111 @@ export async function generateMonthlyClientInvoicesAction(
     'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
   ]
   const monthName = MONTH_LABELS[month - 1] ?? ''
+  const invPrefix = `FTR-${year}${String(month).padStart(2, '0')}-`
 
   let createdCount = 0
   let skippedCount = 0
-  let seq = existingInvoices.length + 1
 
   try {
-    await prisma.$transaction(async (tx) => {
-      for (const brand of eligibleBrands) {
-        if (alreadyBilledBrandIds.has(brand.id)) {
-          skippedCount++
-          continue
+    await prisma.$transaction(
+      async (tx) => {
+        const [existingPeriodInvoices, existingPrefixed] = await Promise.all([
+          tx.invoices.findMany({
+            where: {
+              agency_id: agencyId,
+              direction: 'outgoing',
+              billing_period: periodStr,
+              status: { not: 'cancelled' },
+            },
+            select: { brand_id: true },
+          }),
+          tx.invoices.findMany({
+            where: {
+              agency_id: agencyId,
+              invoice_number: { startsWith: invPrefix },
+            },
+            select: { invoice_number: true },
+          }),
+        ])
+
+        const alreadyBilledBrandIds = new Set(
+          existingPeriodInvoices.map((i) => i.brand_id).filter((id): id is string => Boolean(id))
+        )
+
+        let maxSeq = 0
+        for (const item of existingPrefixed) {
+          const suffix = item.invoice_number.slice(invPrefix.length)
+          const parsedSeq = parseInt(suffix, 10)
+          if (Number.isFinite(parsedSeq) && parsedSeq > maxSeq) {
+            maxSeq = parsedSeq
+          }
         }
+        let seq = maxSeq + 1
 
-        const custUserMeta = brand.profiles[0]?.users?.raw_user_meta_data
-        const meta =
-          custUserMeta && typeof custUserMeta === 'object' && !Array.isArray(custUserMeta)
-            ? (custUserMeta as Record<string, unknown>)
-            : {}
+        for (const brand of eligibleBrands) {
+          if (alreadyBilledBrandIds.has(brand.id)) {
+            skippedCount++
+            continue
+          }
 
-        const billingTitle =
-          typeof meta.billing_title === 'string' && meta.billing_title.trim()
-            ? meta.billing_title.trim()
-            : brand.name
-        const taxOffice =
-          typeof meta.tax_office === 'string' && meta.tax_office.trim()
-            ? meta.tax_office.trim()
-            : null
-        const taxId =
-          typeof meta.tax_id === 'string' && meta.tax_id.trim()
-            ? meta.tax_id.trim()
-            : null
+          const custUserMeta = brand.profiles[0]?.users?.raw_user_meta_data
+          const meta =
+            custUserMeta && typeof custUserMeta === 'object' && !Array.isArray(custUserMeta)
+              ? (custUserMeta as Record<string, unknown>)
+              : {}
 
-        const subtotal = roundCurrency(Number(brand.monthly_fee ?? 0))
-        const taxAmount = roundCurrency(subtotal * (validTaxRate / 100))
-        const totalAmount = roundCurrency(subtotal + taxAmount)
-        const invNo = `FTR-${year}${String(month).padStart(2, '0')}-${String(seq).padStart(3, '0')}`
-        seq++
+          const billingTitle =
+            typeof meta.billing_title === 'string' && meta.billing_title.trim()
+              ? meta.billing_title.trim()
+              : brand.name
+          const taxOffice =
+            typeof meta.tax_office === 'string' && meta.tax_office.trim()
+              ? meta.tax_office.trim()
+              : null
+          const taxId =
+            typeof meta.tax_id === 'string' && meta.tax_id.trim()
+              ? meta.tax_id.trim()
+              : null
 
-        await tx.invoices.create({
-          data: {
-            agency_id: agencyId,
-            brand_id: brand.id,
-            direction: 'outgoing',
-            invoice_number: invNo,
-            title: `${monthName} ${year} Sosyal Medya & Dijital Ajans Hizmet Bedeli`,
-            counterparty_name: billingTitle,
-            counterparty_tax_office: taxOffice,
-            counterparty_tax_id: taxId,
-            subtotal,
-            tax_rate: validTaxRate,
-            tax_amount: taxAmount,
-            withholding_amount: 0,
-            total_amount: totalAmount,
-            status: 'pending',
-            issue_date: new Date(`${issueDateStr}T00:00:00.000Z`),
-            due_date: new Date(`${dueDateStr}T00:00:00.000Z`),
-            payment_method: 'bank_transfer',
-            billing_period: periodStr,
-            notes: `${brand.name} aylık sözleşme bedeli üzerinden otomatik oluşturuldu.`,
-          },
-        })
-        createdCount++
-      }
-    })
+          const subtotal = roundCurrency(Number(brand.monthly_fee ?? 0))
+          const taxAmount = roundCurrency(subtotal * (validTaxRate / 100))
+          const totalAmount = roundCurrency(subtotal + taxAmount)
+          const invNo = `${invPrefix}${String(seq).padStart(3, '0')}`
+          seq++
+
+          await tx.invoices.create({
+            data: {
+              agency_id: agencyId,
+              brand_id: brand.id,
+              direction: 'outgoing',
+              invoice_number: invNo,
+              title: `${monthName} ${year} Sosyal Medya & Dijital Ajans Hizmet Bedeli`,
+              counterparty_name: billingTitle,
+              counterparty_tax_office: taxOffice,
+              counterparty_tax_id: taxId,
+              subtotal,
+              tax_rate: validTaxRate,
+              tax_amount: taxAmount,
+              withholding_amount: 0,
+              total_amount: totalAmount,
+              status: 'pending',
+              issue_date: new Date(`${issueDateStr}T00:00:00.000Z`),
+              due_date: new Date(`${dueDateStr}T00:00:00.000Z`),
+              payment_method: 'bank_transfer',
+              billing_period: periodStr,
+              notes: `${brand.name} aylık sözleşme bedeli üzerinden otomatik oluşturuldu.`,
+            },
+          })
+          createdCount++
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true, createdCount, skippedCount }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Toplu fatura üretimi başarısız oldu.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Toplu fatura üretimi başarısız oldu.') }
   }
 }
 
@@ -416,68 +488,69 @@ export async function generateMonthlyPayrollAction(
     return { error: 'Geçersiz bordro dönemi.' }
   }
 
-  const [employees, existingPayrolls] = await Promise.all([
-    prisma.profiles.findMany({
-      where: {
-        agency_id: agencyId,
-        role: 'employee',
-        is_active: { not: false },
-      },
-      select: {
-        id: true,
-        salary: true,
-      },
-    }),
-    prisma.payroll_records.findMany({
-      where: {
-        agency_id: agencyId,
-        period_year: year,
-        period_month: month,
-      },
-      select: { employee_id: true },
-    }),
-  ])
+  const employees = await prisma.profiles.findMany({
+    where: {
+      agency_id: agencyId,
+      role: 'employee',
+      is_active: { not: false },
+    },
+    select: {
+      id: true,
+      salary: true,
+    },
+  })
 
   if (employees.length === 0) {
     return { error: 'Bordro oluşturulacak aktif çalışan bulunamadı.' }
   }
 
-  const existingEmpIds = new Set(existingPayrolls.map((p) => p.employee_id))
   let createdCount = 0
   let skippedCount = 0
 
   try {
-    await prisma.$transaction(async (tx) => {
-      for (const emp of employees) {
-        if (existingEmpIds.has(emp.id)) {
-          skippedCount++
-          continue
-        }
-        const baseSalary = roundCurrency(Number(emp.salary ?? 0))
-        await tx.payroll_records.create({
-          data: {
+    await prisma.$transaction(
+      async (tx) => {
+        const existingPayrolls = await tx.payroll_records.findMany({
+          where: {
             agency_id: agencyId,
-            employee_id: emp.id,
             period_year: year,
             period_month: month,
-            base_salary: baseSalary,
-            bonus_amount: 0,
-            deduction_amount: 0,
-            employer_tax_sgk: 0,
-            net_payable: baseSalary,
-            status: 'pending',
-            payment_method: 'bank_transfer',
           },
+          select: { employee_id: true },
         })
-        createdCount++
-      }
-    })
+        const existingEmpIds = new Set(existingPayrolls.map((p) => p.employee_id))
+
+        for (const emp of employees) {
+          if (existingEmpIds.has(emp.id)) {
+            skippedCount++
+            continue
+          }
+          const baseSalary = roundCurrency(Number(emp.salary ?? 0))
+          await tx.payroll_records.create({
+            data: {
+              agency_id: agencyId,
+              employee_id: emp.id,
+              period_year: year,
+              period_month: month,
+              base_salary: baseSalary,
+              bonus_amount: 0,
+              deduction_amount: 0,
+              employer_tax_sgk: 0,
+              net_payable: baseSalary,
+              status: 'pending',
+              payment_method: 'bank_transfer',
+            },
+          })
+          createdCount++
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true, createdCount, skippedCount }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Bordro kayıtları oluşturulamadı.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Bordro kayıtları oluşturulamadı.') }
   }
 }
 
@@ -490,65 +563,107 @@ export async function updatePayrollItemAction(
   const agencyId = owner.agencyId
 
   const payrollId = getFormString(formData, 'payroll_id')
-  const baseSalary = parseNonNegativeNumber(getFormString(formData, 'base_salary'), 'Baz maaş')
-  const bonusAmount = parseNonNegativeNumber(getFormString(formData, 'bonus_amount'), 'Prim / ek ödeme')
-  const deductionAmount = parseNonNegativeNumber(getFormString(formData, 'deduction_amount'), 'Kesinti / avans')
-  const employerSgk = parseNonNegativeNumber(getFormString(formData, 'employer_tax_sgk'), 'İşveren SGK/Vergi maliyeti')
+  const baseSalaryRaw = parseNonNegativeNumber(getFormString(formData, 'base_salary'), 'Baz maaş')
+  const bonusRaw = parseNonNegativeNumber(getFormString(formData, 'bonus_amount'), 'Prim / ek ödeme')
+  const deductionRaw = parseNonNegativeNumber(getFormString(formData, 'deduction_amount'), 'Kesinti / avans')
+  const employerSgkRaw = parseNonNegativeNumber(getFormString(formData, 'employer_tax_sgk'), 'İşveren SGK/Vergi maliyeti')
   const paymentMethod = parsePaymentMethod(getFormString(formData, 'payment_method'))
   const note = getFormString(formData, 'note')
 
   if (!payrollId) return { error: 'Bordro kimliği eksik.' }
-  if (typeof baseSalary === 'string') return { error: baseSalary }
-  if (typeof bonusAmount === 'string') return { error: bonusAmount }
-  if (typeof deductionAmount === 'string') return { error: deductionAmount }
-  if (typeof employerSgk === 'string') return { error: employerSgk }
+  if (typeof baseSalaryRaw === 'string') return { error: baseSalaryRaw }
+  if (typeof bonusRaw === 'string') return { error: bonusRaw }
+  if (typeof deductionRaw === 'string') return { error: deductionRaw }
+  if (typeof employerSgkRaw === 'string') return { error: employerSgkRaw }
 
-  const existing = await prisma.payroll_records.findFirst({
-    where: { id: payrollId, agency_id: agencyId },
-    include: { profiles: { select: { first_name: true, last_name: true } } },
-  })
-  if (!existing) return { error: 'Bordro kaydı bulunamadı.' }
+  const baseSalary = roundCurrency(baseSalaryRaw)
+  const bonusAmount = roundCurrency(bonusRaw)
+  const deductionAmount = roundCurrency(deductionRaw)
+  const employerSgk = roundCurrency(employerSgkRaw)
 
-  const netPayable = roundCurrency(Math.max(0, baseSalary + bonusAmount - deductionAmount))
+  const grossPay = roundCurrency(baseSalary + bonusAmount)
+  if (deductionAmount > grossPay) {
+    return { error: 'Kesinti / avans tutarı toplam maaş ve prim tutarını aşamaz.' }
+  }
+
+  const netPayable = roundCurrency(grossPay - deductionAmount)
   const totalOutflow = roundCurrency(netPayable + employerSgk)
-  const empName =
-    [existing.profiles.first_name, existing.profiles.last_name].filter(Boolean).join(' ') || 'Çalışan'
+  const todayIso = new Date().toISOString().slice(0, 10)
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.payroll_records.update({
-        where: { id: existing.id },
-        data: {
-          base_salary: baseSalary,
-          bonus_amount: bonusAmount,
-          deduction_amount: deductionAmount,
-          employer_tax_sgk: employerSgk,
-          net_payable: netPayable,
-          payment_method: paymentMethod,
-          note: note || null,
-          updated_at: new Date(),
-        },
-      })
+    await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.payroll_records.findFirst({
+          where: { id: payrollId, agency_id: agencyId },
+          include: { profiles: { select: { first_name: true, last_name: true } } },
+        })
+        if (!existing) {
+          throw new Error('Bordro kaydı bulunamadı.')
+        }
 
-      if (existing.status === 'paid' && totalOutflow > 0) {
-        await tx.transactions.updateMany({
-          where: { payroll_id: existing.id, agency_id: agencyId },
+        const empName =
+          [existing.profiles.first_name, existing.profiles.last_name].filter(Boolean).join(' ') ||
+          'Çalışan'
+
+        await tx.payroll_records.update({
+          where: { id: existing.id },
           data: {
-            amount: totalOutflow,
+            base_salary: baseSalary,
+            bonus_amount: bonusAmount,
+            deduction_amount: deductionAmount,
+            employer_tax_sgk: employerSgk,
+            net_payable: netPayable,
             payment_method: paymentMethod,
-            description: `${existing.period_year}/${String(existing.period_month).padStart(2, '0')} Maaş & Bordro – ${empName}${
-              employerSgk > 0 ? ` (Net + SGK)` : ''
-            }`,
+            note: note ? note.slice(0, 2000) : null,
+            updated_at: new Date(),
           },
         })
-      }
-    })
+
+        if (existing.status === 'paid') {
+          const desc = `${existing.period_year}/${String(existing.period_month).padStart(2, '0')} Maaş & Bordro – ${empName}${
+            employerSgk > 0 ? ' (Net + SGK)' : ''
+          }`
+
+          if (totalOutflow <= 0) {
+            await tx.transactions.deleteMany({
+              where: { payroll_id: existing.id, agency_id: agencyId },
+            })
+          } else {
+            const updatedTx = await tx.transactions.updateMany({
+              where: { payroll_id: existing.id, agency_id: agencyId },
+              data: {
+                amount: totalOutflow,
+                payment_method: paymentMethod,
+                description: desc,
+              },
+            })
+
+            if (updatedTx.count === 0) {
+              await tx.transactions.create({
+                data: {
+                  agency_id: agencyId,
+                  employee_id: existing.employee_id,
+                  payroll_id: existing.id,
+                  type: 'expense',
+                  category: 'salary',
+                  status: 'completed',
+                  amount: totalOutflow,
+                  payment_method: paymentMethod,
+                  transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
+                  description: desc,
+                },
+              })
+            }
+          }
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Bordro güncellenirken hata oluştu.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Bordro güncellenirken hata oluştu.') }
   }
 }
 
@@ -559,101 +674,45 @@ export async function togglePayrollPaidAction(
   const owner = await getAgencyOwner()
   if (!owner?.agencyId) return { error: 'Yetkisiz erişim.' }
   const agencyId = owner.agencyId
-
-  const record = await prisma.payroll_records.findFirst({
-    where: { id: payrollId, agency_id: agencyId },
-    include: { profiles: { select: { first_name: true, last_name: true } } },
-  })
-  if (!record) return { error: 'Bordro kaydı bulunamadı.' }
-
-  const empName =
-    [record.profiles.first_name, record.profiles.last_name].filter(Boolean).join(' ') || 'Çalışan'
-  const totalOutflow = roundCurrency(Number(record.net_payable) + Number(record.employer_tax_sgk))
   const todayIso = new Date().toISOString().slice(0, 10)
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.payroll_records.update({
-        where: { id: record.id },
-        data: {
-          status: markPaid ? ('paid' as payroll_status) : ('pending' as payroll_status),
-          paid_at: markPaid ? new Date() : null,
-          updated_at: new Date(),
-        },
-      })
-
-      await tx.transactions.deleteMany({
-        where: { payroll_id: record.id, agency_id: agencyId },
-      })
-
-      if (markPaid && totalOutflow > 0) {
-        await tx.transactions.create({
-          data: {
-            agency_id: agencyId,
-            employee_id: record.employee_id,
-            payroll_id: record.id,
-            type: 'expense',
-            category: 'salary',
-            status: 'completed',
-            amount: totalOutflow,
-            payment_method: record.payment_method ?? 'bank_transfer',
-            transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
-            description: `${record.period_year}/${String(record.period_month).padStart(2, '0')} Maaş Ödemesi – ${empName}${
-              Number(record.employer_tax_sgk) > 0 ? ' (Net + SGK)' : ''
-            }`,
-          },
+    await prisma.$transaction(
+      async (tx) => {
+        const record = await tx.payroll_records.findFirst({
+          where: { id: payrollId, agency_id: agencyId },
+          include: { profiles: { select: { first_name: true, last_name: true } } },
         })
-      }
-    })
+        if (!record) {
+          throw new Error('Bordro kaydı bulunamadı.')
+        }
+        if (markPaid && record.status === 'paid') return
+        if (!markPaid && record.status === 'pending') return
 
-    revalidateFinancePaths()
-    return { success: true }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Maaş durumu güncellenemedi.'
-    return { error: msg }
-  }
-}
+        const empName =
+          [record.profiles.first_name, record.profiles.last_name].filter(Boolean).join(' ') ||
+          'Çalışan'
+        const totalOutflow = roundCurrency(
+          Number(record.net_payable) + Number(record.employer_tax_sgk)
+        )
 
-export async function payAllPendingPayrollAction(
-  year: number,
-  month: number
-): Promise<{ success?: boolean; paidCount?: number; error?: string }> {
-  const owner = await getAgencyOwner()
-  if (!owner?.agencyId) return { error: 'Yetkisiz erişim.' }
-  const agencyId = owner.agencyId
-
-  const pendingRecords = await prisma.payroll_records.findMany({
-    where: {
-      agency_id: agencyId,
-      period_year: year,
-      period_month: month,
-      status: 'pending',
-    },
-    include: { profiles: { select: { first_name: true, last_name: true } } },
-  })
-
-  if (pendingRecords.length === 0) {
-    return { error: 'Bu dönem için bekleyen maaş ödemesi bulunmuyor.' }
-  }
-
-  const todayIso = new Date().toISOString().slice(0, 10)
-
-  try {
-    await prisma.$transaction(async (tx) => {
-      for (const record of pendingRecords) {
-        await tx.payroll_records.update({
-          where: { id: record.id },
+        const updated = await tx.payroll_records.updateMany({
+          where: { id: record.id, agency_id: agencyId, status: record.status },
           data: {
-            status: 'paid',
-            paid_at: new Date(),
+            status: markPaid ? ('paid' as payroll_status) : ('pending' as payroll_status),
+            paid_at: markPaid ? new Date() : null,
             updated_at: new Date(),
           },
         })
+        if (updated.count !== 1) {
+          throw new Error('Bordro durumu başka bir işlem tarafından güncellendi.')
+        }
 
-        const totalOutflow = roundCurrency(Number(record.net_payable) + Number(record.employer_tax_sgk))
-        if (totalOutflow > 0) {
-          const empName =
-            [record.profiles.first_name, record.profiles.last_name].filter(Boolean).join(' ') || 'Çalışan'
+        await tx.transactions.deleteMany({
+          where: { payroll_id: record.id, agency_id: agencyId },
+        })
+
+        if (markPaid && totalOutflow > 0) {
           await tx.transactions.create({
             data: {
               agency_id: agencyId,
@@ -665,18 +724,102 @@ export async function payAllPendingPayrollAction(
               amount: totalOutflow,
               payment_method: record.payment_method ?? 'bank_transfer',
               transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
-              description: `${record.period_year}/${String(record.period_month).padStart(2, '0')} Maaş Ödemesi – ${empName}`,
+              description: `${record.period_year}/${String(record.period_month).padStart(2, '0')} Maaş Ödemesi – ${empName}${
+                Number(record.employer_tax_sgk) > 0 ? ' (Net + SGK)' : ''
+              }`,
             },
           })
         }
-      }
-    })
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
-    return { success: true, paidCount: pendingRecords.length }
+    return { success: true }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Toplu maaş onayı sırasında hata oluştu.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Maaş durumu güncellenemedi.') }
+  }
+}
+
+export async function payAllPendingPayrollAction(
+  year: number,
+  month: number
+): Promise<{ success?: boolean; paidCount?: number; error?: string }> {
+  const owner = await getAgencyOwner()
+  if (!owner?.agencyId) return { error: 'Yetkisiz erişim.' }
+  const agencyId = owner.agencyId
+
+  if (!Number.isInteger(year) || year < 2020 || year > 2100 || !Number.isInteger(month) || month < 1 || month > 12) {
+    return { error: 'Geçersiz bordro dönemi.' }
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10)
+
+  try {
+    const paidCount = await prisma.$transaction(
+      async (tx) => {
+        const pendingRecords = await tx.payroll_records.findMany({
+          where: {
+            agency_id: agencyId,
+            period_year: year,
+            period_month: month,
+            status: 'pending',
+          },
+          include: { profiles: { select: { first_name: true, last_name: true } } },
+        })
+
+        if (pendingRecords.length === 0) {
+          throw new Error('Bu dönem için bekleyen maaş ödemesi bulunmuyor.')
+        }
+
+        let processed = 0
+        for (const record of pendingRecords) {
+          const updated = await tx.payroll_records.updateMany({
+            where: { id: record.id, agency_id: agencyId, status: 'pending' },
+            data: {
+              status: 'paid',
+              paid_at: new Date(),
+              updated_at: new Date(),
+            },
+          })
+          if (updated.count !== 1) continue
+          processed++
+
+          const totalOutflow = roundCurrency(
+            Number(record.net_payable) + Number(record.employer_tax_sgk)
+          )
+          if (totalOutflow > 0) {
+            const empName =
+              [record.profiles.first_name, record.profiles.last_name].filter(Boolean).join(' ') ||
+              'Çalışan'
+            await tx.transactions.deleteMany({
+              where: { payroll_id: record.id, agency_id: agencyId },
+            })
+            await tx.transactions.create({
+              data: {
+                agency_id: agencyId,
+                employee_id: record.employee_id,
+                payroll_id: record.id,
+                type: 'expense',
+                category: 'salary',
+                status: 'completed',
+                amount: totalOutflow,
+                payment_method: record.payment_method ?? 'bank_transfer',
+                transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
+                description: `${record.period_year}/${String(record.period_month).padStart(2, '0')} Maaş Ödemesi – ${empName}`,
+              },
+            })
+          }
+        }
+        return processed
+      },
+      { isolationLevel: 'Serializable' }
+    )
+
+    revalidateFinancePaths()
+    return { success: true, paidCount }
+  } catch (err: unknown) {
+    return { error: getFinanceErrorMessage(err, 'Toplu maaş onayı sırasında hata oluştu.') }
   }
 }
 
@@ -745,8 +888,9 @@ export async function createTaxRecordAction(
   const dueErr = validateDate(dueDateStr)
   if (dueErr) return { error: `Son ödeme tarihi: ${dueErr}` }
 
-  const amount = parseNonNegativeNumber(amountStr, 'Vergi tutarı')
-  if (typeof amount === 'string') return { error: amount }
+  const amountRaw = parseNonNegativeNumber(amountStr, 'Vergi tutarı')
+  if (typeof amountRaw === 'string') return { error: amountRaw }
+  const amount = roundCurrency(amountRaw)
   if (amount <= 0) return { error: 'Vergi tutarı 0\'dan büyük olmalıdır.' }
 
   const allowedStatuses = Object.values(tax_record_status) as string[]
@@ -804,53 +948,62 @@ export async function toggleTaxPaidAction(
   const owner = await getAgencyOwner()
   if (!owner?.agencyId) return { error: 'Yetkisiz erişim.' }
   const agencyId = owner.agencyId
-
-  const record = await prisma.tax_records.findFirst({
-    where: { id: taxId, agency_id: agencyId },
-  })
-  if (!record) return { error: 'Vergi kaydı bulunamadı.' }
-
   const todayIso = new Date().toISOString().slice(0, 10)
-  const dueIso = record.due_date.toISOString().slice(0, 10)
-  const revertedStatus: tax_record_status = dueIso < todayIso ? 'overdue' : 'pending'
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.tax_records.update({
-        where: { id: record.id },
-        data: {
-          status: markPaid ? 'paid' : revertedStatus,
-          paid_at: markPaid ? new Date() : null,
-          updated_at: new Date(),
-        },
-      })
+    await prisma.$transaction(
+      async (tx) => {
+        const record = await tx.tax_records.findFirst({
+          where: { id: taxId, agency_id: agencyId },
+        })
+        if (!record) {
+          throw new Error('Vergi kaydı bulunamadı.')
+        }
+        if (markPaid && record.status === 'paid') return
+        if (!markPaid && record.status !== 'paid') return
 
-      await tx.transactions.deleteMany({
-        where: { tax_record_id: record.id, agency_id: agencyId },
-      })
+        const dueIso = record.due_date.toISOString().slice(0, 10)
+        const revertedStatus: tax_record_status = dueIso < todayIso ? 'overdue' : 'pending'
 
-      if (markPaid) {
-        await tx.transactions.create({
+        const updated = await tx.tax_records.updateMany({
+          where: { id: record.id, agency_id: agencyId, status: record.status },
           data: {
-            agency_id: agencyId,
-            tax_record_id: record.id,
-            type: 'expense',
-            category: 'tax_payment',
-            status: 'completed',
-            amount: record.amount,
-            payment_method: record.payment_method ?? 'bank_transfer',
-            transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
-            description: `${TAX_TYPE_LABELS[record.tax_type]} (${record.period_label})`,
+            status: markPaid ? 'paid' : revertedStatus,
+            paid_at: markPaid ? new Date() : null,
+            updated_at: new Date(),
           },
         })
-      }
-    })
+        if (updated.count !== 1) {
+          throw new Error('Vergi durumu başka bir işlem tarafından güncellendi.')
+        }
+
+        await tx.transactions.deleteMany({
+          where: { tax_record_id: record.id, agency_id: agencyId },
+        })
+
+        if (markPaid) {
+          await tx.transactions.create({
+            data: {
+              agency_id: agencyId,
+              tax_record_id: record.id,
+              type: 'expense',
+              category: 'tax_payment',
+              status: 'completed',
+              amount: record.amount,
+              payment_method: record.payment_method ?? 'bank_transfer',
+              transaction_date: new Date(`${todayIso}T00:00:00.000Z`),
+              description: `${TAX_TYPE_LABELS[record.tax_type]} (${record.period_label})`,
+            },
+          })
+        }
+      },
+      { isolationLevel: 'Serializable' }
+    )
 
     revalidateFinancePaths()
     return { success: true }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Vergi durumu güncellenemedi.'
-    return { error: msg }
+    return { error: getFinanceErrorMessage(err, 'Vergi durumu güncellenemedi.') }
   }
 }
 
@@ -909,8 +1062,9 @@ export async function createFinanceTransactionAction(
     return { error: 'Geçerli bir kategori seçilmelidir.' }
   }
 
-  const amount = parseNonNegativeNumber(amountStr, 'Tutar')
-  if (typeof amount === 'string') return { error: amount }
+  const amountRaw = parseNonNegativeNumber(amountStr, 'Tutar')
+  if (typeof amountRaw === 'string') return { error: amountRaw }
+  const amount = roundCurrency(amountRaw)
   if (amount <= 0) return { error: 'Tutar 0\'dan büyük olmalıdır.' }
 
   const taxRate = Number(taxRateStr)
@@ -927,15 +1081,18 @@ export async function createFinanceTransactionAction(
       where: { id: brandIdRaw, agency_id: agencyId },
       select: { id: true },
     })
-    if (brand) validBrandId = brand.id
+    if (!brand) return { error: 'Seçilen marka ajansınıza ait değil.' }
+    validBrandId = brand.id
   }
 
   // Girilen toplam tutar içinden KDV payını iç yüzde ile ayıkla
   const taxAmount =
     taxRate > 0 ? roundCurrency(amount - amount / (1 + taxRate / 100)) : 0
 
-  const txStatus: transaction_status =
-    statusStr === 'pending' ? 'pending' : 'completed'
+  if (!['completed', 'pending'].includes(statusStr)) {
+    return { error: 'Geçerli bir ödeme durumu seçilmelidir.' }
+  }
+  const txStatus: transaction_status = statusStr === 'pending' ? 'pending' : 'completed'
 
   try {
     await prisma.transactions.create({

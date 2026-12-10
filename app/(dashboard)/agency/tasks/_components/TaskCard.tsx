@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import type { TaskItem, EmployeeOption } from './TasksClientView'
 import { updateTaskStatusAction, assignTaskAction } from '@/app/actions/agency'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 
 interface TaskCardProps {
   task: TaskItem
@@ -291,12 +291,12 @@ export function TaskCard({
         onClick={() => onTaskClick(task)}
         className="mt-2.5 cursor-pointer space-y-1.5"
       >
-        <h4 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 dark:text-slate-100 dark:group-hover:text-indigo-400">
+        <h4 data-no-translate="true" className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 dark:text-slate-100 dark:group-hover:text-indigo-400">
           {task.brandName}
         </h4>
 
         {task.assignmentNote ? (
-          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed dark:text-slate-400">
+          <p data-no-translate="true" className="text-xs text-slate-500 line-clamp-2 leading-relaxed dark:text-slate-400">
             {task.assignmentNote}
           </p>
         ) : (
@@ -305,9 +305,9 @@ export function TaskCard({
       </div>
 
       {/* 3. İçerik Linki / Medya Göstergesi (Varsa) */}
-      {task.contentUrl && (
+      {getSafeExternalHref(task.contentUrl) && (
         <a
-          href={task.contentUrl}
+          href={getSafeExternalHref(task.contentUrl)!}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}

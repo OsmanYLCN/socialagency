@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useActionState, useTransition, useEffect } from 'react'
+import { useState, useActionState, useTransition, useEffect, useRef } from 'react'
 import {
   X,
   Calendar,
@@ -30,7 +30,7 @@ import {
   claimTaskAction,
   releaseTaskAction,
 } from '@/app/actions/employee'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 
 interface EmployeeTaskDetailModalProps {
   task: EmployeeTaskItem | null
@@ -125,6 +125,11 @@ export function EmployeeTaskDetailModal({
   const [claimState, claimFormAction, isClaimPending] = useActionState(claimTaskAction, null)
   const [releaseState, releaseFormAction, isReleasePending] = useActionState(releaseTaskAction, null)
 
+  const onTaskUpdatedRef = useRef(onTaskUpdated)
+  useEffect(() => {
+    onTaskUpdatedRef.current = onTaskUpdated
+  }, [onTaskUpdated])
+
   useEffect(() => {
     if (task) {
       setContentUrlInput(task.content_url || '')
@@ -134,16 +139,16 @@ export function EmployeeTaskDetailModal({
 
   useEffect(() => {
     if (urlState?.success || claimState?.success || releaseState?.success) {
-      onTaskUpdated?.()
+      onTaskUpdatedRef.current?.()
     }
-  }, [urlState, claimState, releaseState, onTaskUpdated])
+  }, [urlState, claimState, releaseState])
 
   useEffect(() => {
     if (commentState?.success) {
       setCommentInput('')
-      onTaskUpdated?.()
+      onTaskUpdatedRef.current?.()
     }
-  }, [commentState, onTaskUpdated])
+  }, [commentState])
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -268,20 +273,20 @@ export function EmployeeTaskDetailModal({
                       <span>Revizyon #{task.revisions.length - index}</span>
                       <span>{new Date(rev.created_at).toLocaleDateString('tr-TR')}</span>
                     </div>
-                    <p className="font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <p data-no-translate="true" className="font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                       {rev.customer_note}
                     </p>
-                    {rev.previous_url && (
+                    {getSafeExternalHref(rev.previous_url) && (
                       <div className="mt-2 pt-2 border-t border-rose-100 dark:border-rose-950 flex items-center gap-1.5 text-[11px] text-slate-500">
                         <span>Önceki link:</span>
                         <a
-                          href={rev.previous_url}
+                          href={getSafeExternalHref(rev.previous_url)!}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-rose-600 hover:underline dark:text-rose-400 inline-flex items-center gap-1 truncate max-w-70"
                         >
                           <ExternalLink className="h-3 w-3" />
-                          <span>{rev.previous_url}</span>
+                          <span data-no-translate="true">{rev.previous_url}</span>
                         </a>
                       </div>
                     )}
@@ -301,9 +306,9 @@ export function EmployeeTaskDetailModal({
                     İçerik Linki Teslim Et (Drive / Figma / WeTransfer)
                   </h4>
                 </div>
-                {task.content_url && (
+                {getSafeExternalHref(task.content_url) && (
                   <a
-                    href={task.content_url}
+                    href={getSafeExternalHref(task.content_url)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"

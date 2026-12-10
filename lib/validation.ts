@@ -18,13 +18,81 @@ export function validatePassword(value: string, label = 'Şifre'): string | null
   return null
 }
 
-export function parseNonNegativeNumber(value: string, label: string): number | string {
+export function parseNonNegativeNumber(
+  value: string,
+  label: string,
+  max = 99_999_999.99
+): number | string {
   if (!value) return 0
   const parsed = Number(value)
   if (!Number.isFinite(parsed) || parsed < 0) {
     return `${label} geçerli ve negatif olmayan bir sayı olmalıdır.`
   }
+  if (parsed > max) {
+    return `${label} en fazla ${max.toLocaleString('tr-TR')} olabilir.`
+  }
   return parsed
+}
+
+export function validateHttpUrl(
+  value: string,
+  label = 'Bağlantı',
+  allowBareDomain = false
+): string | null {
+  if (!value) return null
+  if (value.length > 2048) {
+    return `${label} adresi en fazla 2048 karakter olabilir.`
+  }
+
+  let candidate = value.trim()
+  const hasExplicitHttp = /^https?:\/\//i.test(candidate)
+  if (!hasExplicitHttp) {
+    if (!allowBareDomain) {
+      return `${label} adresi yalnızca http:// veya https:// ile başlamalıdır.`
+    }
+    // Şema prefix'i (javascript:, data:, http:alert vb.) taşımıyorsa alan adı olarak https:// ekle
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(candidate)) {
+      return `${label} adresi yalnızca http:// veya https:// protokolünü destekler.`
+    }
+    candidate = `https://${candidate}`
+  }
+
+  try {
+    const parsed = new URL(candidate)
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
+      return `${label} adresi yalnızca http:// veya https:// ile başlamalıdır.`
+    }
+    return null
+  } catch {
+    return `${label} için geçerli bir URL (https://...) girilmelidir.`
+  }
+}
+
+export function normalizeHttpUrl(value: string, allowBareDomain = false): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (allowBareDomain && !/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+    return `https://${trimmed}`
+  }
+  return trimmed
+}
+
+export function sanitizeInstagramHandle(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  // Tam Instagram URL'si girildiyse kullanıcı adını güvenli çıkar veya geçersiz protokolleri reddet
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed)
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return ''
+      const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] || ''
+      return cleanPath.replace(/[^a-zA-Z0-9._]/g, '').slice(0, 64)
+    } catch {
+      return ''
+    }
+  }
+  return trimmed.replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '').slice(0, 64)
 }
 
 export function validateDate(value: string): string | null {

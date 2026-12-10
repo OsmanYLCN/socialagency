@@ -117,7 +117,7 @@ function BrandCard({
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h4 className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{brand.name}</h4>
+                <h4 data-no-translate="true" className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{brand.name}</h4>
                 {brand.customer && (
                   <span
                     className={`h-2 w-2 shrink-0 rounded-full ${
@@ -127,7 +127,7 @@ function BrandCard({
                   />
                 )}
               </div>
-              <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-400">
+              <p data-no-translate="true" className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-400">
                 {meta?.sector ? `${meta.sector} • ${customerName}` : customerName}
               </p>
             </div>

@@ -163,7 +163,8 @@ export function EmployeeDetailDrawer({
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-[#272b37] dark:bg-[#1a1d25]">
               <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Tamamlanan</p>
               <p className="mt-1 text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-                {employee.completedTaskCount} (%{completionPct})
+                <span data-no-translate="true">{employee.completedTaskCount}</span>{' '}
+                <span>{`(%${completionPct})`}</span>
               </p>
             </div>
           </div>

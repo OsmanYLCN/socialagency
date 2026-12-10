@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import type { TaskItem, EmployeeOption } from './TasksClientView'
 import { updateTaskStatusAction, assignTaskAction } from '@/app/actions/agency'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 
 interface TasksListViewProps {
   tasks: TaskItem[]
@@ -410,9 +410,9 @@ export function TasksListView({
                       className="py-3.5 px-4 whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {task.contentUrl ? (
+                      {getSafeExternalHref(task.contentUrl) ? (
                         <a
-                          href={task.contentUrl}
+                          href={getSafeExternalHref(task.contentUrl)!}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/40"

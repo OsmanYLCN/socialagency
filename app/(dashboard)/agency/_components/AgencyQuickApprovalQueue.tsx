@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { updateTaskStatusAction, requestTaskRevisionAction } from '@/app/actions/agency'
+import { getSafeExternalHref } from '@/lib/utils'
 
 export interface QuickApprovalTaskItem {
   id: string
@@ -138,7 +139,7 @@ export function AgencyQuickApprovalQueue({ tasks }: AgencyQuickApprovalQueueProp
                   </div>
 
                   {task.assignmentNote && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                    <p data-no-translate="true" className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
                       {task.assignmentNote}
                     </p>
                   )}
@@ -146,9 +147,9 @@ export function AgencyQuickApprovalQueue({ tasks }: AgencyQuickApprovalQueueProp
 
                 {/* Aksiyon Butonları */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {task.contentUrl ? (
+                  {getSafeExternalHref(task.contentUrl) ? (
                     <a
-                      href={task.contentUrl}
+                      href={getSafeExternalHref(task.contentUrl)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/60 transition-colors"

@@ -176,10 +176,13 @@ export function GenerateTasksModal({
                 Görevler Başarıyla Oluşturuldu!
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto">
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{state.count} yeni görev</span> başarıyla açılarak <strong>İş Havuzu</strong>&apos;na aktarıldı.
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  {`${state.count} yeni görev`}
+                </span>{' '}
+                <span>başarıyla açılarak İş Havuzu&apos;na aktarıldı.</span>
                 {state.skipped && state.skipped > 0 ? (
                   <span className="block mt-1 text-slate-400 dark:text-slate-500">
-                    ({state.skipped} görev bu hafta için daha önce açılmış olduğu için mükerrer olmaması adına atlandı)
+                    {`(${state.skipped} görev bu hafta için daha önce açılmış olduğu için mükerrer olmaması adına atlandı)`}
                   </span>
                 ) : null}
               </p>

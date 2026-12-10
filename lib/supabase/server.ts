@@ -1,9 +1,16 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
 let serviceClientInstance: SupabaseClient | null = null
-let anonClientInstance: SupabaseClient | null = null
 
-// Yönetici işlemleri için Supabase istemcisi
+const SERVER_AUTH_OPTIONS = {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+} as const
+
+// Yönetici işlemleri için stateless Supabase istemcisi
 export function getServiceClient() {
   if (serviceClientInstance) return serviceClientInstance
 
@@ -14,14 +21,12 @@ export function getServiceClient() {
     throw new Error('Supabase URL veya Service Role Key tanımlanmamış (.env kontrol edin).')
   }
 
-  serviceClientInstance = createClient(url, key)
+  serviceClientInstance = createClient(url, key, SERVER_AUTH_OPTIONS)
   return serviceClientInstance
 }
 
-// Kimlik doğrulama için anonim istemci
+// Kullanıcı oturum işlemleri için istek başına izole, stateless anonim istemci
 export function getAnonClient() {
-  if (anonClientInstance) return anonClientInstance
-
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
@@ -29,7 +34,6 @@ export function getAnonClient() {
     throw new Error('Supabase URL veya Anon Key tanımlanmamış (.env kontrol edin).')
   }
 
-  anonClientInstance = createClient(url, key)
-  return anonClientInstance
+  return createClient(url, key, SERVER_AUTH_OPTIONS)
 }
 

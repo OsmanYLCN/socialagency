@@ -125,6 +125,7 @@ export async function updateProfileDetailsAction(
   const lastName = isNameLocked ? (user.lastName || '') : getFormString(formData, 'last_name')
   const phone = normalizeTurkishPhone(getFormString(formData, 'phone'))
   const email = getFormString(formData, 'email')
+  const currentPassword = getFormString(formData, 'current_password')
   const removeAvatar = formData.get('removeAvatar') === 'true'
   const avatarFile = formData.get('avatar') as File | null
 
@@ -134,6 +135,28 @@ export async function updateProfileDetailsAction(
   if (emailError) return { error: emailError }
   const phoneError = validateTurkishPhone(phone)
   if (phoneError) return { error: phoneError }
+
+  const normalizedCurrentEmail = (user.email ?? '').trim().toLowerCase()
+  const emailChanged = email.trim().toLowerCase() !== normalizedCurrentEmail
+  if (emailChanged) {
+    if (!user.email) {
+      return { error: 'E-posta değişikliği için mevcut oturum e-postası doğrulanamadı.' }
+    }
+    if (!currentPassword) {
+      return { error: 'E-posta adresinizi değiştirmek için mevcut şifrenizi girmelisiniz.' }
+    }
+    const verifyClient = getAnonClient()
+    const { data: verifyData, error: verifyError } = await verifyClient.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    })
+    if (verifyData?.session) {
+      await verifyClient.auth.signOut({ scope: 'local' }).catch(() => {})
+    }
+    if (verifyError) {
+      return { error: 'Mevcut şifreniz hatalı olduğu için e-posta adresi değiştirilemedi.' }
+    }
+  }
 
   const fullName = [firstName, lastName].filter(Boolean).join(' ')
 
@@ -212,23 +235,6 @@ export async function updateProfileDetailsAction(
   }
 
   try {
-    const profileUpdateData: Record<string, unknown> = {
-      first_name: firstName,
-      last_name: lastName,
-    }
-    if (newAvatarUrl !== undefined) {
-      profileUpdateData.avatar_url = newAvatarUrl || null
-    }
-
-    const { error: profileError } = await serviceClient
-      .from('profiles')
-      .update(profileUpdateData)
-      .eq('id', userId)
-
-    if (profileError) {
-      return { error: `Profil güncellenemedi: ${profileError.message}` }
-    }
-
     const userMetadata: Record<string, unknown> = {
       first_name: firstName,
       last_name: lastName,
@@ -248,22 +254,65 @@ export async function updateProfileDetailsAction(
       user_metadata: userMetadata,
     }
 
-    if (email) {
+    if (emailChanged) {
       authUpdates.email = email
       authUpdates.email_confirm = true
     }
 
     if (phone) {
-      try {
-        await serviceClient.auth.admin.updateUserById(userId, {
-          ...authUpdates,
-          phone: `+90${phone}`,
-        })
-      } catch {
-        await serviceClient.auth.admin.updateUserById(userId, authUpdates)
+      const { error: phoneAuthError } = await serviceClient.auth.admin.updateUserById(userId, {
+        ...authUpdates,
+        phone: `+90${phone}`,
+      })
+      if (phoneAuthError) {
+        if (emailChanged) {
+          return {
+            error:
+              phoneAuthError.message.toLowerCase().includes('already') ||
+              phoneAuthError.message.toLowerCase().includes('duplicate')
+                ? 'Bu e-posta veya telefon numarası başka bir hesap tarafından kullanılıyor.'
+                : 'Kimlik doğrulama bilgileri güncellenemedi.',
+          }
+        }
+        const { error: fallbackAuthError } = await serviceClient.auth.admin.updateUserById(
+          userId,
+          authUpdates
+        )
+        if (fallbackAuthError) {
+          return { error: 'Kimlik doğrulama bilgileri güncellenemedi.' }
+        }
       }
     } else {
-      await serviceClient.auth.admin.updateUserById(userId, authUpdates)
+      const { error: authUpdateError } = await serviceClient.auth.admin.updateUserById(
+        userId,
+        authUpdates
+      )
+      if (authUpdateError) {
+        return {
+          error:
+            authUpdateError.message.toLowerCase().includes('already') ||
+            authUpdateError.message.toLowerCase().includes('duplicate')
+              ? 'Bu e-posta adresi başka bir hesap tarafından kullanılıyor.'
+              : 'Kimlik doğrulama bilgileri güncellenemedi.',
+        }
+      }
+    }
+
+    const profileUpdateData: Record<string, unknown> = {
+      first_name: firstName,
+      last_name: lastName,
+    }
+    if (newAvatarUrl !== undefined) {
+      profileUpdateData.avatar_url = newAvatarUrl || null
+    }
+
+    const { error: profileError } = await serviceClient
+      .from('profiles')
+      .update(profileUpdateData)
+      .eq('id', userId)
+
+    if (profileError) {
+      return { error: `Profil güncellenemedi: ${profileError.message}` }
     }
 
     const cookieOptions = {
@@ -282,6 +331,8 @@ export async function updateProfileDetailsAction(
 
     if (phone) {
       cookieStore.set('user-phone', phone, cookieOptions)
+    } else {
+      cookieStore.delete('user-phone')
     }
 
     if (newAvatarUrl) {
@@ -330,13 +381,16 @@ export async function changePasswordAction(
   }
 
   const anonClient = getAnonClient()
-  
-  // Mevcut şifreyi doğrula
-  const { error: signInError } = await anonClient.auth.signInWithPassword({
+
+  // Mevcut şifreyi doğrula (geçici doğrulama oturumunu hemen kapat)
+  const { data: verifyData, error: signInError } = await anonClient.auth.signInWithPassword({
     email: user.email,
     password: currentPassword,
   })
-  
+  if (verifyData?.session) {
+    await anonClient.auth.signOut({ scope: 'local' }).catch(() => {})
+  }
+
   if (signInError) {
     return { error: 'Mevcut şifrenizi yanlış girdiniz.' }
   }
@@ -403,13 +457,13 @@ export async function getSessionSecurityInfoAction(): Promise<SessionSecurityInf
     }),
   ])
 
-  const sessions: ActiveSessionDTO[] = dbSessions.map((s, idx) => ({
+  const sessions: ActiveSessionDTO[] = dbSessions.map((s) => ({
     id: s.id,
     userAgent: s.user_agent || 'Web Tarayıcısı',
     ip: s.ip ? String(s.ip) : 'Doğrulanmış Ağ',
     updatedAt: s.updated_at?.toISOString() ?? new Date().toISOString(),
     createdAt: s.created_at?.toISOString() ?? new Date().toISOString(),
-    isCurrent: idx === 0,
+    isCurrent: Boolean(user.sessionId && s.id === user.sessionId),
   }))
 
   return {
@@ -422,7 +476,7 @@ export async function getSessionSecurityInfoAction(): Promise<SessionSecurityInf
   }
 }
 
-// Mevcut en güncel oturum haricindeki diğer tüm açık oturumları sonlandırır
+// Mevcut doğrulanmış oturum haricindeki diğer tüm açık oturumları sonlandırır
 export async function terminateOtherSessionsAction(): Promise<{
   success: boolean
   removedCount?: number
@@ -438,31 +492,43 @@ export async function terminateOtherSessionsAction(): Promise<{
     const accessToken = cookieStore.get('sb-access-token')?.value
     const refreshToken = cookieStore.get('sb-refresh-token')?.value
 
+    let remoteSignOutOk = false
     if (accessToken && refreshToken) {
       try {
         const anonClient = getAnonClient()
-        await anonClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
-        await anonClient.auth.signOut({ scope: 'others' })
+        const { error: setSessionError } = await anonClient.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        })
+        if (!setSessionError) {
+          const { error: signOutError } = await anonClient.auth.signOut({ scope: 'others' })
+          if (!signOutError) {
+            remoteSignOutOk = true
+          }
+        }
       } catch {
-        // Supabase scope signOut desteklenmezse doğrudan DB oturumlarını temizle
+        // DB üzerinden güvenli ID bazlı temizliğe düş
       }
     }
 
-    const allSessions = await prisma.sessions.findMany({
-      where: { user_id: user.id },
-      orderBy: { updated_at: 'desc' },
-      select: { id: true },
-    })
-
-    if (allSessions.length > 1) {
-      const otherIds = allSessions.slice(1).map((s) => s.id)
-      const res = await prisma.sessions.deleteMany({
-        where: { id: { in: otherIds }, user_id: user.id },
-      })
-      return { success: true, removedCount: res.count }
+    if (!user.sessionId) {
+      if (remoteSignOutOk) {
+        return { success: true, removedCount: 0 }
+      }
+      return {
+        success: false,
+        error: 'Mevcut oturum kimliği doğrulanamadığı için diğer oturumlar sonlandırılamadı.',
+      }
     }
 
-    return { success: true, removedCount: 0 }
+    const res = await prisma.sessions.deleteMany({
+      where: {
+        user_id: user.id,
+        id: { not: user.sessionId },
+      },
+    })
+
+    return { success: true, removedCount: res.count }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Diğer oturumlar kapatılırken hata oluştu.'
     return { success: false, error: msg }

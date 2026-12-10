@@ -153,6 +153,13 @@ export function FinanceClientView({
     return `${prefix}-${String(countInMonth + 1).padStart(3, '0')}`
   }, [invoices, selectedYear, selectedMonth])
 
+  // CSV formül enjeksiyonuna (=, +, -, @, \t, \r) ve tırnak kırılmasına karşı hücre temizleyici
+  const sanitizeCsvCell = (value: unknown): string => {
+    const raw = String(value ?? '').replace(/[\r\n]+/g, ' ')
+    const neutralized = /^\s*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+    return `"${neutralized.replace(/"/g, '""')}"`
+  }
+
   // Türkçe Excel uyumlu UTF-8 BOM CSV dışa aktarım
   const handleExportCsv = () => {
     const headers = [
@@ -170,7 +177,7 @@ export function FinanceClientView({
       t.type === 'income' ? 'Gelir' : 'Gider',
       TRANSACTION_CATEGORY_LABELS[t.category] ?? t.category,
       t.brandName ?? '-',
-      (t.description ?? '').replace(/"/g, '""'),
+      t.description ?? '',
       String(t.taxRate),
       t.taxAmount.toFixed(2),
       (t.type === 'income' ? t.amount : -t.amount).toFixed(2),
@@ -179,7 +186,7 @@ export function FinanceClientView({
     const csvContent =
       '\uFEFF' +
       [headers, ...rows]
-        .map((r) => r.map((cell) => `"${cell}"`).join(';'))
+        .map((r) => r.map((cell) => sanitizeCsvCell(cell)).join(';'))
         .join('\n')
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })

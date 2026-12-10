@@ -173,7 +173,7 @@ export function AgencyChartsRow({
             )}
           </svg>
           <div className="absolute flex flex-col items-center justify-center text-center">
-            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tabular-nums">%{completionRate}</span>
+            <span className="text-3xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{`%${completionRate}`}</span>
             <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
               {totalTasksCount === 0
                 ? 'Görev Yok'

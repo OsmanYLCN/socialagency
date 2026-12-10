@@ -15,7 +15,7 @@ import {
   Plus,
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../../types'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 
 interface EmployeeTasksListViewProps {
   tasks: EmployeeTaskItem[]
@@ -206,9 +206,9 @@ export function EmployeeTasksListView({
 
                   {/* İçerik Linki */}
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    {task.content_url ? (
+                    {getSafeExternalHref(task.content_url) ? (
                       <a
-                        href={task.content_url}
+                        href={getSafeExternalHref(task.content_url)!}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}

@@ -418,13 +418,13 @@ export function FinanceExpensesTaxesTab({
                             </span>
                           )}
                           {tr.brandName && (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#222632] dark:text-slate-300">
+                            <span data-no-translate="true" className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#222632] dark:text-slate-300">
                               {tr.brandName}
                             </span>
                           )}
                         </div>
                         {tr.description && (
-                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          <p data-no-translate="true" className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                             {tr.description}
                           </p>
                         )}
@@ -442,7 +442,7 @@ export function FinanceExpensesTaxesTab({
                       <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums text-slate-500 dark:text-slate-400">
                         {tr.taxAmount > 0 ? (
                           <span>
-                            {formatTRY(tr.taxAmount)} (%{tr.taxRate})
+                            {formatTRY(tr.taxAmount)} <span>{`(%${tr.taxRate})`}</span>
                           </span>
                         ) : (
                           '-'

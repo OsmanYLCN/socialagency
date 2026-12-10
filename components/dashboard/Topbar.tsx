@@ -139,7 +139,7 @@ export function Topbar({
                 )}
               </div>
               <div className="text-left hidden sm:block">
-                <p className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
+                <p data-no-translate="true" className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
                 <p className={`mt-1 text-[11px] font-semibold leading-none ${badge.textColor}`}>
                   {badge.label}
                 </p>
@@ -170,9 +170,9 @@ export function Topbar({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{currentName}</p>
+                    <p data-no-translate="true" className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{currentName}</p>
                     {currentEmail && (
-                      <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate">{currentEmail}</p>
+                      <p data-no-translate="true" className="text-[11px] text-slate-400 dark:text-slate-400 truncate">{currentEmail}</p>
                     )}
                     <span className={`mt-1.5 inline-block rounded-md px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${badge.colors}`}>
                       {badge.label}

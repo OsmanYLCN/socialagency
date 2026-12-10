@@ -13,6 +13,7 @@ export interface AuthenticatedUser {
   lastName: string | null
   email: string | null
   phone: string | null
+  sessionId: string | null
 }
 
 export type AgencyOwner = AuthenticatedUser & {
@@ -25,20 +26,45 @@ export type EmployeeUser = AuthenticatedUser & {
   agencyId: string
 }
 
-// Access token ve profil kaydını birlikte doğrular.
-export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
+function getSafeRoleRedirect(role?: string | null): string {
+  if (role && Object.hasOwn(ROLE_REDIRECT, role)) {
+    return ROLE_REDIRECT[role]
+  }
+  return '/agency'
+}
+
+// Token doğrulandıktan sonra Supabase JWT payload'undan session_id okur
+function extractSessionIdFromVerifiedJwt(accessToken: string): string | null {
+  try {
+    const parts = accessToken.split('.')
+    if (parts.length !== 3 || !parts[1]) return null
+    const payloadJson = Buffer.from(parts[1], 'base64url').toString('utf8')
+    const payload = JSON.parse(payloadJson) as { session_id?: unknown }
+    return typeof payload.session_id === 'string' && payload.session_id.length > 0
+      ? payload.session_id
+      : null
+  } catch {
+    return null
+  }
+}
+
+type AuthResolveStatus =
+  | { status: 'ok'; user: AuthenticatedUser }
+  | { status: 'no_token' | 'invalid_token' | 'inactive_user' | 'blocked_agency'; user: null }
+
+async function resolveAuthenticatedSession(): Promise<AuthResolveStatus> {
   const cookieStore = await cookies()
   const accessToken = cookieStore.get('sb-access-token')?.value
 
   if (!accessToken) {
-    return null
+    return { status: 'no_token', user: null }
   }
 
   const serviceClient = getServiceClient()
   const { data: authData, error: authError } = await serviceClient.auth.getUser(accessToken)
 
   if (authError || !authData.user) {
-    return null
+    return { status: 'invalid_token', user: null }
   }
 
   const profile = await prisma.profiles.findUnique({
@@ -51,61 +77,80 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
       first_name: true,
       last_name: true,
       is_active: true,
+      agencies: {
+        select: {
+          status: true,
+        },
+      },
     },
   })
 
   if (!profile || profile.is_active === false) {
-    return null
+    return { status: 'inactive_user', user: null }
+  }
+
+  if (
+    profile.agencies &&
+    (profile.agencies.status === 'suspended' || profile.agencies.status === 'rejected')
+  ) {
+    return { status: 'blocked_agency', user: null }
   }
 
   return {
-    id: profile.id,
-    role: profile.role,
-    agencyId: profile.agency_id,
-    brandId: profile.brand_id,
-    firstName: profile.first_name,
-    lastName: profile.last_name,
-    email: authData.user.email ?? null,
-    phone: authData.user.phone || (authData.user.user_metadata?.phone as string) || null,
+    status: 'ok',
+    user: {
+      id: profile.id,
+      role: profile.role,
+      agencyId: profile.agency_id,
+      brandId: profile.brand_id,
+      firstName: profile.first_name,
+      lastName: profile.last_name,
+      email: authData.user.email ?? null,
+      phone: authData.user.phone || (authData.user.user_metadata?.phone as string) || null,
+      sessionId: extractSessionIdFromVerifiedJwt(accessToken),
+    },
   }
 }
 
-export async function requireAuthenticatedUser(): Promise<AuthenticatedUser> {
-  const user = await getAuthenticatedUser()
+// Access token, profil ve ajans durumunu birlikte doğrular.
+export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
+  const resolved = await resolveAuthenticatedSession()
+  return resolved.user
+}
 
-  if (!user) {
-    const cookieStore = await cookies()
-    const refreshToken = cookieStore.get('sb-refresh-token')?.value
-    if (refreshToken) {
-      const role = cookieStore.get('user-role')?.value
-      const destination = ROLE_REDIRECT[role ?? ''] ?? '/agency'
-      redirect(`/auth/refresh?next=${encodeURIComponent(destination)}`)
+export async function requireAuthenticatedUser(): Promise<AuthenticatedUser> {
+  const resolved = await resolveAuthenticatedSession()
+
+  if (!resolved.user) {
+    if (resolved.status === 'no_token' || resolved.status === 'invalid_token') {
+      const cookieStore = await cookies()
+      const refreshToken = cookieStore.get('sb-refresh-token')?.value
+      if (refreshToken) {
+        const role = cookieStore.get('user-role')?.value
+        const destination = getSafeRoleRedirect(role)
+        redirect(`/auth/refresh?next=${encodeURIComponent(destination)}`)
+      }
     }
     redirect('/login')
   }
 
-  return user
+  return resolved.user
 }
 
 export async function requireRole(role: string): Promise<AuthenticatedUser> {
   const user = await requireAuthenticatedUser()
 
   if (user.role !== role) {
-    redirect(ROLE_REDIRECT[user.role] ?? '/login')
+    redirect(Object.hasOwn(ROLE_REDIRECT, user.role) ? ROLE_REDIRECT[user.role] : '/login')
   }
 
   return user
 }
 
 export async function getAgencyOwner(): Promise<AgencyOwner | null> {
-  const cookieStore = await cookies()
-  const refreshToken = cookieStore.get('sb-refresh-token')?.value
   const user = await getAuthenticatedUser()
 
   if (!user || user.role !== 'agency_owner' || !user.agencyId) {
-    if (!user && refreshToken) {
-      redirect('/auth/refresh?next=/agency')
-    }
     return null
   }
 
@@ -123,14 +168,9 @@ export async function requireAgencyOwner(): Promise<AgencyOwner> {
 }
 
 export async function getEmployee(): Promise<EmployeeUser | null> {
-  const cookieStore = await cookies()
-  const refreshToken = cookieStore.get('sb-refresh-token')?.value
   const user = await getAuthenticatedUser()
 
   if (!user || user.role !== 'employee' || !user.agencyId) {
-    if (!user && refreshToken) {
-      redirect('/auth/refresh?next=/employee')
-    }
     return null
   }
 

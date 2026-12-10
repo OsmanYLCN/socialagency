@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../types'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 import { EmployeeTaskDetailModal } from '../tasks/_components/EmployeeTaskDetailModal'
 
 interface EmployeeActiveTasksListProps {
@@ -241,9 +241,9 @@ export function EmployeeActiveTasksList({ tasks, onOpenTaskModal }: EmployeeActi
                       </span>
                     ) : null}
 
-                    {task.content_url && (
+                    {getSafeExternalHref(task.content_url) && (
                       <a
-                        href={task.content_url}
+                        href={getSafeExternalHref(task.content_url)!}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400"

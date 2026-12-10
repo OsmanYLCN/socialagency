@@ -67,6 +67,8 @@ export function UserProfileModal({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [email, setEmail] = useState(initialData.email || '')
+  const [loadedEmail, setLoadedEmail] = useState(initialData.email || '')
+  const [emailConfirmPassword, setEmailConfirmPassword] = useState('')
   const [isEditingEmail, setIsEditingEmail] = useState(false)
 
   const [phone, setPhone] = useState(normalizeTurkishPhone(initialData.phone || ''))
@@ -153,6 +155,8 @@ export function UserProfileModal({
         result.avatarUrl !== undefined ? result.avatarUrl : removeAvatar ? '' : avatarUrl
       setAvatarUrl(finalAvatar)
       setPreviewAvatar(finalAvatar)
+      setLoadedEmail(email)
+      setEmailConfirmPassword('')
       setIsEditingEmail(false)
       setIsEditingPhone(false)
       onProfileUpdated?.(result.fullName, email, phone, finalAvatar)
@@ -169,7 +173,10 @@ export function UserProfileModal({
   useEffect(() => {
     if (isOpen && (!initialData.email || !initialData.phone || !initialData.avatarUrl)) {
       getProfileDetailsAction().then((profile) => {
-        if (profile?.email && !initialData.email) setEmail(profile.email)
+        if (profile?.email && !initialData.email) {
+          setEmail(profile.email)
+          setLoadedEmail(profile.email)
+        }
         if (profile?.phone && !initialData.phone) setPhone(normalizeTurkishPhone(profile.phone))
         if (profile?.firstName && !firstName) setFirstName(profile.firstName)
         if (profile?.lastName && !lastName) setLastName(profile.lastName)
@@ -179,7 +186,7 @@ export function UserProfileModal({
         }
       })
     }
-  }, [isOpen, initialData.email, initialData.phone, initialData.avatarUrl, firstName, lastName])
+  }, [isOpen, initialData.email, initialData.phone, initialData.avatarUrl])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -425,7 +432,7 @@ export function UserProfileModal({
                 </div>
 
                 {isEditingEmail ? (
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                       <input
@@ -437,8 +444,22 @@ export function UserProfileModal({
                         className="h-10 w-full rounded-xl border border-indigo-300 bg-white pl-9 pr-3.5 text-xs text-slate-800 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-indigo-700 dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
                       />
                     </div>
+                    {email.trim().toLowerCase() !== loadedEmail.trim().toLowerCase() && (
+                      <div className="relative">
+                        <Lock className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                        <input
+                          type="password"
+                          name="current_password"
+                          value={emailConfirmPassword}
+                          onChange={(e) => setEmailConfirmPassword(e.target.value)}
+                          required
+                          placeholder="Doğrulama için mevcut şifreniz"
+                          className="h-10 w-full rounded-xl border border-amber-300 bg-white pl-9 pr-3.5 text-xs text-slate-800 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-amber-700/70 dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
+                        />
+                      </div>
+                    )}
                     <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                      E-posta adresinizi değiştirdiğinizde giriş bilgileriniz de güncellenir.
+                      E-posta adresinizi değiştirdiğinizde mevcut şifre doğrulaması ile giriş bilgileriniz güncellenir.
                     </p>
                   </div>
                 ) : (

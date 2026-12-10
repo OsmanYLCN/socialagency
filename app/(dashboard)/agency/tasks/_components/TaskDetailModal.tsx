@@ -34,7 +34,7 @@ import {
   requestTaskRevisionAction,
   addTaskCommentAction,
 } from '@/app/actions/agency'
-import { getTaskDueStatus } from '@/lib/utils'
+import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 
 interface TaskDetailModalProps {
   task: TaskItem | null
@@ -324,9 +324,9 @@ export function TaskDetailModal({
                   <LinkIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Üretilen İçerik / Tasarım Bağlantısı</span>
                 </div>
-                {task.contentUrl && (
+                {getSafeExternalHref(task.contentUrl) && (
                   <a
-                    href={task.contentUrl}
+                    href={getSafeExternalHref(task.contentUrl)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300"
@@ -442,11 +442,11 @@ export function TaskDetailModal({
                           {new Date(rev.createdAt).toLocaleDateString('tr-TR')}
                         </span>
                       </div>
-                      <p className="text-slate-700 whitespace-pre-wrap dark:text-slate-300">{rev.customerNote}</p>
-                      {rev.previousUrl && (
+                      <p data-no-translate="true" className="text-slate-700 whitespace-pre-wrap dark:text-slate-300">{rev.customerNote}</p>
+                      {getSafeExternalHref(rev.previousUrl) && (
                         <div className="pt-1">
                           <a
-                            href={rev.previousUrl}
+                            href={getSafeExternalHref(rev.previousUrl)!}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:underline dark:text-slate-400 dark:hover:text-indigo-400"

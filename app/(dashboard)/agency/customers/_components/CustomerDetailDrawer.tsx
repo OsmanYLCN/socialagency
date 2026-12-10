@@ -24,6 +24,7 @@ import {
   Layers,
 } from 'lucide-react'
 import type { BrandItem } from './CustomersClientView'
+import { getSafeExternalHref, getSafeInstagramHref } from '@/lib/utils'
 
 interface CustomerDetailDrawerProps {
   brand: BrandItem | null
@@ -214,19 +215,22 @@ export function CustomerDetailDrawer({
                 <AtSign className="h-4 w-4 text-fuchsia-500 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[11px] text-slate-400">Instagram</p>
-                  {meta.instagram ? (
-                    <a
-                      href={`https://instagram.com/${meta.instagram.replace(/^@/, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-fuchsia-600 hover:underline dark:text-fuchsia-400"
-                    >
-                      <span>@{meta.instagram.replace(/^@/, '')}</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ) : (
-                    <p className="font-medium text-slate-500">Belirtilmedi</p>
-                  )}
+                  {(() => {
+                    const ig = getSafeInstagramHref(meta.instagram)
+                    return ig ? (
+                      <a
+                        href={ig.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                      >
+                        <span data-no-translate="true">@{ig.handle}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <p className="font-medium text-slate-500">Belirtilmedi</p>
+                    )
+                  })()}
                 </div>
               </div>
 
@@ -234,19 +238,22 @@ export function CustomerDetailDrawer({
                 <Globe className="h-4 w-4 text-indigo-500 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[11px] text-slate-400">Web Sitesi</p>
-                  {meta.website ? (
-                    <a
-                      href={meta.website.startsWith('http') ? meta.website : `https://${meta.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400 truncate max-w-45"
-                    >
-                      <span className="truncate">{meta.website}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" />
-                    </a>
-                  ) : (
-                    <p className="font-medium text-slate-500">Belirtilmedi</p>
-                  )}
+                  {(() => {
+                    const webHref = getSafeExternalHref(meta.website, true)
+                    return webHref ? (
+                      <a
+                        href={webHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400 truncate max-w-45"
+                      >
+                        <span data-no-translate="true" className="truncate">{meta.website}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <p className="font-medium text-slate-500">Belirtilmedi</p>
+                    )
+                  })()}
                 </div>
               </div>
             </div>

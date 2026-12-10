@@ -313,10 +313,10 @@ export function FinanceInvoicesTab({
                       </td>
 
                       <td className="px-4 py-3.5 max-w-65">
-                        <p className="font-bold text-slate-900 truncate dark:text-slate-100">
+                        <p data-no-translate="true" className="font-bold text-slate-900 truncate dark:text-slate-100">
                           {inv.counterpartyName}
                         </p>
-                        <p className="text-[11px] text-slate-500 truncate dark:text-slate-400">
+                        <p data-no-translate="true" className="text-[11px] text-slate-500 truncate dark:text-slate-400">
                           {inv.title}
                         </p>
                         {inv.counterpartyTaxId && (
