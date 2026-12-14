@@ -3,14 +3,13 @@
 import { LayoutGrid, List, Plus } from 'lucide-react'
 
 interface TasksHeaderProps {
-  agencyName: string
+  agencyName?: string
   viewMode: 'kanban' | 'list'
   onViewModeChange: (mode: 'kanban' | 'list') => void
   onNewTaskClick: () => void
 }
 
 export function TasksHeader({
-  agencyName,
   viewMode,
   onViewModeChange,
   onNewTaskClick,

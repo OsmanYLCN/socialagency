@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { type CustomerMetrics, CustomersMetricsRow } from './CustomersMetricsRow'
 import { CustomersHeader } from './CustomersHeader'
@@ -56,23 +56,24 @@ interface CustomersClientViewProps {
 }
 
 // Müşteriler sayfasının interaktif istemci kabuğunu gösterir
-export function CustomersClientView({ agencyName, brands, metrics }: CustomersClientViewProps) {
+export function CustomersClientView({ brands, metrics }: CustomersClientViewProps) {
   const router = useRouter()
-  const [selectedBrand, setSelectedBrand] = useState<BrandItem | null>(null)
-  const [editTarget, setEditTarget] = useState<BrandItem | null>(null)
-  const [deleteTarget, setDeleteTarget] = useState<BrandItem | null>(null)
+  const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null)
+  const [editTargetId, setEditTargetId] = useState<string | null>(null)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
 
-  // Server revalidation sonrası açık çekmecedeki veya modaldaki veriyi senkronize et
-  useEffect(() => {
-    if (selectedBrand) {
-      const updated = brands.find((b) => b.id === selectedBrand.id) ?? null
-      setSelectedBrand(updated)
-    }
-    if (editTarget) {
-      const updated = brands.find((b) => b.id === editTarget.id) ?? null
-      setEditTarget(updated)
-    }
-  }, [brands])
+  const selectedBrand = useMemo(
+    () => brands.find((b) => b.id === selectedBrandId) ?? null,
+    [brands, selectedBrandId]
+  )
+  const editTarget = useMemo(
+    () => brands.find((b) => b.id === editTargetId) ?? null,
+    [brands, editTargetId]
+  )
+  const deleteTarget = useMemo(
+    () => brands.find((b) => b.id === deleteTargetId) ?? null,
+    [brands, deleteTargetId]
+  )
 
   const handleNavigateNew = () => {
     router.push('/agency/customers/new')
@@ -80,36 +81,36 @@ export function CustomersClientView({ agencyName, brands, metrics }: CustomersCl
 
   return (
     <>
-      <CustomersHeader agencyName={agencyName} onAddClick={handleNavigateNew} />
+      <CustomersHeader onAddClick={handleNavigateNew} />
 
       <CustomersMetricsRow {...metrics} />
 
       <CustomersList
         brands={brands}
         onAdd={handleNavigateNew}
-        onSelect={(brand) => setSelectedBrand(brand)}
-        onEdit={(brand) => setEditTarget(brand)}
-        onDelete={(brand) => setDeleteTarget(brand)}
+        onSelect={(brand) => setSelectedBrandId(brand.id)}
+        onEdit={(brand) => setEditTargetId(brand.id)}
+        onDelete={(brand) => setDeleteTargetId(brand.id)}
       />
 
       <CustomerDetailDrawer
         isOpen={!!selectedBrand}
         brand={selectedBrand}
-        onClose={() => setSelectedBrand(null)}
-        onEdit={(brand) => setEditTarget(brand)}
-        onDelete={(brand) => setDeleteTarget(brand)}
+        onClose={() => setSelectedBrandId(null)}
+        onEdit={(brand) => setEditTargetId(brand.id)}
+        onDelete={(brand) => setDeleteTargetId(brand.id)}
       />
 
       <EditCustomerModal
         isOpen={!!editTarget}
         brand={editTarget}
-        onClose={() => setEditTarget(null)}
+        onClose={() => setEditTargetId(null)}
       />
 
       <DeleteCustomerModal
         isOpen={!!deleteTarget}
         brand={deleteTarget}
-        onClose={() => setDeleteTarget(null)}
+        onClose={() => setDeleteTargetId(null)}
       />
     </>
   )

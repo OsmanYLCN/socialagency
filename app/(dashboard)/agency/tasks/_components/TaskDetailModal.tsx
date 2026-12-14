@@ -4,25 +4,15 @@ import { useState, useTransition, useEffect } from 'react'
 import {
   X,
   Calendar,
-  Building2,
   User,
   FileText,
   Link as LinkIcon,
   ExternalLink,
   MessageSquare,
   RotateCcw,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
   Send,
   Pencil,
   Trash2,
-  UserCheck,
-  Video,
-  FileImage,
-  Layers,
-  Sparkles,
-  ArrowRight,
   AlertCircle,
   Loader2,
 } from 'lucide-react'
@@ -35,6 +25,7 @@ import {
   addTaskCommentAction,
 } from '@/app/actions/agency'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
+import { formatDateWithSettings } from '@/lib/settings'
 
 interface TaskDetailModalProps {
   task: TaskItem | null
@@ -109,7 +100,33 @@ export function TaskDetailModal({
   onEditClick,
   onDeleteClick,
 }: TaskDetailModalProps) {
-  const [contentUrlInput, setContentUrlInput] = useState('')
+  if (!isOpen || !task) return null
+  return (
+    <TaskDetailModalContent
+      key={task.id}
+      task={task}
+      onClose={onClose}
+      employees={employees}
+      onEditClick={onEditClick}
+      onDeleteClick={onDeleteClick}
+    />
+  )
+}
+
+function TaskDetailModalContent({
+  task,
+  onClose,
+  employees,
+  onEditClick,
+  onDeleteClick,
+}: {
+  task: TaskItem
+  onClose: () => void
+  employees: EmployeeOption[]
+  onEditClick: (task: TaskItem) => void
+  onDeleteClick: (task: TaskItem) => void
+}) {
+  const [contentUrlInput, setContentUrlInput] = useState(task.contentUrl || '')
   const [sendToApproval, setSendToApproval] = useState(true)
   const [revisionNote, setRevisionNote] = useState('')
   const [isRevisionOpen, setIsRevisionOpen] = useState(false)
@@ -120,26 +137,12 @@ export function TaskDetailModal({
   const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
-    if (task) {
-      setContentUrlInput(task.contentUrl || '')
-      setRevisionNote('')
-      setIsRevisionOpen(false)
-      setCommentText('')
-      setActionError(null)
-    }
-  }, [task])
-
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !task) return null
+  }, [onClose])
 
   const platformInfo = PLATFORM_CONFIG[task.platform] ?? {
     label: task.platform,
@@ -439,7 +442,7 @@ export function TaskDetailModal({
                           Revizyon #{task.revisions.length - idx}
                         </span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                          {new Date(rev.createdAt).toLocaleDateString('tr-TR')}
+                          {formatDateWithSettings(rev.createdAt)}
                         </span>
                       </div>
                       <p data-no-translate="true" className="text-slate-700 whitespace-pre-wrap dark:text-slate-300">{rev.customerNote}</p>
@@ -622,7 +625,7 @@ export function TaskDetailModal({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-slate-800 dark:text-slate-200">{c.authorName}</span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                          {new Date(c.createdAt).toLocaleDateString('tr-TR')}
+                          {formatDateWithSettings(c.createdAt)}
                         </span>
                       </div>
                       <p className="text-slate-700 whitespace-pre-wrap dark:text-slate-300">{c.commentText}</p>

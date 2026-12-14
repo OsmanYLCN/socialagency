@@ -86,8 +86,8 @@ export function UserProfileModal({
       setAvatarError('Lütfen geçerli bir görsel dosyası (PNG, JPG, WEBP) seçin.')
       return
     }
-    if (file.size > 15 * 1024 * 1024) {
-      setAvatarError('Fotoğraf boyutu en fazla 15MB olabilir.')
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError('Fotoğraf boyutu en fazla 5MB olabilir.')
       return
     }
 
@@ -178,8 +178,8 @@ export function UserProfileModal({
           setLoadedEmail(profile.email)
         }
         if (profile?.phone && !initialData.phone) setPhone(normalizeTurkishPhone(profile.phone))
-        if (profile?.firstName && !firstName) setFirstName(profile.firstName)
-        if (profile?.lastName && !lastName) setLastName(profile.lastName)
+        if (profile?.firstName) setFirstName((prev) => prev || profile.firstName || '')
+        if (profile?.lastName) setLastName((prev) => prev || profile.lastName || '')
         if (profile?.avatarUrl && !initialData.avatarUrl) {
           setAvatarUrl(profile.avatarUrl)
           setPreviewAvatar(profile.avatarUrl)

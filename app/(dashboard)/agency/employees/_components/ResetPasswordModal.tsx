@@ -13,6 +13,7 @@ import {
   KeyRound,
 } from 'lucide-react'
 import { resetEmployeePasswordAction } from '@/app/actions/agency'
+import { generateSecurePassword } from '@/lib/utils'
 import type { EmployeeItem } from './EmployeesClientView'
 
 interface ResetPasswordModalProps {
@@ -21,27 +22,19 @@ interface ResetPasswordModalProps {
   onClose: () => void
 }
 
-// Kriptografik olarak guvenli rastgele sifre uretir
-function generateSecurePassword(): string {
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-  const lower = 'abcdefghjkmnpqrstuvwxyz'
-  const digits = '23456789'
-  const special = '!@#%&*'
-  const all = upper + lower + digits + special
-
-  const pick = (set: string) => set[Math.floor(Math.random() * set.length)]
-  const base = [pick(upper), pick(lower), pick(digits), pick(special)]
-  for (let i = 0; i < 8; i++) base.push(pick(all))
-
-  for (let i = base.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[base[i], base[j]] = [base[j], base[i]]
-  }
-  return base.join('')
+// Calisan sifresi sifirlama modali (her acilista temiz state ile mount edilir)
+export function ResetPasswordModal({ isOpen, employee, onClose }: ResetPasswordModalProps) {
+  if (!isOpen || !employee) return null
+  return <ResetPasswordModalContent key={employee.id} employee={employee} onClose={onClose} />
 }
 
-// Calisan sifresi sifirlama modali
-export function ResetPasswordModal({ isOpen, employee, onClose }: ResetPasswordModalProps) {
+function ResetPasswordModalContent({
+  employee,
+  onClose,
+}: {
+  employee: EmployeeItem
+  onClose: () => void
+}) {
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
       const result = await resetEmployeePasswordAction(prevState, formData)
@@ -61,19 +54,9 @@ export function ResetPasswordModal({ isOpen, employee, onClose }: ResetPasswordM
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  useEffect(() => {
-    if (isOpen) {
-      setPassword('')
-      setShowPassword(false)
-      setCopied(false)
-    }
-  }, [isOpen])
+  }, [onClose])
 
   const handleGenerate = useCallback(() => {
     setPassword(generateSecurePassword())
@@ -90,8 +73,6 @@ export function ResetPasswordModal({ isOpen, employee, onClose }: ResetPasswordM
       })
       .catch(() => {})
   }, [password])
-
-  if (!isOpen || !employee) return null
 
   const fullName = [employee.firstName, employee.lastName].filter(Boolean).join(' ')
 

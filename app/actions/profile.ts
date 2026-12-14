@@ -187,31 +187,40 @@ export async function updateProfileDetailsAction(
     try {
       const buffer = Buffer.from(await avatarFile.arrayBuffer())
 
-      // Magic Bytes kontrolü
-      let isValidImage = false
+      // Magic Bytes kontrolü: uzantı ve Content-Type istemciden değil gerçek dosya imzasından türetilir
+      let detectedType: { ext: string; mime: string } | null = null
       if (buffer.length >= 4) {
-        if (buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) isValidImage = true // JPEG
-        else if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) isValidImage = true // PNG
-        else if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38) isValidImage = true // GIF
-        else if (buffer.length >= 12 && buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46 && buffer[8] === 0x57 && buffer[9] === 0x45 && buffer[10] === 0x42 && buffer[11] === 0x50) isValidImage = true // WEBP
+        if (buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) {
+          detectedType = { ext: 'jpg', mime: 'image/jpeg' }
+        } else if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) {
+          detectedType = { ext: 'png', mime: 'image/png' }
+        } else if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38) {
+          detectedType = { ext: 'gif', mime: 'image/gif' }
+        } else if (
+          buffer.length >= 12 &&
+          buffer[0] === 0x52 &&
+          buffer[1] === 0x49 &&
+          buffer[2] === 0x46 &&
+          buffer[3] === 0x46 &&
+          buffer[8] === 0x57 &&
+          buffer[9] === 0x45 &&
+          buffer[10] === 0x42 &&
+          buffer[11] === 0x50
+        ) {
+          detectedType = { ext: 'webp', mime: 'image/webp' }
+        }
       }
 
-      if (!isValidImage) {
-        return { error: 'Geçersiz dosya formatı. Lütfen gerçek bir görsel yükleyin (MIME sahteciliği algılandı).' }
+      if (!detectedType) {
+        return { error: 'Geçersiz dosya formatı. Lütfen gerçek bir PNG, JPG, WEBP veya GIF görseli yükleyin.' }
       }
 
-      const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif']
-      const ext = (avatarFile.name.split('.').pop() || 'jpg').toLowerCase()
-      if (!allowedExts.includes(ext)) {
-        return { error: 'Sadece JPG, PNG, WEBP ve GIF uzantılarına izin verilmektedir.' }
-      }
-
-      const filename = `${userId}-${Date.now()}.${ext}`
+      const filename = `${userId}-${Date.now()}.${detectedType.ext}`
 
       const { error: uploadError } = await serviceClient.storage
         .from('avatars')
         .upload(filename, buffer, {
-          contentType: avatarFile.type,
+          contentType: detectedType.mime,
           upsert: true,
         })
 
@@ -535,6 +544,32 @@ export async function terminateOtherSessionsAction(): Promise<{
   }
 }
 
+// Sadece izin verilen kullanıcı ayar alanlarını ve tiplerini kabul eder (JWT şişmesini önler)
+function sanitizeSettingsPayload(raw: Record<string, unknown>): Record<string, unknown> {
+  const safe: Record<string, unknown> = {}
+  if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'system') safe.theme = raw.theme
+  if (raw.density === 'comfortable' || raw.density === 'compact') safe.density = raw.density
+  if (typeof raw.animations === 'boolean') safe.animations = raw.animations
+  if (raw.language === 'tr' || raw.language === 'en') safe.language = raw.language
+  if (typeof raw.timezone === 'string' && raw.timezone.length <= 64) safe.timezone = raw.timezone.trim()
+  if (raw.dateFormat === 'DD.MM.YYYY' || raw.dateFormat === 'YYYY-MM-DD' || raw.dateFormat === 'DD/MM/YYYY') {
+    safe.dateFormat = raw.dateFormat
+  }
+  if (raw.weekStart === 'monday' || raw.weekStart === 'sunday') safe.weekStart = raw.weekStart
+  if (typeof raw.emailNotifications === 'boolean') safe.emailNotifications = raw.emailNotifications
+  if (typeof raw.desktopNotifications === 'boolean') safe.desktopNotifications = raw.desktopNotifications
+  if (typeof raw.soundEffects === 'boolean') safe.soundEffects = raw.soundEffects
+  if (raw.defaultTaskView === 'kanban' || raw.defaultTaskView === 'list') {
+    safe.defaultTaskView = raw.defaultTaskView
+  }
+  if (raw.defaultContentView === 'matrix' || raw.defaultContentView === 'calendar') {
+    safe.defaultContentView = raw.defaultContentView
+  }
+  if (typeof raw.autoSaveDrafts === 'boolean') safe.autoSaveDrafts = raw.autoSaveDrafts
+  if (typeof raw.confirmBeforeDelete === 'boolean') safe.confirmBeforeDelete = raw.confirmBeforeDelete
+  return safe
+}
+
 // Kullanıcının bildirim, bölge ve çalışma alanı tercihlerini sunucuda (user_metadata.user_settings) saklar
 export async function saveUserSettingsToServerAction(
   settingsPayload: Record<string, unknown>
@@ -543,6 +578,11 @@ export async function saveUserSettingsToServerAction(
   if (!user) {
     return { success: false, error: 'Oturum bulunamadı.' }
   }
+  if (!settingsPayload || typeof settingsPayload !== 'object' || Array.isArray(settingsPayload)) {
+    return { success: false, error: 'Geçersiz ayar verisi.' }
+  }
+
+  const sanitizedSettings = sanitizeSettingsPayload(settingsPayload)
 
   try {
     const serviceClient = getServiceClient()
@@ -555,7 +595,7 @@ export async function saveUserSettingsToServerAction(
     const { error } = await serviceClient.auth.admin.updateUserById(user.id, {
       user_metadata: {
         ...currentMeta,
-        user_settings: settingsPayload,
+        user_settings: sanitizedSettings,
       },
     })
 

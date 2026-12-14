@@ -75,15 +75,7 @@ const TABS: SettingsTabItem[] = [
   },
 ]
 
-interface SettingsShellProps {
-  children?: (props: {
-    settings: UserSettings
-    updateSetting: <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => void
-    activeTab: SettingsTabId
-  }) => React.ReactNode
-}
-
-export function SettingsShell({ children }: SettingsShellProps) {
+export function SettingsShell() {
   const [activeTab, setActiveTab] = useState<SettingsTabId>('appearance')
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS)
   const [savedSettings, setSavedSettings] = useState<UserSettings>(DEFAULT_SETTINGS)
@@ -93,22 +85,29 @@ export function SettingsShell({ children }: SettingsShellProps) {
 
   // İstemci ve sunucu tarafında kaydedilmiş ayarları yükle ve senkronize et
   useEffect(() => {
-    const loaded = getSavedSettings()
-    setSettings(loaded)
-    setSavedSettings(loaded)
-    setIsLoaded(true)
-    applyAllPreferences(loaded)
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      const loaded = getSavedSettings()
+      setSettings(loaded)
+      setSavedSettings(loaded)
+      setIsLoaded(true)
+      applyAllPreferences(loaded)
 
-    getUserSettingsFromServerAction()
-      .then((remote) => {
-        if (remote) {
-          const merged: UserSettings = { ...DEFAULT_SETTINGS, ...loaded, ...(remote as Partial<UserSettings>) }
-          setSettings(merged)
-          setSavedSettings(merged)
-          saveSettings(merged)
-        }
-      })
-      .catch(() => {})
+      getUserSettingsFromServerAction()
+        .then((remote) => {
+          if (active && remote) {
+            const merged: UserSettings = { ...DEFAULT_SETTINGS, ...loaded, ...(remote as Partial<UserSettings>) }
+            setSettings(merged)
+            setSavedSettings(merged)
+            saveSettings(merged)
+          }
+        })
+        .catch(() => {})
+    })
+    return () => {
+      active = false
+    }
   }, [])
 
   const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings)

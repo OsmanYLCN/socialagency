@@ -22,7 +22,14 @@ export function ThemeListener() {
     applyAllPreferences(currentSettings)
 
     // Tarayıcıda kayıtlı ayar yoksa sunucudaki kullanıcı tercihini çekip senkronize et
-    if (!localStorage.getItem(SETTINGS_STORAGE_KEY)) {
+    let hasLocalSettings = false
+    try {
+      hasLocalSettings = Boolean(localStorage.getItem(SETTINGS_STORAGE_KEY))
+    } catch {
+      hasLocalSettings = true
+    }
+
+    if (!hasLocalSettings) {
       getUserSettingsFromServerAction()
         .then((remote) => {
           if (remote) {
@@ -34,7 +41,12 @@ export function ThemeListener() {
     }
 
     // Sistem teması seçiliyse işletim sistemi renk modu değişimini dinle
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    let mediaQuery: MediaQueryList | null = null
+    try {
+      mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    } catch {
+      mediaQuery = null
+    }
     const handleSystemThemeChange = () => {
       const active = getSavedSettings()
       if (active.theme === 'system') {
@@ -42,10 +54,12 @@ export function ThemeListener() {
       }
     }
 
-    try {
-      mediaQuery.addEventListener('change', handleSystemThemeChange)
-    } catch {
-      mediaQuery.addListener(handleSystemThemeChange)
+    if (mediaQuery) {
+      try {
+        mediaQuery.addEventListener('change', handleSystemThemeChange)
+      } catch {
+        mediaQuery.addListener(handleSystemThemeChange)
+      }
     }
 
     // Ayar değişikliklerini (aynı sekme ve diğer sekmeler) dinle
@@ -64,10 +78,12 @@ export function ThemeListener() {
     window.addEventListener('storage', handleStorageChange)
 
     return () => {
-      try {
-        mediaQuery.removeEventListener('change', handleSystemThemeChange)
-      } catch {
-        mediaQuery.removeListener(handleSystemThemeChange)
+      if (mediaQuery) {
+        try {
+          mediaQuery.removeEventListener('change', handleSystemThemeChange)
+        } catch {
+          mediaQuery.removeListener(handleSystemThemeChange)
+        }
       }
       window.removeEventListener('smaup-settings-changed', handleSettingsSync)
       window.removeEventListener('storage', handleStorageChange)

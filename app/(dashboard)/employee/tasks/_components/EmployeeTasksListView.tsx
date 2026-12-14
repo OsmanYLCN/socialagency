@@ -3,19 +3,15 @@
 import {
   Calendar,
   ExternalLink,
-  RotateCcw,
-  Clock,
-  AlertCircle,
-  CheckCircle2,
   Video,
   FileImage,
   Layers,
   Sparkles,
-  Link as LinkIcon,
   Plus,
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../../types'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
+import { formatDateWithSettings } from '@/lib/settings'
 
 interface EmployeeTasksListViewProps {
   tasks: EmployeeTaskItem[]
@@ -184,7 +180,7 @@ export function EmployeeTasksListView({
                             : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        {new Date(task.due_date).toLocaleDateString('tr-TR')}
+                        <span suppressHydrationWarning>{formatDateWithSettings(task.due_date)}</span>
                       </span>
                       {dueStatus.isOverdue && (
                         <span className="rounded bg-rose-50 px-1 py-0.2 text-[9px] font-bold text-rose-600 dark:bg-rose-950 dark:text-rose-400">

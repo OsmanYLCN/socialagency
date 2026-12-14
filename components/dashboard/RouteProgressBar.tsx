@@ -7,8 +7,12 @@ import { usePathname, useSearchParams } from 'next/navigation'
 export function RouteProgressBar() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [isNavigating, setIsNavigating] = useState(false)
+  const currentRouteKey = `${pathname}?${searchParams?.toString() ?? ''}`
+  const [startRouteKey, setStartRouteKey] = useState<string | null>(null)
   const [progress, setProgress] = useState(0)
+
+  const isNavigating = startRouteKey !== null && startRouteKey === currentRouteKey
+  const hasCompleted = startRouteKey !== null && startRouteKey !== currentRouteKey
 
   // Dahili link tıklamalarını yakala
   useEffect(() => {
@@ -35,7 +39,7 @@ export function RouteProgressBar() {
           url.origin === currentUrl.origin &&
           (url.pathname !== currentUrl.pathname || url.search !== currentUrl.search)
         ) {
-          setIsNavigating(true)
+          setStartRouteKey(`${currentUrl.pathname}${currentUrl.search ? `?${currentUrl.search.slice(1)}` : '?'}`)
           setProgress(25)
         }
       } catch {
@@ -49,17 +53,15 @@ export function RouteProgressBar() {
     }
   }, [])
 
-  // Rota veya parametre değiştiğinde (yükleme bittiğinde) çubuğu tamamla ve gizle
+  // Rota veya parametre değiştiğinde çubuğu temizle
   useEffect(() => {
-    if (isNavigating) {
-      setProgress(100)
-      const timer = setTimeout(() => {
-        setIsNavigating(false)
-        setProgress(0)
-      }, 250)
-      return () => clearTimeout(timer)
-    }
-  }, [pathname, searchParams])
+    if (!hasCompleted) return
+    const timer = setTimeout(() => {
+      setStartRouteKey(null)
+      setProgress(0)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [hasCompleted])
 
   // Yükleme sürerken ilerlemeyi kademeli artır
   useEffect(() => {
@@ -76,7 +78,9 @@ export function RouteProgressBar() {
     return () => clearInterval(interval)
   }, [isNavigating])
 
-  if (!isNavigating && progress === 0) return null
+  if (!isNavigating && !hasCompleted && progress === 0) return null
+
+  const displayProgress = hasCompleted ? 100 : progress
 
   return (
     <div
@@ -86,9 +90,9 @@ export function RouteProgressBar() {
       <div
         className="h-full bg-linear-to-r from-indigo-500 via-indigo-600 to-purple-500 shadow-xs shadow-indigo-500/40"
         style={{
-          width: `${progress}%`,
-          opacity: progress === 100 ? 0 : 1,
-          transition: progress === 100 ? 'all 250ms ease-out' : 'width 150ms ease-out',
+          width: `${displayProgress}%`,
+          opacity: hasCompleted ? 0 : 1,
+          transition: hasCompleted ? 'all 250ms ease-out' : 'width 150ms ease-out',
         }}
       />
     </div>

@@ -13,6 +13,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { deleteTaskAction } from '@/app/actions/agency'
+import { formatDateWithSettings } from '@/lib/settings'
 import type { TaskItem } from './TasksClientView'
 
 interface DeleteTaskModalProps {
@@ -118,7 +119,7 @@ export function DeleteTaskModal({
           <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
-              <span>Teslim: {new Date(task.dueDate).toLocaleDateString('tr-TR')}</span>
+              <span>Teslim: {formatDateWithSettings(task.dueDate)}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="font-medium text-slate-700 dark:text-slate-300">

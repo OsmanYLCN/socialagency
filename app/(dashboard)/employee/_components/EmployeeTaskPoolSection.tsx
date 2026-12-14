@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useTransition } from 'react'
+import { useActionState } from 'react'
 import Link from 'next/link'
 import {
   Briefcase,
@@ -9,13 +9,12 @@ import {
   Video,
   Sparkles,
   Calendar,
-  CheckCircle2,
-  ArrowRight,
   Loader2,
   Plus,
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../types'
 import { claimTaskAction } from '@/app/actions/employee'
+import { formatDateWithSettings } from '@/lib/settings'
 
 interface EmployeeTaskPoolSectionProps {
   poolTasks: EmployeeTaskItem[]
@@ -150,7 +149,7 @@ export function EmployeeTaskPoolSection({ poolTasks, totalPoolCount }: EmployeeT
                 <div className="mt-3 flex items-center justify-between pt-2 border-t border-slate-100/80 dark:border-[#272b37]/60">
                   <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
                     <Calendar className="h-3 w-3" />
-                    <span>{new Date(task.due_date).toLocaleDateString('tr-TR')}</span>
+                    <span suppressHydrationWarning>{formatDateWithSettings(task.due_date)}</span>
                   </span>
 
                   <ClaimButton taskId={task.id} />

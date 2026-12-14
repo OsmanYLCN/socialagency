@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Clock,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../types'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
+import { formatDateWithSettings } from '@/lib/settings'
 import { EmployeeTaskDetailModal } from '../tasks/_components/EmployeeTaskDetailModal'
 
 interface EmployeeActiveTasksListProps {
@@ -64,20 +65,18 @@ function getFormatIcon(content: string) {
 
 export function EmployeeActiveTasksList({ tasks, onOpenTaskModal }: EmployeeActiveTasksListProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'revisions' | 'in_progress' | 'approval'>('all')
-  const [selectedTask, setSelectedTask] = useState<EmployeeTaskItem | null>(null)
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (selectedTask) {
-      const updated = tasks.find((t) => t.id === selectedTask.id) ?? null
-      setSelectedTask(updated)
-    }
-  }, [tasks])
+  const selectedTask = useMemo(
+    () => (selectedTaskId ? tasks.find((t) => t.id === selectedTaskId) ?? null : null),
+    [tasks, selectedTaskId]
+  )
 
   const handleOpenModal = (task: EmployeeTaskItem) => {
     if (onOpenTaskModal) {
       onOpenTaskModal(task)
     }
-    setSelectedTask(task)
+    setSelectedTaskId(task.id)
   }
 
   const filteredTasks = tasks.filter((t) => {
@@ -228,7 +227,7 @@ export function EmployeeActiveTasksList({ tasks, onOpenTaskModal }: EmployeeActi
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5" />
-                      <span>Teslim: {new Date(task.due_date).toLocaleDateString('tr-TR')}</span>
+                      <span suppressHydrationWarning>Teslim: {formatDateWithSettings(task.due_date)}</span>
                     </span>
 
                     {dueStatus.isOverdue ? (
@@ -289,7 +288,7 @@ export function EmployeeActiveTasksList({ tasks, onOpenTaskModal }: EmployeeActi
       <EmployeeTaskDetailModal
         task={selectedTask}
         isOpen={Boolean(selectedTask)}
-        onClose={() => setSelectedTask(null)}
+        onClose={() => setSelectedTaskId(null)}
       />
     </div>
   )

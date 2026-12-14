@@ -42,10 +42,9 @@ export function SecurityTab() {
   const [info, setInfo] = useState<SessionSecurityInfo | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isPending, startTransition] = useTransition()
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<{ text: string; isError?: boolean } | null>(null)
 
-  const loadInfo = async () => {
-    setIsLoading(true)
+  const refreshInfo = async () => {
     try {
       const data = await getSessionSecurityInfoAction()
       setInfo(data)
@@ -55,20 +54,36 @@ export function SecurityTab() {
   }
 
   useEffect(() => {
-    loadInfo()
+    let active = true
+    getSessionSecurityInfoAction()
+      .then((data) => {
+        if (active) setInfo(data)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   const handleTerminateOtherSessions = () => {
     setFeedback(null)
     startTransition(async () => {
       const res = await terminateOtherSessionsAction()
+      if (res.error) {
+        setFeedback({ text: res.error, isError: true })
+        return
+      }
       if (res.success) {
-        setFeedback(
-          res.removedCount && res.removedCount > 0
-            ? `Mevcut cihazınız hariç diğer ${res.removedCount} aktif oturum başarıyla sonlandırıldı.`
-            : 'Mevcut cihazınız dışında açık başka bir oturum bulunamadı.'
-        )
-        await loadInfo()
+        setFeedback({
+          text:
+            res.removedCount && res.removedCount > 0
+              ? `Mevcut cihazınız hariç diğer ${res.removedCount} aktif oturum başarıyla sonlandırıldı.`
+              : 'Mevcut cihazınız dışında açık başka bir oturum bulunamadı.',
+        })
+        await refreshInfo()
       }
     })
   }
@@ -154,9 +169,19 @@ export function SecurityTab() {
         </div>
 
         {feedback && (
-          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/80 p-3 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-emerald-300 animate-in fade-in duration-150">
-            <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>{feedback}</span>
+          <div
+            className={`flex items-center gap-2 rounded-xl border p-3 text-xs animate-in fade-in duration-150 ${
+              feedback.isError
+                ? 'bg-rose-50 border-rose-200/80 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800/80 dark:text-rose-300'
+                : 'bg-emerald-50 border-emerald-200/80 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-emerald-300'
+            }`}
+          >
+            <Check
+              className={`h-4 w-4 shrink-0 ${
+                feedback.isError ? 'text-rose-600' : 'text-emerald-600'
+              }`}
+            />
+            <span>{feedback.text}</span>
           </div>
         )}
 

@@ -136,7 +136,10 @@ export async function createCustomerAction(
     revalidatePath('/agency')
     return { success: true }
   } catch (err: unknown) {
-    await serviceClient.auth.admin.deleteUser(authUser.user.id)
+    const { error: deleteErr } = await serviceClient.auth.admin.deleteUser(authUser.user.id)
+    if (deleteErr) {
+      console.error('createCustomerAction auth rollback failed:', deleteErr.message)
+    }
     const msg = err instanceof Error ? err.message : 'Kayıt işlemi tamamlanamadı'
     return { error: `Müşteri ve marka oluşturulamadı: ${msg}` }
   }
@@ -224,7 +227,10 @@ export async function createEmployeeAction(
   })
 
   if (profileError) {
-    await serviceClient.auth.admin.deleteUser(authUser.user.id)
+    const { error: deleteErr } = await serviceClient.auth.admin.deleteUser(authUser.user.id)
+    if (deleteErr) {
+      console.error('createEmployeeAction auth rollback failed:', deleteErr.message)
+    }
     return { error: `Çalışan profili oluşturulamadı: ${profileError.message}` }
   }
 
@@ -685,17 +691,19 @@ export async function requestTaskRevisionAction(
   }
 
   try {
-    await prisma.task_revisions.create({
-      data: {
-        task_id: taskId,
-        previous_url: task.content_url || '',
-        customer_note: note,
-      },
-    })
+    await prisma.$transaction(async (tx) => {
+      await tx.task_revisions.create({
+        data: {
+          task_id: taskId,
+          previous_url: task.content_url || '',
+          customer_note: note,
+        },
+      })
 
-    await prisma.tasks.update({
-      where: { id: taskId },
-      data: { status: 'revision_requested' },
+      await tx.tasks.update({
+        where: { id: taskId },
+        data: { status: 'revision_requested' },
+      })
     })
 
     if (task.assignee_id) {
@@ -861,11 +869,6 @@ export async function updateCustomerAction(
   }
 
   try {
-    await prisma.brands.update({
-      where: { id: brandId },
-      data: { name: brandName, monthly_fee: monthlyFee },
-    })
-
     const customerProfile = await prisma.profiles.findFirst({
       where: { brand_id: brandId, role: 'customer' },
       select: {
@@ -880,12 +883,21 @@ export async function updateCustomerAction(
     const firstName = nameParts[0] || (authorizedName.trim() ? authorizedName.trim() : (customerProfile?.first_name || brandName))
     const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : (authorizedName.trim() ? '' : (customerProfile?.last_name || '(Müşteri)'))
 
-    if (customerProfile) {
-      await prisma.profiles.update({
-        where: { id: customerProfile.id },
-        data: { first_name: firstName, last_name: lastName },
+    await prisma.$transaction(async (tx) => {
+      await tx.brands.update({
+        where: { id: brandId },
+        data: { name: brandName, monthly_fee: monthlyFee },
       })
 
+      if (customerProfile) {
+        await tx.profiles.update({
+          where: { id: customerProfile.id },
+          data: { first_name: firstName, last_name: lastName },
+        })
+      }
+    })
+
+    if (customerProfile) {
       const prevMeta =
         customerProfile.users?.raw_user_meta_data &&
         typeof customerProfile.users.raw_user_meta_data === 'object' &&
@@ -909,13 +921,12 @@ export async function updateCustomerAction(
         notes: formData.has('notes') ? (notes || null) : (prevMeta.notes ?? null),
       }
 
-      try {
-        const serviceClient = getServiceClient()
-        await serviceClient.auth.admin.updateUserById(customerProfile.id, {
-          user_metadata: updatedMetadata,
-        })
-      } catch {
-        // Supabase auth güncellemesi başarısız olsa bile Prisma kaydı güncellenmiştir
+      const serviceClient = getServiceClient()
+      const { error: authSyncError } = await serviceClient.auth.admin.updateUserById(customerProfile.id, {
+        user_metadata: updatedMetadata,
+      })
+      if (authSyncError) {
+        return { error: `Marka veritabanında güncellendi ancak kimlik metadatası senkronize edilemedi: ${authSyncError.message}` }
       }
     }
 
@@ -960,27 +971,30 @@ export async function deleteCustomerAction(
     return { error: msg }
   }
 
-  // Bu markaya ve bu ajansa ait müşteri profilini doğrula (IDOR koruması)
-  const targetCustomerProfile = await prisma.profiles.findFirst({
+  // Bu markaya ve bu ajansa ait tüm müşteri profillerini doğrula (IDOR koruması)
+  const customerProfiles = await prisma.profiles.findMany({
     where: {
       brand_id: brandId,
       agency_id: agencyOwner.agencyId,
       role: 'customer',
-      ...(authUserId ? { id: authUserId } : {}),
     },
     select: { id: true },
   })
+  const customerUserIds = Array.from(
+    new Set([
+      ...customerProfiles.map((p) => p.id),
+      ...(authUserId && customerProfiles.some((p) => p.id === authUserId) ? [authUserId] : []),
+    ])
+  )
 
   try {
     await prisma.$transaction(async (tx) => {
-      if (targetCustomerProfile?.id) {
-        await tx.profiles.deleteMany({ where: { id: targetCustomerProfile.id } })
+      if (customerUserIds.length > 0) {
+        await tx.profiles.deleteMany({
+          where: { id: { in: customerUserIds }, agency_id: agencyOwner.agencyId, role: 'customer' },
+        })
       }
 
-      await tx.tasks.updateMany({
-        where: { brand_id: brandId },
-        data: { template_id: null },
-      })
       await tx.tasks.deleteMany({
         where: { brand_id: brandId },
       })
@@ -993,8 +1007,15 @@ export async function deleteCustomerAction(
       await tx.brands.delete({ where: { id: brandId } })
     })
 
-    if (targetCustomerProfile?.id) {
-      await serviceClient.auth.admin.deleteUser(targetCustomerProfile.id)
+    const authDeleteErrors: string[] = []
+    for (const uid of customerUserIds) {
+      const { error: delErr } = await serviceClient.auth.admin.deleteUser(uid)
+      if (delErr) {
+        authDeleteErrors.push(delErr.message)
+      }
+    }
+    if (authDeleteErrors.length > 0) {
+      return { error: `Marka silindi ancak auth hesabı silinirken hata oluştu: ${authDeleteErrors[0]}` }
     }
 
     revalidatePath('/agency/customers')
@@ -1553,14 +1574,16 @@ export async function deleteContentTemplateAction(
   }
 
   try {
-    // Bağlı görevlerin template_id ilişkisini null yap, görevleri koru
-    await prisma.tasks.updateMany({
-      where: { template_id: templateId },
-      data: { template_id: null },
-    })
+    // Bağlı görevlerin template_id ilişkisini null yap, görevleri koru (atomik işlem)
+    await prisma.$transaction(async (tx) => {
+      await tx.tasks.updateMany({
+        where: { template_id: templateId },
+        data: { template_id: null },
+      })
 
-    await prisma.content_templates.delete({
-      where: { id: templateId },
+      await tx.content_templates.delete({
+        where: { id: templateId },
+      })
     })
 
     revalidatePath('/agency/content')
@@ -1657,9 +1680,13 @@ export async function generateTasksFromTemplatesAction(
       is_active: boolean
     }[] = []
 
+    const MAX_TASKS_PER_RUN = 500
     const processedTemplateIds: string[] = []
 
     for (const template of templates) {
+      const remainingCapacity = MAX_TASKS_PER_RUN - allTasksToCreate.length
+      if (remainingCapacity <= 0) break
+
       const offsetDays = template.day_of_week - 1
       const targetDueDate = new Date(monday.getTime())
       targetDueDate.setUTCDate(monday.getUTCDate() + offsetDays)
@@ -1672,7 +1699,8 @@ export async function generateTasksFromTemplatesAction(
         continue
       }
 
-      for (let i = 0; i < qty; i++) {
+      const actualQty = Math.min(qty, remainingCapacity)
+      for (let i = 0; i < actualQty; i++) {
         allTasksToCreate.push({
           agency_id: agencyOwner.agencyId,
           brand_id: template.brand_id,
@@ -1688,39 +1716,35 @@ export async function generateTasksFromTemplatesAction(
         })
       }
 
-      processedTemplateIds.push(template.id)
-      generatedCount += qty
-    }
-
-    // Güvenlik & Performans: Tek seferde maksimum 500 görev oluşturmaya izin ver (Y-4)
-    const MAX_TASKS_PER_RUN = 500
-    if (allTasksToCreate.length > MAX_TASKS_PER_RUN) {
-      allTasksToCreate.length = MAX_TASKS_PER_RUN
-      generatedCount = MAX_TASKS_PER_RUN
-    }
-
-    // 2. Yeni görevleri chunk'lar (parçalar) halinde topluca oluştur
-    if (allTasksToCreate.length > 0) {
-      const CHUNK_SIZE = 100
-      for (let i = 0; i < allTasksToCreate.length; i += CHUNK_SIZE) {
-        const chunk = allTasksToCreate.slice(i, i + CHUNK_SIZE)
-        await prisma.tasks.createMany({
-          data: chunk,
-        })
+      if (actualQty > 0) {
+        processedTemplateIds.push(template.id)
+        generatedCount += actualQty
       }
     }
 
-    // 3. Şablonların son üretilme tarihlerini tek seferde güncelle
-    if (processedTemplateIds.length > 0) {
-      const CHUNK_SIZE = 100
-      for (let i = 0; i < processedTemplateIds.length; i += CHUNK_SIZE) {
-        const chunk = processedTemplateIds.slice(i, i + CHUNK_SIZE)
-        await prisma.content_templates.updateMany({
-          where: { id: { in: chunk } },
-          data: { last_generated_at: new Date() },
-        })
+    // 2 & 3. Yeni görevleri oluştur ve şablon tarihlerini atomik olarak güncelle
+    await prisma.$transaction(async (tx) => {
+      if (allTasksToCreate.length > 0) {
+        const CHUNK_SIZE = 100
+        for (let i = 0; i < allTasksToCreate.length; i += CHUNK_SIZE) {
+          const chunk = allTasksToCreate.slice(i, i + CHUNK_SIZE)
+          await tx.tasks.createMany({
+            data: chunk,
+          })
+        }
       }
-    }
+
+      if (processedTemplateIds.length > 0) {
+        const CHUNK_SIZE = 100
+        for (let i = 0; i < processedTemplateIds.length; i += CHUNK_SIZE) {
+          const chunk = processedTemplateIds.slice(i, i + CHUNK_SIZE)
+          await tx.content_templates.updateMany({
+            where: { id: { in: chunk } },
+            data: { last_generated_at: new Date() },
+          })
+        }
+      }
+    })
 
     revalidatePath('/agency/content')
     revalidatePath('/agency/tasks')
@@ -1763,6 +1787,16 @@ export async function updateAgencyDetailsAction(
 
   if (!name) return { error: 'Ajans adı zorunludur.' }
   if (name.length > 255) return { error: 'Ajans adı çok uzun.' }
+  if (contactPhone.length > 30) return { error: 'Telefon numarası en fazla 30 karakter olabilir.' }
+  if (address.length > 500) return { error: 'Adres en fazla 500 karakter olabilir.' }
+  if (mapsUrl.length > 500) return { error: 'Harita bağlantısı en fazla 500 karakter olabilir.' }
+  if (website.length > 255) return { error: 'Web sitesi adresi en fazla 255 karakter olabilir.' }
+  if (instagram.length > 100) return { error: 'Instagram kullanıcı adı en fazla 100 karakter olabilir.' }
+  if (linkedin.length > 255) return { error: 'LinkedIn bağlantısı en fazla 255 karakter olabilir.' }
+  if (sector.length > 100) return { error: 'Sektör alanı en fazla 100 karakter olabilir.' }
+  if (taxOffice.length > 100) return { error: 'Vergi dairesi en fazla 100 karakter olabilir.' }
+  if (taxId.length > 50) return { error: 'Vergi / TC numarası en fazla 50 karakter olabilir.' }
+  if (description.length > 2000) return { error: 'Ajans açıklaması en fazla 2000 karakter olabilir.' }
 
   const emailError = validateEmail(contactEmail)
   if (emailError) return { error: emailError }

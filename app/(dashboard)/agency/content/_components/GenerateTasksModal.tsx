@@ -5,14 +5,12 @@ import Link from 'next/link'
 import {
   X,
   Sparkles,
-  Calendar,
   Building2,
   CheckCircle2,
   AlertCircle,
   Loader2,
   ArrowRight,
   ShieldCheck,
-  CheckSquare,
 } from 'lucide-react'
 import { generateTasksFromTemplatesAction } from '@/app/actions/agency'
 import type { BrandOption, ContentTemplateItem } from './ContentPlanClientView'
@@ -51,13 +49,25 @@ function formatDayAndMonth(d: Date): string {
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })
 }
 
-export function GenerateTasksModal({
-  isOpen,
+export function GenerateTasksModal(props: GenerateTasksModalProps) {
+  if (!props.isOpen) return null
+  return (
+    <GenerateTasksModalContent
+      key={props.initialBrandId || 'all'}
+      onClose={props.onClose}
+      brands={props.brands}
+      templates={props.templates}
+      initialBrandId={props.initialBrandId}
+    />
+  )
+}
+
+function GenerateTasksModalContent({
   onClose,
   brands,
   templates,
   initialBrandId,
-}: GenerateTasksModalProps) {
+}: Omit<GenerateTasksModalProps, 'isOpen'>) {
   // Haftalarin hesaplanmasi
   const weekOptions = useMemo(() => {
     const now = new Date()
@@ -97,13 +107,6 @@ export function GenerateTasksModal({
   const [selectedWeekDate, setSelectedWeekDate] = useState(weekOptions[1]?.startDate || '')
   const [selectedBrand, setSelectedBrand] = useState(initialBrandId || 'all')
 
-  useEffect(() => {
-    if (isOpen) {
-      if (initialBrandId) setSelectedBrand(initialBrandId)
-      setSelectedWeekDate(weekOptions[1]?.startDate || '')
-    }
-  }, [isOpen, initialBrandId, weekOptions])
-
   const [state, formAction, isPending] = useActionState(
     async (
       prevState: { success?: boolean; error?: string; count?: number; skipped?: number } | null,
@@ -117,13 +120,11 @@ export function GenerateTasksModal({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose()
+      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
+  }, [onClose])
 
   // Onizleme hesaplamalari
   const activeTemplates = templates.filter((t) => {

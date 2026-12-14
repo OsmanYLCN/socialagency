@@ -2,12 +2,13 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 
 interface CustomersHeaderProps {
-  agencyName: string
+  agencyName?: string
   onAddClick?: () => void
 }
 
 // Musteriler sayfasinin baslik ve eylem alanini gosterir
-export function CustomersHeader({ agencyName }: CustomersHeaderProps) {
+export function CustomersHeader(_props: CustomersHeaderProps) {
+  void _props
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
+import { getIstanbulDateString } from '@/lib/utils'
 import {
   ContentPlanClientView,
   ContentTemplateItem,
@@ -17,10 +18,12 @@ export default async function AgencyContentPage() {
   const agencyOwner = await requireAgencyOwner()
   const agencyId = agencyOwner.agencyId
 
-  // Takvim ve aylik metrikler icin makul tarih penceresi (-3 ay ile +5 ay arasi)
-  const now = new Date()
-  const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1))
-  const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 5, 0))
+  // Takvim ve aylik metrikler icin makul tarih penceresi (-3 ay ile +5 ay arasi, Istanbul saat dilimi)
+  const [yStr, mStr] = getIstanbulDateString().split('-')
+  const currentYear = Number(yStr)
+  const currentMonth = Number(mStr) - 1
+  const windowStart = new Date(Date.UTC(currentYear, currentMonth - 3, 1))
+  const windowEnd = new Date(Date.UTC(currentYear, currentMonth + 5, 0))
 
   const [agency, brandsData, templatesData, tasksData] = await Promise.all([
     prisma.agencies.findUnique({
@@ -107,9 +110,6 @@ export default async function AgencyContentPage() {
   )
 
   // Bu ayki gorevler ve tamamlanma orani
-  const currentMonth = now.getUTCMonth()
-  const currentYear = now.getUTCFullYear()
-
   const monthlyTasks = calendarTasks.filter((t) => {
     if (!t.due_date) return false
     const d = new Date(t.due_date)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { type EmployeeMetrics, EmployeesMetricsRow } from './EmployeesMetricsRow'
 import { EmployeesHeader } from './EmployeesHeader'
@@ -53,24 +53,29 @@ interface EmployeesClientViewProps {
 }
 
 // Çalışanlar sayfasının interaktif istemci kabuğunu gösterir
-export function EmployeesClientView({ agencyName, employees, metrics }: EmployeesClientViewProps) {
+export function EmployeesClientView({ employees, metrics }: EmployeesClientViewProps) {
   const router = useRouter()
-  const [selectedEmployee, setSelectedEmployee] = useState<EmployeeItem | null>(null)
-  const [editTarget, setEditTarget] = useState<EmployeeItem | null>(null)
-  const [deleteTarget, setDeleteTarget] = useState<EmployeeItem | null>(null)
-  const [resetTarget, setResetTarget] = useState<EmployeeItem | null>(null)
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null)
+  const [editTargetId, setEditTargetId] = useState<string | null>(null)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
+  const [resetTargetId, setResetTargetId] = useState<string | null>(null)
 
-  // Server revalidation sonrası açık çekmecedeki veya modaldaki veriyi senkronize et
-  useEffect(() => {
-    if (selectedEmployee) {
-      const updated = employees.find((e) => e.id === selectedEmployee.id) ?? null
-      setSelectedEmployee(updated)
-    }
-    if (editTarget) {
-      const updated = employees.find((e) => e.id === editTarget.id) ?? null
-      setEditTarget(updated)
-    }
-  }, [employees])
+  const selectedEmployee = useMemo(
+    () => employees.find((e) => e.id === selectedEmployeeId) ?? null,
+    [employees, selectedEmployeeId]
+  )
+  const editTarget = useMemo(
+    () => employees.find((e) => e.id === editTargetId) ?? null,
+    [employees, editTargetId]
+  )
+  const deleteTarget = useMemo(
+    () => employees.find((e) => e.id === deleteTargetId) ?? null,
+    [employees, deleteTargetId]
+  )
+  const resetTarget = useMemo(
+    () => employees.find((e) => e.id === resetTargetId) ?? null,
+    [employees, resetTargetId]
+  )
 
   const handleNavigateNew = () => {
     router.push('/agency/employees/new')
@@ -78,44 +83,44 @@ export function EmployeesClientView({ agencyName, employees, metrics }: Employee
 
   return (
     <>
-      <EmployeesHeader agencyName={agencyName} onAddClick={handleNavigateNew} />
+      <EmployeesHeader onAddClick={handleNavigateNew} />
 
       <EmployeesMetricsRow {...metrics} />
 
       <EmployeesList
         employees={employees}
         onAdd={handleNavigateNew}
-        onSelect={(emp) => setSelectedEmployee(emp)}
-        onEdit={(emp) => setEditTarget(emp)}
-        onDelete={(emp) => setDeleteTarget(emp)}
-        onResetPassword={(emp) => setResetTarget(emp)}
+        onSelect={(emp) => setSelectedEmployeeId(emp.id)}
+        onEdit={(emp) => setEditTargetId(emp.id)}
+        onDelete={(emp) => setDeleteTargetId(emp.id)}
+        onResetPassword={(emp) => setResetTargetId(emp.id)}
       />
 
       <EmployeeDetailDrawer
         isOpen={!!selectedEmployee}
         employee={selectedEmployee}
-        onClose={() => setSelectedEmployee(null)}
-        onEdit={(emp) => setEditTarget(emp)}
-        onDelete={(emp) => setDeleteTarget(emp)}
-        onResetPassword={(emp) => setResetTarget(emp)}
+        onClose={() => setSelectedEmployeeId(null)}
+        onEdit={(emp) => setEditTargetId(emp.id)}
+        onDelete={(emp) => setDeleteTargetId(emp.id)}
+        onResetPassword={(emp) => setResetTargetId(emp.id)}
       />
 
       <EditEmployeeModal
         isOpen={!!editTarget}
         employee={editTarget}
-        onClose={() => setEditTarget(null)}
+        onClose={() => setEditTargetId(null)}
       />
 
       <DeleteEmployeeModal
         isOpen={!!deleteTarget}
         employee={deleteTarget}
-        onClose={() => setDeleteTarget(null)}
+        onClose={() => setDeleteTargetId(null)}
       />
 
       <ResetPasswordModal
         isOpen={!!resetTarget}
         employee={resetTarget}
-        onClose={() => setResetTarget(null)}
+        onClose={() => setResetTargetId(null)}
       />
     </>
   )

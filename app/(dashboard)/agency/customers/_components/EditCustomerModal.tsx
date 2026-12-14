@@ -48,42 +48,36 @@ interface EditCustomerModalProps {
 
 // Müşteri markası, iletişim, sosyal medya ve fatura detaylarını düzenleme modalı
 export function EditCustomerModal({ isOpen, brand, onClose }: EditCustomerModalProps) {
-  const [name, setName] = useState('')
-  const [fee, setFee] = useState('')
-  const [authorizedName, setAuthorizedName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [sector, setSector] = useState('')
-  const [website, setWebsite] = useState('')
-  const [instagram, setInstagram] = useState('')
-  const [city, setCity] = useState('')
-  const [billingTitle, setBillingTitle] = useState('')
-  const [taxOffice, setTaxOffice] = useState('')
-  const [taxId, setTaxId] = useState('')
-  const [notes, setNotes] = useState('')
+  if (!isOpen || !brand) return null
+  return <EditCustomerModalContent key={brand.id} brand={brand} onClose={onClose} />
+}
+
+function EditCustomerModalContent({
+  brand,
+  onClose,
+}: {
+  brand: BrandItem
+  onClose: () => void
+}) {
+  const initialContactName = [brand.customer?.firstName, brand.customer?.lastName]
+    .filter((part) => part && part !== '(Müşteri)')
+    .join(' ')
+
+  const [name, setName] = useState(brand.name)
+  const [fee, setFee] = useState(brand.monthlyFee ? String(brand.monthlyFee) : '0')
+  const [authorizedName, setAuthorizedName] = useState(initialContactName)
+  const [phone, setPhone] = useState(brand.metadata?.phone ?? '')
+  const [sector, setSector] = useState(brand.metadata?.sector ?? '')
+  const [website, setWebsite] = useState(brand.metadata?.website ?? '')
+  const [instagram, setInstagram] = useState(brand.metadata?.instagram ?? '')
+  const [city, setCity] = useState(brand.metadata?.city ?? '')
+  const [billingTitle, setBillingTitle] = useState(brand.metadata?.billingTitle ?? '')
+  const [taxOffice, setTaxOffice] = useState(brand.metadata?.taxOffice ?? '')
+  const [taxId, setTaxId] = useState(brand.metadata?.taxId ?? '')
+  const [notes, setNotes] = useState(brand.metadata?.notes ?? '')
 
   const [isToggling, startTransition] = useTransition()
   const [toggleError, setToggleError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (brand) {
-      setName(brand.name)
-      setFee(brand.monthlyFee ? String(brand.monthlyFee) : '0')
-      const contactName = [brand.customer?.firstName, brand.customer?.lastName]
-        .filter((part) => part && part !== '(Müşteri)')
-        .join(' ')
-      setAuthorizedName(contactName)
-      setPhone(brand.metadata?.phone ?? '')
-      setSector(brand.metadata?.sector ?? '')
-      setWebsite(brand.metadata?.website ?? '')
-      setInstagram(brand.metadata?.instagram ?? '')
-      setCity(brand.metadata?.city ?? '')
-      setBillingTitle(brand.metadata?.billingTitle ?? '')
-      setTaxOffice(brand.metadata?.taxOffice ?? '')
-      setTaxId(brand.metadata?.taxId ?? '')
-      setNotes(brand.metadata?.notes ?? '')
-      setToggleError(null)
-    }
-  }, [brand])
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -100,13 +94,9 @@ export function EditCustomerModal({ isOpen, brand, onClose }: EditCustomerModalP
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !brand) return null
+  }, [onClose])
 
   const customer = brand.customer
 

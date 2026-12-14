@@ -7,7 +7,6 @@ import {
   MoreHorizontal,
   User,
   CheckCircle2,
-  Clock,
   RotateCcw,
   AlertTriangle,
   Pencil,
@@ -18,7 +17,6 @@ import {
   Sparkles,
   ArrowUpDown,
   MessageSquare,
-  UserCheck,
 } from 'lucide-react'
 import type { TaskItem, EmployeeOption } from './TasksClientView'
 import { updateTaskStatusAction, assignTaskAction } from '@/app/actions/agency'

@@ -74,6 +74,53 @@ export function getLocalDateString(d: Date = new Date()): string {
   return `${y}-${m}-${day}`
 }
 
+// Sunucu/Vercel ortaminda UTC kaymalarini onlemek icin Istanbul saat dilimine gore YYYY-MM-DD doner
+export function getIstanbulDateString(d: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d)
+  } catch {
+    return getLocalDateString(d)
+  }
+}
+
+// Web Crypto API ile kriptografik olarak guvenli rastgele sifre uretir
+export function generateSecurePassword(length = 12): string {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+  const lower = 'abcdefghjkmnpqrstuvwxyz'
+  const digits = '23456789'
+  const special = '!@#%&*'
+  const all = upper + lower + digits + special
+
+  const randomIndex = (max: number): number => {
+    const cryptoObj = globalThis.crypto
+    const buf = new Uint32Array(1)
+    const limit = Math.floor(0x100000000 / max) * max
+    let val = 0
+    do {
+      cryptoObj.getRandomValues(buf)
+      val = buf[0]
+    } while (val >= limit)
+    return val % max
+  }
+
+  const pick = (set: string) => set[randomIndex(set.length)]
+  const base = [pick(upper), pick(lower), pick(digits), pick(special)]
+  for (let i = base.length; i < length; i++) {
+    base.push(pick(all))
+  }
+
+  for (let i = base.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1)
+    ;[base[i], base[j]] = [base[j], base[i]]
+  }
+  return base.join('')
+}
+
 // Bir gorevin teslim durumunu timezone kaymasi olmadan kesin hesaplar
 export function getTaskDueStatus(
   dueDateStr?: string | null,

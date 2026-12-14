@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react'
 import { createEmployeeAction } from '@/app/actions/agency'
+import { generateSecurePassword } from '@/lib/utils'
 
 const DEPARTMENTS = [
   'Sosyal Medya Yönetimi',
@@ -49,25 +50,6 @@ const WORK_MODELS = [
   'Freelance / Proje Bazlı',
   'Stajyer',
 ]
-
-// Kriptografik olarak güvenli rastgele şifre üretir
-function generateSecurePassword(): string {
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-  const lower = 'abcdefghjkmnpqrstuvwxyz'
-  const digits = '23456789'
-  const special = '!@#%&*'
-  const all = upper + lower + digits + special
-
-  const pick = (set: string) => set[Math.floor(Math.random() * set.length)]
-  const base = [pick(upper), pick(lower), pick(digits), pick(special)]
-  for (let i = 0; i < 8; i++) base.push(pick(all))
-
-  for (let i = base.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[base[i], base[j]] = [base[j], base[i]]
-  }
-  return base.join('')
-}
 
 export function CreateEmployeePageForm() {
   const router = useRouter()

@@ -52,39 +52,32 @@ interface EditEmployeeModalProps {
 
 // Çalışan bilgi, departman, özlük ve maaş düzenleme modalı
 export function EditEmployeeModal({ isOpen, employee, onClose }: EditEmployeeModalProps) {
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [salary, setSalary] = useState('')
-  const [phone, setPhone] = useState('')
-  const [department, setDepartment] = useState('')
-  const [title, setTitle] = useState('')
-  const [workType, setWorkType] = useState('')
-  const [startDate, setStartDate] = useState('')
-  const [city, setCity] = useState('')
-  const [iban, setIban] = useState('')
-  const [emergencyContact, setEmergencyContact] = useState('')
-  const [notes, setNotes] = useState('')
+  if (!isOpen || !employee) return null
+  return <EditEmployeeModalContent key={employee.id} employee={employee} onClose={onClose} />
+}
+
+function EditEmployeeModalContent({
+  employee,
+  onClose,
+}: {
+  employee: EmployeeItem
+  onClose: () => void
+}) {
+  const [firstName, setFirstName] = useState(employee.firstName ?? '')
+  const [lastName, setLastName] = useState(employee.lastName ?? '')
+  const [salary, setSalary] = useState(employee.salary > 0 ? String(employee.salary) : '0')
+  const [phone, setPhone] = useState(employee.metadata?.phone ?? '')
+  const [department, setDepartment] = useState(employee.metadata?.department ?? '')
+  const [title, setTitle] = useState(employee.metadata?.title ?? '')
+  const [workType, setWorkType] = useState(employee.metadata?.workType ?? '')
+  const [startDate, setStartDate] = useState(employee.metadata?.startDate ?? '')
+  const [city, setCity] = useState(employee.metadata?.city ?? '')
+  const [iban, setIban] = useState(employee.metadata?.iban ?? '')
+  const [emergencyContact, setEmergencyContact] = useState(employee.metadata?.emergencyContact ?? '')
+  const [notes, setNotes] = useState(employee.metadata?.notes ?? '')
 
   const [isToggling, startTransition] = useTransition()
   const [toggleError, setToggleError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (employee) {
-      setFirstName(employee.firstName ?? '')
-      setLastName(employee.lastName ?? '')
-      setSalary(employee.salary > 0 ? String(employee.salary) : '0')
-      setPhone(employee.metadata?.phone ?? '')
-      setDepartment(employee.metadata?.department ?? '')
-      setTitle(employee.metadata?.title ?? '')
-      setWorkType(employee.metadata?.workType ?? '')
-      setStartDate(employee.metadata?.startDate ?? '')
-      setCity(employee.metadata?.city ?? '')
-      setIban(employee.metadata?.iban ?? '')
-      setEmergencyContact(employee.metadata?.emergencyContact ?? '')
-      setNotes(employee.metadata?.notes ?? '')
-      setToggleError(null)
-    }
-  }, [employee])
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -101,13 +94,9 @@ export function EditEmployeeModal({ isOpen, employee, onClose }: EditEmployeeMod
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !employee) return null
+  }, [onClose])
 
   const handleToggleStatus = () => {
     setToggleError(null)

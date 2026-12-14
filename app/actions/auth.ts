@@ -3,7 +3,15 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getServiceClient, getAnonClient } from '@/lib/supabase/server'
-import { getFormString, validateEmail, validatePassword } from '@/lib/validation'
+import {
+  getFormString,
+  normalizeHttpUrl,
+  normalizeTurkishPhone,
+  validateEmail,
+  validateHttpUrl,
+  validatePassword,
+  validateTurkishPhone,
+} from '@/lib/validation'
 import { ROLE_REDIRECT } from '@/lib/constants'
 
 // Oturum çerezi seçeneklerini hazırlar
@@ -137,11 +145,12 @@ export async function registerAction(
   const fullName = getFormString(formData, 'full_name')
   const email = getFormString(formData, 'email')
   const password = getFormString(formData, 'password')
-  const phone = getFormString(formData, 'phone')
-  const website = getFormString(formData, 'website')
-  const sector = getFormString(formData, 'sector')
+  const rawPhone = getFormString(formData, 'phone')
+  const phone = rawPhone ? normalizeTurkishPhone(rawPhone) : ''
+  const rawWebsite = getFormString(formData, 'website')
+  const sector = getFormString(formData, 'sector').slice(0, 100)
   const employeeCountStr = getFormString(formData, 'employee_count')
-  const address = getFormString(formData, 'address')
+  const address = getFormString(formData, 'address').slice(0, 500)
 
   if (!agencyName || !fullName) return { error: 'Ajans adı ve ad soyad zorunludur.' }
   if (agencyName.length > 255 || fullName.length > 200) {
@@ -152,6 +161,11 @@ export async function registerAction(
   if (emailError) return { error: emailError }
   const passwordError = validatePassword(password)
   if (passwordError) return { error: passwordError }
+  const phoneErr = validateTurkishPhone(phone)
+  if (phoneErr) return { error: phoneErr }
+  const websiteErr = validateHttpUrl(rawWebsite, 'Web sitesi', true)
+  if (websiteErr) return { error: websiteErr }
+  const website = normalizeHttpUrl(rawWebsite, true)
 
   const nameParts = fullName.trim().split(/\s+/).filter(Boolean)
   const firstName = nameParts[0] ?? fullName
@@ -186,7 +200,10 @@ export async function registerAction(
   if (sector) socialMedia.sector = sector
 
   const employeeCount = employeeCountStr ? parseInt(employeeCountStr, 10) : null
-  const validEmployeeCount = employeeCount && !isNaN(employeeCount) && employeeCount > 0 ? employeeCount : null
+  const validEmployeeCount =
+    employeeCount && Number.isFinite(employeeCount) && employeeCount > 0 && employeeCount <= 10000
+      ? employeeCount
+      : null
 
   const { data: agency, error: agencyError } = await serviceClient
     .from('agencies')

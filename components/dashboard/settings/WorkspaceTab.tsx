@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Save,
   RotateCcw,
-  Sliders,
   Check,
 } from 'lucide-react'
 import {

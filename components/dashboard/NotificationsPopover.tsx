@@ -4,14 +4,12 @@ import { useState, useRef, useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Bell,
-  Check,
   CheckCheck,
   RotateCcw,
   MessageSquare,
   CheckCircle2,
   CheckSquare,
   Info,
-  ExternalLink,
   Loader2,
 } from 'lucide-react'
 import {
@@ -58,49 +56,50 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [notifications, setNotifications] = useState<NotificationItemDTO[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const [isLoading, setIsLoading] = useState(false)
   const [isPending, startTransition] = useTransition()
 
   const popoverRef = useRef<HTMLDivElement>(null)
   const seenIdsRef = useRef<Set<string> | null>(null)
 
-  const loadNotifications = async () => {
-    try {
-      const data = await getNotificationsAction()
-      const incoming = data.notifications
+  const applyIncomingNotifications = (incoming: NotificationItemDTO[], count: number) => {
+    if (seenIdsRef.current === null) {
+      seenIdsRef.current = new Set(incoming.map((n) => n.id))
+    } else {
+      const freshUnread = incoming.filter(
+        (n) => !n.is_read && !seenIdsRef.current?.has(n.id)
+      )
+      incoming.forEach((n) => seenIdsRef.current?.add(n.id))
 
-      if (seenIdsRef.current === null) {
-        seenIdsRef.current = new Set(incoming.map((n) => n.id))
-      } else {
-        const freshUnread = incoming.filter(
-          (n) => !n.is_read && !seenIdsRef.current?.has(n.id)
-        )
-        incoming.forEach((n) => seenIdsRef.current?.add(n.id))
-
-        if (freshUnread.length > 0) {
-          const prefs = getSavedSettings()
-          if (prefs.soundEnabled) {
-            playNotificationSound()
-          }
-          if (
-            prefs.desktopNotifications &&
-            typeof window !== 'undefined' &&
-            'Notification' in window &&
-            Notification.permission === 'granted'
-          ) {
-            try {
-              new window.Notification('SMAUP Bildirimi', {
-                body: freshUnread[0].message,
-              })
-            } catch {
-              // Tarayıcı kısıtlamasında sessizce geç
-            }
+      if (freshUnread.length > 0) {
+        const prefs = getSavedSettings()
+        if (prefs.soundEnabled) {
+          playNotificationSound()
+        }
+        if (
+          prefs.desktopNotifications &&
+          typeof window !== 'undefined' &&
+          'Notification' in window &&
+          Notification.permission === 'granted'
+        ) {
+          try {
+            new window.Notification('SMAUP Bildirimi', {
+              body: freshUnread[0].message,
+            })
+          } catch {
+            // Tarayıcı kısıtlamasında sessizce geç
           }
         }
       }
+    }
 
-      setNotifications(incoming)
-      setUnreadCount(data.unreadCount)
+    setNotifications(incoming)
+    setUnreadCount(count)
+  }
+
+  const loadNotifications = async () => {
+    try {
+      const data = await getNotificationsAction()
+      applyIncomingNotifications(data.notifications, data.unreadCount)
     } catch {
       // sessizce geç
     }
@@ -108,9 +107,20 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
 
   // İlk yüklemede ve 30 saniyede bir bildirimleri çek
   useEffect(() => {
-    loadNotifications()
-    const interval = setInterval(loadNotifications, 30000)
-    return () => clearInterval(interval)
+    let active = true
+    const fetchInitial = () => {
+      getNotificationsAction()
+        .then((data) => {
+          if (active) applyIncomingNotifications(data.notifications, data.unreadCount)
+        })
+        .catch(() => {})
+    }
+    fetchInitial()
+    const interval = setInterval(fetchInitial, 30000)
+    return () => {
+      active = false
+      clearInterval(interval)
+    }
   }, [])
 
   // Dışarı tıklayınca kapat

@@ -48,48 +48,81 @@ const CONTENT_TYPES = [
   { id: 'tweet', name: 'Tweet / Metin', icon: FileText },
 ]
 
+function getDefaultTaskDueDate(): string {
+  const d = new Date()
+  d.setDate(d.getDate() + 3)
+  return getLocalDateString(d)
+}
+
+interface InitialTaskDraft {
+  brandId: string
+  assigneeId: string
+  selectedPlatform: string
+  selectedContent: string
+  dueDate: string
+  contentUrl: string
+  note: string
+  autoSaveActive: boolean
+}
+
+function loadInitialTaskDraft(): InitialTaskDraft {
+  const fallbackDueDate = getDefaultTaskDueDate()
+  let autoSaveActive = false
+  let draft: Partial<InitialTaskDraft> = {}
+
+  try {
+    const prefs = getSavedSettings()
+    autoSaveActive = prefs.autoSaveDrafts
+    if (autoSaveActive) {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
+      if (raw) {
+        draft = JSON.parse(raw) as Partial<InitialTaskDraft>
+      }
+    }
+  } catch {
+    // Bozuk taslağı yoksay
+  }
+
+  return {
+    brandId: draft.brandId || '',
+    assigneeId: draft.assigneeId ?? '',
+    selectedPlatform: draft.selectedPlatform || 'instagram',
+    selectedContent: draft.selectedContent || 'reels',
+    dueDate: draft.dueDate || fallbackDueDate,
+    contentUrl: draft.contentUrl ?? '',
+    note: draft.note ?? '',
+    autoSaveActive,
+  }
+}
+
 export function CreateTaskModal({
   isOpen,
   onClose,
   brands,
   employees,
 }: CreateTaskModalProps) {
-  const defaultDueDate = getLocalDateString(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000))
+  if (!isOpen) return null
+  return <CreateTaskModalContent onClose={onClose} brands={brands} employees={employees} />
+}
 
-  const [brandId, setBrandId] = useState('')
-  const [assigneeId, setAssigneeId] = useState('')
-  const [selectedPlatform, setSelectedPlatform] = useState('instagram')
-  const [selectedContent, setSelectedContent] = useState('reels')
-  const [dueDate, setDueDate] = useState(defaultDueDate)
-  const [contentUrl, setContentUrl] = useState('')
-  const [note, setNote] = useState('')
-  const [autoSaveActive, setAutoSaveActive] = useState(false)
+function CreateTaskModalContent({
+  onClose,
+  brands,
+  employees,
+}: Omit<CreateTaskModalProps, 'isOpen'>) {
+  const [initialDraft] = useState<InitialTaskDraft>(() => loadInitialTaskDraft())
 
-  useEffect(() => {
-    if (!isOpen) return
-    const prefs = getSavedSettings()
-    setAutoSaveActive(prefs.autoSaveDrafts)
-    if (prefs.autoSaveDrafts) {
-      try {
-        const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
-        if (raw) {
-          const parsed = JSON.parse(raw)
-          if (parsed.brandId) setBrandId(parsed.brandId)
-          if (parsed.assigneeId !== undefined) setAssigneeId(parsed.assigneeId)
-          if (parsed.selectedPlatform) setSelectedPlatform(parsed.selectedPlatform)
-          if (parsed.selectedContent) setSelectedContent(parsed.selectedContent)
-          if (parsed.dueDate) setDueDate(parsed.dueDate)
-          if (parsed.contentUrl !== undefined) setContentUrl(parsed.contentUrl)
-          if (parsed.note !== undefined) setNote(parsed.note)
-        }
-      } catch {
-        // bozuk taslağı yoksay
-      }
-    }
-  }, [isOpen])
+  const [brandId, setBrandId] = useState(initialDraft.brandId)
+  const [assigneeId, setAssigneeId] = useState(initialDraft.assigneeId)
+  const [selectedPlatform, setSelectedPlatform] = useState(initialDraft.selectedPlatform)
+  const [selectedContent, setSelectedContent] = useState(initialDraft.selectedContent)
+  const [dueDate, setDueDate] = useState(initialDraft.dueDate)
+  const [contentUrl, setContentUrl] = useState(initialDraft.contentUrl)
+  const [note, setNote] = useState(initialDraft.note)
+  const autoSaveActive = initialDraft.autoSaveActive
 
   useEffect(() => {
-    if (!isOpen || !autoSaveActive) return
+    if (!autoSaveActive) return
     try {
       localStorage.setItem(
         DRAFT_STORAGE_KEY,
@@ -106,7 +139,7 @@ export function CreateTaskModal({
     } catch {
       // storage doluysa sessiz geç
     }
-  }, [isOpen, autoSaveActive, brandId, assigneeId, selectedPlatform, selectedContent, dueDate, contentUrl, note])
+  }, [autoSaveActive, brandId, assigneeId, selectedPlatform, selectedContent, dueDate, contentUrl, note])
 
   const clearDraft = () => {
     try {
@@ -116,7 +149,7 @@ export function CreateTaskModal({
     setAssigneeId('')
     setSelectedPlatform('instagram')
     setSelectedContent('reels')
-    setDueDate(defaultDueDate)
+    setDueDate(getDefaultTaskDueDate())
     setContentUrl('')
     setNote('')
   }
@@ -137,13 +170,9 @@ export function CreateTaskModal({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
+  }, [onClose])
 
   return (
     <div

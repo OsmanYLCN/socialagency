@@ -39,63 +39,84 @@ export function EmployeeTasksClientView({
 
   // Kullanıcının Ayarlar -> Çalışma Alanı sekmesinde seçtiği varsayılan görünümü uygula
   useEffect(() => {
-    const saved = getSavedSettings()
-    if (saved.defaultTaskView === 'kanban' || saved.defaultTaskView === 'list') {
-      setActiveView(saved.defaultTaskView)
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      const saved = getSavedSettings()
+      if (saved.defaultTaskView === 'kanban' || saved.defaultTaskView === 'list') {
+        setActiveView(saved.defaultTaskView)
+      }
+    })
+    return () => {
+      active = false
     }
   }, [])
 
-  const [selectedTask, setSelectedTask] = useState<EmployeeTaskItem | null>(() => {
-    if (initialTaskId) {
-      return (
-        myTasks.find((t) => t.id === initialTaskId) ||
-        poolTasks.find((t) => t.id === initialTaskId) ||
-        null
-      )
-    }
-    return null
-  })
-  const [isModalOpen, setIsModalOpen] = useState(Boolean(initialTaskId))
+  const [manualTaskId, setManualTaskId] = useState<string | null>(null)
+  const [dismissedTaskId, setDismissedTaskId] = useState<string | null>(null)
+  const [claimError, setClaimError] = useState<string | null>(null)
 
   const [, startTransition] = useTransition()
 
   // URL parametreleri (initialTab, initialStatus, initialTaskId) değiştiğinde senkronize et
   useEffect(() => {
-    if (initialTab) setActiveTab(initialTab)
+    if (!initialTab) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) setActiveTab(initialTab)
+    })
+    return () => {
+      active = false
+    }
   }, [initialTab])
 
   useEffect(() => {
-    if (initialStatus) setSelectedStatus(initialStatus)
+    if (!initialStatus) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) setSelectedStatus(initialStatus)
+    })
+    return () => {
+      active = false
+    }
   }, [initialStatus])
 
   useEffect(() => {
-    if (initialTaskId) {
-      const target =
-        myTasks.find((t) => t.id === initialTaskId) ||
-        poolTasks.find((t) => t.id === initialTaskId) ||
-        null
-      if (target) {
-        setSelectedTask(target)
-        setIsModalOpen(true)
-      }
+    if (initialTaskId) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) setDismissedTaskId(null)
+    })
+    return () => {
+      active = false
     }
-  }, [initialTaskId, myTasks, poolTasks])
+  }, [initialTaskId])
 
-  // Server revalidation sonrası açık modalın seçili görev verisini anlık güncelle
-  useEffect(() => {
-    if (selectedTask) {
-      const updated =
-        myTasks.find((t) => t.id === selectedTask.id) ||
-        poolTasks.find((t) => t.id === selectedTask.id) ||
-        null
-      if (updated) {
-        setSelectedTask(updated)
-      } else {
-        setSelectedTask(null)
-        setIsModalOpen(false)
+  const activeTaskId =
+    manualTaskId ?? (initialTaskId && initialTaskId !== dismissedTaskId ? initialTaskId : null)
+
+  const selectedTask = useMemo(() => {
+    if (!activeTaskId) return null
+    return (
+      myTasks.find((t) => t.id === activeTaskId) ||
+      poolTasks.find((t) => t.id === activeTaskId) ||
+      null
+    )
+  }, [activeTaskId, myTasks, poolTasks])
+
+  const closeModal = useCallback(() => {
+    setManualTaskId(null)
+    if (initialTaskId) {
+      setDismissedTaskId(initialTaskId)
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('taskId')) {
+        url.searchParams.delete('taskId')
+        router.replace(url.pathname + url.search, { scroll: false })
       }
     }
-  }, [myTasks, poolTasks])
+  }, [initialTaskId, router])
 
   const rawTasks = activeTab === 'my_tasks' ? myTasks : poolTasks
 
@@ -126,16 +147,20 @@ export function EmployeeTasksClientView({
   }, [rawTasks, searchQuery, selectedBrand, selectedPlatform, selectedStatus, activeTab])
 
   const handleTaskClick = (task: EmployeeTaskItem) => {
-    setSelectedTask(task)
-    setIsModalOpen(true)
+    setManualTaskId(task.id)
   }
 
   const handleClaimClick = async (task: EmployeeTaskItem) => {
+    setClaimError(null)
     const formData = new FormData()
     formData.append('task_id', task.id)
     startTransition(async () => {
-      await claimTaskAction(null, formData)
-      router.refresh()
+      const res = await claimTaskAction(null, formData)
+      if (res?.error) {
+        setClaimError(res.error)
+      } else {
+        router.refresh()
+      }
     })
   }
 
@@ -178,6 +203,12 @@ export function EmployeeTasksClientView({
         onReset={handleResetFilters}
       />
 
+      {claimError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+          {claimError}
+        </div>
+      )}
+
       {activeView === 'kanban' ? (
         <EmployeeTasksKanbanView
           tasks={filteredTasks}
@@ -196,11 +227,8 @@ export function EmployeeTasksClientView({
 
       <EmployeeTaskDetailModal
         task={selectedTask}
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false)
-          setSelectedTask(null)
-        }}
+        isOpen={Boolean(selectedTask)}
+        onClose={closeModal}
         onTaskUpdated={handleTaskUpdated}
       />
     </div>

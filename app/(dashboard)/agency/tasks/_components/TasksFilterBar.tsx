@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, X, Filter, RotateCcw } from 'lucide-react'
+import { Search, X, RotateCcw } from 'lucide-react'
 import type { BrandOption, EmployeeOption } from './TasksClientView'
 
 export interface TaskFilterState {

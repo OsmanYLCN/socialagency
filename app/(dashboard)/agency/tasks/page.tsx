@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
 import { getLocalDateString, getTaskDueStatus } from '@/lib/utils'
+import { isValidUuid, parsePageNumber } from '@/lib/validation'
 import {
   TasksClientView,
   TaskItem,
@@ -20,9 +21,11 @@ export default async function AgencyTasksPage(props: {
   searchParams: Promise<{ page?: string; taskId?: string; brandId?: string }>
 }) {
   const searchParams = await props.searchParams
-  const page = parseInt(searchParams?.page || '1', 10)
-  const initialTaskId = searchParams?.taskId
-  const initialBrandId = searchParams?.brandId
+  const page = parsePageNumber(searchParams?.page)
+  const rawTaskId = searchParams?.taskId
+  const initialTaskId = isValidUuid(rawTaskId) ? rawTaskId : undefined
+  const rawBrandId = searchParams?.brandId
+  const initialBrandId = isValidUuid(rawBrandId) ? rawBrandId : undefined
   const pageSize = 50
   const skip = (page - 1) * pageSize
 

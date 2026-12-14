@@ -52,16 +52,31 @@ export function EditTaskModal({
   brands,
   employees,
 }: EditTaskModalProps) {
-  const [selectedPlatform, setSelectedPlatform] = useState<string>(task?.platform ?? 'instagram')
-  const [selectedContent, setSelectedContent] = useState<string>(task?.content ?? 'reels')
+  if (!isOpen || !task) return null
+  return (
+    <EditTaskModalContent
+      key={task.id}
+      task={task}
+      onClose={onClose}
+      brands={brands}
+      employees={employees}
+    />
+  )
+}
 
-  // Görev değiştiğinde seçimleri senkronize et
-  useEffect(() => {
-    if (task) {
-      setSelectedPlatform(task.platform)
-      setSelectedContent(task.content)
-    }
-  }, [task])
+function EditTaskModalContent({
+  task,
+  onClose,
+  brands,
+  employees,
+}: {
+  task: TaskItem
+  onClose: () => void
+  brands: BrandOption[]
+  employees: EmployeeOption[]
+}) {
+  const [selectedPlatform, setSelectedPlatform] = useState<string>(task.platform)
+  const [selectedContent, setSelectedContent] = useState<string>(task.content)
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -78,13 +93,9 @@ export function EditTaskModal({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !task) return null
+  }, [onClose])
 
   const formattedDueDate = task.dueDate ? task.dueDate.slice(0, 10) : ''
 

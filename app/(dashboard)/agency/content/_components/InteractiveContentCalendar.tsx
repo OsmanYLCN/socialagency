@@ -12,11 +12,7 @@ import {
   Sparkles,
   FileText,
   Building2,
-  Clock,
   ArrowUpRight,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
   CalendarDays,
 } from 'lucide-react'
 import {

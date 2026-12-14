@@ -78,6 +78,19 @@ export function normalizeHttpUrl(value: string, allowBareDomain = false): string
   return trimmed
 }
 
+export function isValidUuid(value?: string | null): value is string {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim())
+  )
+}
+
+export function parsePageNumber(raw?: string | null): number {
+  if (!raw) return 1
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed >= 1 ? Math.min(parsed, 10000) : 1
+}
+
 export function sanitizeInstagramHandle(value: string): string {
   const trimmed = value.trim()
   if (!trimmed) return ''

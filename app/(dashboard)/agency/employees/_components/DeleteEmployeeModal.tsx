@@ -13,13 +13,18 @@ interface DeleteEmployeeModalProps {
 
 // Calisani ve hesabini guvenli sekilde silme modali; gorev koruma bilgisi sunar
 export function DeleteEmployeeModal({ isOpen, employee, onClose }: DeleteEmployeeModalProps) {
-  const [confirmText, setConfirmText] = useState('')
+  if (!isOpen || !employee) return null
+  return <DeleteEmployeeModalContent key={employee.id} employee={employee} onClose={onClose} />
+}
 
-  useEffect(() => {
-    if (isOpen) {
-      setConfirmText('')
-    }
-  }, [isOpen])
+function DeleteEmployeeModalContent({
+  employee,
+  onClose,
+}: {
+  employee: EmployeeItem
+  onClose: () => void
+}) {
+  const [confirmText, setConfirmText] = useState('')
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -36,13 +41,9 @@ export function DeleteEmployeeModal({ isOpen, employee, onClose }: DeleteEmploye
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !employee) return null
+  }, [onClose])
 
   const fullName = [employee.firstName, employee.lastName].filter(Boolean).join(' ') || employee.email
   const isMatched =

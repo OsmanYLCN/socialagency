@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
+import { parsePageNumber } from '@/lib/validation'
 import { EmployeesClientView, type EmployeeItem } from './_components/EmployeesClientView'
 import { Pagination } from '@/components/ui/Pagination'
 
@@ -17,7 +18,7 @@ function getMetaString(meta: Record<string, unknown>, key: string): string | nul
 // Ajans çalışanlar ve ekip yönetim sayfası
 export default async function EmployeesPage(props: { searchParams: Promise<{ page?: string }> }) {
   const searchParams = await props.searchParams
-  const page = parseInt(searchParams?.page || '1', 10)
+  const page = parsePageNumber(searchParams?.page)
   const pageSize = 20
   const skip = (page - 1) * pageSize
 

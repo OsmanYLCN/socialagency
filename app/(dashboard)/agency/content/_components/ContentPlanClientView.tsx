@@ -73,9 +73,16 @@ export function ContentPlanClientView({
 
   // Kullanıcının Ayarlar -> Çalışma Alanı sekmesinde seçtiği varsayılan görünümü uygula
   useEffect(() => {
-    const saved = getSavedSettings()
-    if (saved.defaultContentView === 'matrix' || saved.defaultContentView === 'calendar') {
-      setViewMode(saved.defaultContentView)
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      const saved = getSavedSettings()
+      if (saved.defaultContentView === 'matrix' || saved.defaultContentView === 'calendar') {
+        setViewMode(saved.defaultContentView)
+      }
+    })
+    return () => {
+      active = false
     }
   }, [])
 

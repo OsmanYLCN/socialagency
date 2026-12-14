@@ -53,31 +53,32 @@ const DAYS_OF_WEEK = [
   { num: 7, name: 'Pazar' },
 ]
 
-export function CreateTemplateModal({
-  isOpen,
+export function CreateTemplateModal(props: CreateTemplateModalProps) {
+  if (!props.isOpen) return null
+  return (
+    <CreateTemplateModalContent
+      key={`${props.initialDay ?? 1}-${props.initialBrandId ?? 'all'}`}
+      onClose={props.onClose}
+      brands={props.brands}
+      initialDay={props.initialDay}
+      initialBrandId={props.initialBrandId}
+    />
+  )
+}
+
+function CreateTemplateModalContent({
   onClose,
   brands,
   initialDay = 1,
   initialBrandId,
-}: CreateTemplateModalProps) {
+}: Omit<CreateTemplateModalProps, 'isOpen'>) {
   const [selectedBrand, setSelectedBrand] = useState(
     initialBrandId && initialBrandId !== 'all' ? initialBrandId : brands[0]?.id || ''
   )
-  const [selectedDay, setSelectedDay] = useState(initialDay)
+  const [selectedDay, setSelectedDay] = useState(initialDay || 1)
   const [selectedPlatform, setSelectedPlatform] = useState('instagram')
   const [selectedContent, setSelectedContent] = useState('reels')
   const [quantity, setQuantity] = useState(1)
-
-  useEffect(() => {
-    if (isOpen) {
-      if (initialBrandId && initialBrandId !== 'all') {
-        setSelectedBrand(initialBrandId)
-      } else if (brands.length > 0) {
-        setSelectedBrand(brands[0].id)
-      }
-      setSelectedDay(initialDay || 1)
-    }
-  }, [isOpen, initialDay, initialBrandId, brands])
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -92,13 +93,11 @@ export function CreateTemplateModal({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose()
+      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
+  }, [onClose])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

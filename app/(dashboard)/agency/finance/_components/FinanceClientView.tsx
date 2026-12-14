@@ -25,6 +25,7 @@ import {
   type PayrollRecordDTO,
   type TaxRecordDTO,
 } from '../types'
+import { getLocalDateString } from '@/lib/utils'
 import { FinanceOverviewTab } from './FinanceOverviewTab'
 import { FinanceInvoicesTab } from './FinanceInvoicesTab'
 import { FinancePayrollTab } from './FinancePayrollTab'
@@ -60,11 +61,10 @@ export function FinanceClientView({
   taxRecords,
   transactions,
 }: FinanceClientViewProps) {
-  const now = new Date()
   const [activeTab, setActiveTab] = useState<FinanceTabId>('overview')
   const [periodScope, setPeriodScope] = useState<PeriodScope>('month')
-  const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear())
-  const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth() + 1)
+  const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear())
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth() + 1)
 
   // Modal durumları
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
@@ -105,27 +105,30 @@ export function FinanceClientView({
   }, [periodScope, selectedMonth, selectedYear])
 
   // Seçili döneme göre tarih eşleştirici (YYYY-MM-DD)
-  const matchesPeriod = (dateStr: string): boolean => {
-    if (periodScope === 'all') return true
-    if (periodScope === 'year') return dateStr.startsWith(`${selectedYear}-`)
-    if (periodScope === 'quarter') {
-      const cutoff = new Date()
-      cutoff.setMonth(cutoff.getMonth() - 3)
-      const cutoffStr = cutoff.toISOString().slice(0, 10)
-      return dateStr >= cutoffStr
-    }
-    const ym = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`
-    return dateStr.startsWith(ym)
-  }
+  const matchesPeriod = useCallback(
+    (dateStr: string): boolean => {
+      if (periodScope === 'all') return true
+      if (periodScope === 'year') return dateStr.startsWith(`${selectedYear}-`)
+      if (periodScope === 'quarter') {
+        const cutoff = new Date()
+        cutoff.setMonth(cutoff.getMonth() - 3)
+        const cutoffStr = getLocalDateString(cutoff)
+        return dateStr >= cutoffStr
+      }
+      const ym = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`
+      return dateStr.startsWith(ym)
+    },
+    [periodScope, selectedYear, selectedMonth]
+  )
 
   const periodTransactions = useMemo(
     () => transactions.filter((t) => matchesPeriod(t.transactionDate)),
-    [transactions, periodScope, selectedYear, selectedMonth]
+    [transactions, matchesPeriod]
   )
 
   const periodInvoices = useMemo(
     () => invoices.filter((i) => matchesPeriod(i.issueDate)),
-    [invoices, periodScope, selectedYear, selectedMonth]
+    [invoices, matchesPeriod]
   )
 
   const periodPayrolls = useMemo(
@@ -134,12 +137,7 @@ export function FinanceClientView({
         const ym = `${p.periodYear}-${String(p.periodMonth).padStart(2, '0')}-01`
         return matchesPeriod(ym)
       }),
-    [payrolls, periodScope, selectedYear, selectedMonth]
-  )
-
-  const contractMRR = useMemo(
-    () => brands.filter((b) => b.isActive).reduce((s, b) => s + b.monthlyFee, 0),
-    [brands]
+    [payrolls, matchesPeriod]
   )
 
   const fixedPayrollBase = useMemo(
@@ -484,8 +482,6 @@ export function FinanceClientView({
           allInvoices={invoices}
           periodPayrolls={periodPayrolls}
           allTaxRecords={taxRecords}
-          contractMRR={contractMRR}
-          fixedPayrollBase={fixedPayrollBase}
           onNavigateTab={(t) => setActiveTab(t)}
         />
       )}

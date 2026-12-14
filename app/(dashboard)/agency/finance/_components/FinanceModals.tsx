@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useState } from 'react'
 import {
   X,
   Receipt,
@@ -60,17 +60,27 @@ interface CreateInvoiceModalProps {
   onSuccess: (msg: string) => void
 }
 
-export function CreateInvoiceModal({
-  isOpen,
+export function CreateInvoiceModal(props: CreateInvoiceModalProps) {
+  if (!props.isOpen) return null
+  return (
+    <CreateInvoiceModalContent
+      key={`${props.defaultDirection}-${props.suggestedInvoiceNumber}`}
+      defaultDirection={props.defaultDirection}
+      suggestedInvoiceNumber={props.suggestedInvoiceNumber}
+      brands={props.brands}
+      onClose={props.onClose}
+      onSuccess={props.onSuccess}
+    />
+  )
+}
+
+function CreateInvoiceModalContent({
   defaultDirection,
   suggestedInvoiceNumber,
   brands,
   onClose,
   onSuccess,
-}: CreateInvoiceModalProps) {
-  const today = getLocalDateString()
-  const defaultDue = getLocalDateString(new Date(Date.now() + 15 * 24 * 60 * 60 * 1000))
-
+}: Omit<CreateInvoiceModalProps, 'isOpen'>) {
   const [direction, setDirection] = useState<'outgoing' | 'incoming'>(defaultDirection)
   const [invoiceNumber, setInvoiceNumber] = useState(suggestedInvoiceNumber)
   const [brandId, setBrandId] = useState('')
@@ -82,27 +92,13 @@ export function CreateInvoiceModal({
   const [taxRate, setTaxRate] = useState<number>(20)
   const [withholding, setWithholding] = useState('0')
   const [status, setStatus] = useState('pending')
-  const [issueDate, setIssueDate] = useState(today)
-  const [dueDate, setDueDate] = useState(defaultDue)
+  const [issueDate, setIssueDate] = useState(() => getLocalDateString())
+  const [dueDate, setDueDate] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() + 15)
+    return getLocalDateString(d)
+  })
   const [expenseCategory, setExpenseCategory] = useState<TransactionCategory>('software_tool')
-
-  useEffect(() => {
-    if (isOpen) {
-      setDirection(defaultDirection)
-      setInvoiceNumber(suggestedInvoiceNumber)
-      setBrandId('')
-      setCounterpartyName('')
-      setTaxOffice('')
-      setTaxId('')
-      setTitle('')
-      setSubtotal('')
-      setTaxRate(20)
-      setWithholding('0')
-      setStatus('pending')
-      setIssueDate(today)
-      setDueDate(defaultDue)
-    }
-  }, [isOpen, defaultDirection, suggestedInvoiceNumber, today, defaultDue])
 
   const handleBrandSelect = (selectedId: string) => {
     setBrandId(selectedId)
@@ -137,8 +133,6 @@ export function CreateInvoiceModal({
     },
     null
   )
-
-  if (!isOpen) return null
 
   return (
     <div
@@ -744,13 +738,25 @@ interface CreateTransactionModalProps {
   onSuccess: (msg: string) => void
 }
 
-export function CreateTransactionModal({
-  isOpen,
+export function CreateTransactionModal(props: CreateTransactionModalProps) {
+  if (!props.isOpen) return null
+  return (
+    <CreateTransactionModalContent
+      key={props.defaultType}
+      defaultType={props.defaultType}
+      brands={props.brands}
+      onClose={props.onClose}
+      onSuccess={props.onSuccess}
+    />
+  )
+}
+
+function CreateTransactionModalContent({
   defaultType,
   brands,
   onClose,
   onSuccess,
-}: CreateTransactionModalProps) {
+}: Omit<CreateTransactionModalProps, 'isOpen'>) {
   const [type, setType] = useState<'expense' | 'income'>(defaultType)
   const [category, setCategory] = useState<TransactionCategory>(
     defaultType === 'income' ? 'client_payment' : 'software_tool'
@@ -758,16 +764,6 @@ export function CreateTransactionModal({
   const [amount, setAmount] = useState('')
   const [taxRate, setTaxRate] = useState(20)
   const [isRecurring, setIsRecurring] = useState(false)
-
-  useEffect(() => {
-    if (isOpen) {
-      setType(defaultType)
-      setCategory(defaultType === 'income' ? 'client_payment' : 'software_tool')
-      setAmount('')
-      setTaxRate(20)
-      setIsRecurring(false)
-    }
-  }, [isOpen, defaultType])
 
   const numAmount = Number(amount) || 0
   const includedVat =
@@ -784,8 +780,6 @@ export function CreateTransactionModal({
     },
     null
   )
-
-  if (!isOpen) return null
 
   return (
     <div
@@ -1023,12 +1017,28 @@ interface CreateTaxModalProps {
   onSuccess: (msg: string) => void
 }
 
-export function CreateTaxModal({
-  isOpen,
+export function CreateTaxModal(props: CreateTaxModalProps) {
+  if (!props.isOpen) return null
+  return (
+    <CreateTaxModalContent
+      key={props.defaultPeriodLabel}
+      defaultPeriodLabel={props.defaultPeriodLabel}
+      onClose={props.onClose}
+      onSuccess={props.onSuccess}
+    />
+  )
+}
+
+function CreateTaxModalContent({
   defaultPeriodLabel,
   onClose,
   onSuccess,
-}: CreateTaxModalProps) {
+}: Omit<CreateTaxModalProps, 'isOpen'>) {
+  const [defaultDue] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() + 7)
+    return getLocalDateString(d)
+  })
   const [state, formAction, isPending] = useActionState(
     async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
       const res = await createTaxRecordAction(prev, formData)
@@ -1040,8 +1050,6 @@ export function CreateTaxModal({
     },
     null
   )
-
-  if (!isOpen) return null
 
   return (
     <div
@@ -1135,7 +1143,7 @@ export function CreateTaxModal({
                 type="date"
                 name="due_date"
                 required
-                defaultValue={getLocalDateString(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))}
+                defaultValue={defaultDue}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
               />
             </div>
@@ -1218,21 +1226,31 @@ export function EditPayrollModal({
   onClose,
   onSuccess,
 }: EditPayrollModalProps) {
-  const [baseSalary, setBaseSalary] = useState('')
-  const [bonus, setBonus] = useState('')
-  const [deduction, setDeduction] = useState('')
-  const [employerSgk, setEmployerSgk] = useState('')
-  const [note, setNote] = useState('')
+  if (!record) return null
+  return (
+    <EditPayrollModalContent
+      key={record.id}
+      record={record}
+      onClose={onClose}
+      onSuccess={onSuccess}
+    />
+  )
+}
 
-  useEffect(() => {
-    if (record) {
-      setBaseSalary(String(record.baseSalary))
-      setBonus(String(record.bonusAmount))
-      setDeduction(String(record.deductionAmount))
-      setEmployerSgk(String(record.employerTaxSgk))
-      setNote(record.note ?? '')
-    }
-  }, [record])
+function EditPayrollModalContent({
+  record,
+  onClose,
+  onSuccess,
+}: {
+  record: PayrollRecordDTO
+  onClose: () => void
+  onSuccess: (msg: string) => void
+}) {
+  const [baseSalary, setBaseSalary] = useState(String(record.baseSalary))
+  const [bonus, setBonus] = useState(String(record.bonusAmount))
+  const [deduction, setDeduction] = useState(String(record.deductionAmount))
+  const [employerSgk, setEmployerSgk] = useState(String(record.employerTaxSgk))
+  const [note, setNote] = useState(record.note ?? '')
 
   const numBase = Number(baseSalary) || 0
   const numBonus = Number(bonus) || 0
@@ -1244,15 +1262,13 @@ export function EditPayrollModal({
     async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
       const res = await updatePayrollItemAction(prev, formData)
       if (res.success) {
-        onSuccess(`${record?.employeeName} bordro detayları güncellendi.`)
+        onSuccess(`${record.employeeName} bordro detayları güncellendi.`)
         onClose()
       }
       return res
     },
     null
   )
-
-  if (!record) return null
 
   return (
     <div

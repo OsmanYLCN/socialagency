@@ -3,18 +3,18 @@
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getEmployee } from '@/lib/auth'
-import { getFormString } from '@/lib/validation'
+import { getFormString, isValidUuid, validateHttpUrl } from '@/lib/validation'
 import { task_status, notification_type } from '@prisma/client'
 
-// Görevi açık iş havuzundan çalışanın üzerine alır
+// Görevi açık iş havuzundan çalışanın üzerine alır (atomik yarış durumu korumalı)
 export async function claimTaskAction(
   prevState: { success?: boolean; error?: string } | null,
   formData: FormData
 ) {
   const taskId = getFormString(formData, 'task_id')
 
-  if (!taskId) {
-    return { error: 'Görev kimliği zorunludur.' }
+  if (!isValidUuid(taskId)) {
+    return { error: 'Geçerli bir görev kimliği zorunludur.' }
   }
 
   const employee = await getEmployee()
@@ -22,33 +22,32 @@ export async function claimTaskAction(
     return { error: 'Bu işlem için yetkili çalışan oturumu gereklidir.' }
   }
 
-  const task = await prisma.tasks.findFirst({
-    where: {
-      id: taskId,
-      agency_id: employee.agencyId,
-      is_active: true,
-    },
-    include: {
-      brands: { select: { name: true } },
-    },
-  })
-
-  if (!task) {
-    return { error: 'Görev bulunamadı veya bu ajansa ait değil.' }
-  }
-
-  if (task.assignee_id && task.assignee_id !== employee.id) {
-    return { error: 'Bu görev zaten başka bir çalışana atanmış.' }
-  }
-
   try {
-    await prisma.tasks.update({
-      where: { id: taskId },
-      data: {
-        assignee_id: employee.id,
-        status: task_status.assigned,
-      },
+    const claimed = await prisma.$transaction(async (tx) => {
+      const updated = await tx.tasks.updateMany({
+        where: {
+          id: taskId,
+          agency_id: employee.agencyId,
+          is_active: true,
+          assignee_id: null,
+          status: task_status.unassigned,
+        },
+        data: {
+          assignee_id: employee.id,
+          status: task_status.assigned,
+        },
+      })
+      if (updated.count !== 1) return null
+
+      return tx.tasks.findFirst({
+        where: { id: taskId, agency_id: employee.agencyId },
+        include: { brands: { select: { name: true } } },
+      })
     })
+
+    if (!claimed) {
+      return { error: 'Bu görev artık iş havuzunda değil veya başka bir çalışana atanmış.' }
+    }
 
     // Ajans sahibine bildirim gönder
     const agencyOwner = await prisma.profiles.findFirst({
@@ -68,7 +67,7 @@ export async function claimTaskAction(
             profile_id: agencyOwner.id,
             task_id: taskId,
             type: notification_type.assignment,
-            message: `${employeeName}, ${task.brands.name} markasına ait görevi iş havuzundan üzerine aldı.`,
+            message: `${employeeName}, ${claimed.brands.name} markasına ait görevi iş havuzundan üzerine aldı.`,
           },
         })
       } catch {
@@ -81,21 +80,20 @@ export async function claimTaskAction(
     revalidatePath('/agency/tasks')
     revalidatePath('/agency')
     return { success: true }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Görev üstlenilirken hata oluştu.'
-    return { error: msg }
+  } catch {
+    return { error: 'Görev üstlenilirken bir hata oluştu.' }
   }
 }
 
-// Görevi iş havuzuna geri iade eder
+// Görevi iş havuzuna geri iade eder (yalnızca aktif üretim/revize aşamalarında)
 export async function releaseTaskAction(
   prevState: { success?: boolean; error?: string } | null,
   formData: FormData
 ) {
   const taskId = getFormString(formData, 'task_id')
 
-  if (!taskId) {
-    return { error: 'Görev kimliği zorunludur.' }
+  if (!isValidUuid(taskId)) {
+    return { error: 'Geçerli bir görev kimliği zorunludur.' }
   }
 
   const employee = await getEmployee()
@@ -103,30 +101,48 @@ export async function releaseTaskAction(
     return { error: 'Bu işlem için yetkili çalışan oturumu gereklidir.' }
   }
 
-  const task = await prisma.tasks.findFirst({
-    where: {
-      id: taskId,
-      assignee_id: employee.id,
-      agency_id: employee.agencyId,
-      is_active: true,
-    },
-    include: {
-      brands: { select: { name: true } },
-    },
-  })
-
-  if (!task) {
-    return { error: 'Görev bulunamadı veya size ait değil.' }
-  }
-
   try {
-    await prisma.tasks.update({
-      where: { id: taskId },
-      data: {
-        assignee_id: null,
-        status: task_status.unassigned,
-      },
+    const releasedTask = await prisma.$transaction(async (tx) => {
+      const existing = await tx.tasks.findFirst({
+        where: {
+          id: taskId,
+          assignee_id: employee.id,
+          agency_id: employee.agencyId,
+          is_active: true,
+        },
+        include: {
+          brands: { select: { name: true } },
+        },
+      })
+      if (!existing) return { error: 'Görev bulunamadı veya size ait değil.' }
+
+      if (
+        existing.status !== task_status.assigned &&
+        existing.status !== task_status.revision_requested
+      ) {
+        return { error: 'Onay bekleyen veya tamamlanmış görevler iş havuzuna geri bırakılamaz.' }
+      }
+
+      const updated = await tx.tasks.updateMany({
+        where: {
+          id: taskId,
+          assignee_id: employee.id,
+          agency_id: employee.agencyId,
+          status: existing.status,
+        },
+        data: {
+          assignee_id: null,
+          status: task_status.unassigned,
+        },
+      })
+      if (updated.count !== 1) return { error: 'Görev durumu değiştiği için işlem tamamlanamadı.' }
+
+      return { task: existing }
     })
+
+    if ('error' in releasedTask) {
+      return { error: releasedTask.error }
+    }
 
     // Ajans sahibine bildirim gönder
     const agencyOwner = await prisma.profiles.findFirst({
@@ -146,7 +162,7 @@ export async function releaseTaskAction(
             profile_id: agencyOwner.id,
             task_id: taskId,
             type: notification_type.system,
-            message: `${employeeName}, ${task.brands.name} markasına ait görevi iş havuzuna geri bıraktı.`,
+            message: `${employeeName}, ${releasedTask.task.brands.name} markasına ait görevi iş havuzuna geri bıraktı.`,
           },
         })
       } catch {
@@ -159,9 +175,8 @@ export async function releaseTaskAction(
     revalidatePath('/agency/tasks')
     revalidatePath('/agency')
     return { success: true }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Görev havuza bırakılırken hata oluştu.'
-    return { error: msg }
+  } catch {
+    return { error: 'Görev havuza bırakılırken hata oluştu.' }
   }
 }
 
@@ -174,55 +189,55 @@ export async function updateEmployeeTaskContentUrlAction(
   const contentUrl = getFormString(formData, 'content_url')
   const sendToApproval = getFormString(formData, 'send_to_approval') === 'true'
 
-  if (!taskId) return { error: 'Görev kimliği gereklidir.' }
+  if (!isValidUuid(taskId)) return { error: 'Geçerli bir görev kimliği gereklidir.' }
 
   const employee = await getEmployee()
   if (!employee?.agencyId) {
     return { error: 'Bu işlem için yetkili çalışan oturumu gereklidir.' }
   }
 
-  const task = await prisma.tasks.findFirst({
-    where: {
-      id: taskId,
-      assignee_id: employee.id,
-      agency_id: employee.agencyId,
-      is_active: true,
-    },
-    include: {
-      brands: { select: { name: true } },
-    },
-  })
-
-  if (!task) return { error: 'Görev bulunamadı veya üzerinize atanmış değil.' }
-
-  if (contentUrl) {
-    if (contentUrl.length > 2048) {
-      return { error: 'İçerik bağlantısı çok uzun (maksimum 2048 karakter).' }
-    }
-    try {
-      const parsedUrl = new URL(contentUrl)
-      if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-        return { error: 'İçerik bağlantısı geçerli bir HTTP veya HTTPS adresi olmalıdır.' }
-      }
-    } catch {
-      return { error: 'Geçersiz URL formatı.' }
-    }
-  }
+  const urlError = validateHttpUrl(contentUrl, 'İçerik bağlantısı')
+  if (urlError) return { error: urlError }
 
   if (sendToApproval && !contentUrl) {
     return { error: 'Görevi onaya göndermeden önce geçerli bir içerik linki (Drive, Figma vb.) eklemelisiniz.' }
   }
 
   try {
+    const task = await prisma.tasks.findFirst({
+      where: {
+        id: taskId,
+        assignee_id: employee.id,
+        agency_id: employee.agencyId,
+        is_active: true,
+      },
+      include: {
+        brands: { select: { name: true } },
+      },
+    })
+
+    if (!task) return { error: 'Görev bulunamadı veya üzerinize atanmış değil.' }
+    if (task.status === task_status.completed) {
+      return { error: 'Tamamlanmış görevlerin içeriği değiştirilemez.' }
+    }
+
     const newStatus = sendToApproval ? task_status.pending_approval : task.status
 
-    await prisma.tasks.update({
-      where: { id: taskId },
+    const updated = await prisma.tasks.updateMany({
+      where: {
+        id: taskId,
+        assignee_id: employee.id,
+        agency_id: employee.agencyId,
+        status: { not: task_status.completed },
+      },
       data: {
         content_url: contentUrl || null,
         status: newStatus,
       },
     })
+    if (updated.count !== 1) {
+      return { error: 'Görev güncellenemedi.' }
+    }
 
     if (sendToApproval) {
       const agencyOwner = await prisma.profiles.findFirst({
@@ -256,9 +271,8 @@ export async function updateEmployeeTaskContentUrlAction(
     revalidatePath('/agency/tasks')
     revalidatePath('/agency')
     return { success: true }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'İçerik linki kaydedilirken hata oluştu.'
-    return { error: msg }
+  } catch {
+    return { error: 'İçerik linki kaydedilirken hata oluştu.' }
   }
 }
 
@@ -270,8 +284,11 @@ export async function addEmployeeTaskCommentAction(
   const taskId = getFormString(formData, 'task_id')
   const commentText = getFormString(formData, 'comment_text')
 
-  if (!taskId || !commentText.trim()) {
-    return { error: 'Yorum metni boş bırakılamaz.' }
+  if (!isValidUuid(taskId) || !commentText.trim()) {
+    return { error: 'Geçerli görev ve yorum metni zorunludur.' }
+  }
+  if (commentText.trim().length > 2000) {
+    return { error: 'Yorum en fazla 2000 karakter olabilir.' }
   }
 
   const employee = await getEmployee()
@@ -284,13 +301,14 @@ export async function addEmployeeTaskCommentAction(
       id: taskId,
       agency_id: employee.agencyId,
       is_active: true,
+      OR: [{ assignee_id: employee.id }, { assignee_id: null }],
     },
     include: {
       brands: { select: { name: true } },
     },
   })
 
-  if (!task) return { error: 'Görev bulunamadı veya bu ajansa ait değil.' }
+  if (!task) return { error: 'Görev bulunamadı veya bu göreve yorum yetkiniz yok.' }
 
   try {
     await prisma.task_comments.create({

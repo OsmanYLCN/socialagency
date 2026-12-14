@@ -58,23 +58,32 @@ export function EditTemplateModal({
   brands,
   template,
 }: EditTemplateModalProps) {
-  const [selectedBrand, setSelectedBrand] = useState('')
-  const [selectedDay, setSelectedDay] = useState(1)
-  const [selectedPlatform, setSelectedPlatform] = useState('instagram')
-  const [selectedContent, setSelectedContent] = useState('reels')
-  const [quantity, setQuantity] = useState(1)
-  const [description, setDescription] = useState('')
+  if (!isOpen || !template) return null
+  return (
+    <EditTemplateModalContent
+      key={template.id}
+      onClose={onClose}
+      brands={brands}
+      template={template}
+    />
+  )
+}
 
-  useEffect(() => {
-    if (template) {
-      setSelectedBrand(template.brand_id)
-      setSelectedDay(template.day_of_week)
-      setSelectedPlatform(template.platform)
-      setSelectedContent(template.content)
-      setQuantity(template.quantity || 1)
-      setDescription(template.default_description || '')
-    }
-  }, [template])
+function EditTemplateModalContent({
+  onClose,
+  brands,
+  template,
+}: {
+  onClose: () => void
+  brands: BrandOption[]
+  template: ContentTemplateItem
+}) {
+  const [selectedBrand, setSelectedBrand] = useState(template.brand_id)
+  const [selectedDay, setSelectedDay] = useState(template.day_of_week)
+  const [selectedPlatform, setSelectedPlatform] = useState(template.platform)
+  const [selectedContent, setSelectedContent] = useState(template.content)
+  const [quantity, setQuantity] = useState(template.quantity || 1)
+  const [description, setDescription] = useState(template.default_description || '')
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -89,13 +98,11 @@ export function EditTemplateModal({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose()
+      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !template) return null
+  }, [onClose])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

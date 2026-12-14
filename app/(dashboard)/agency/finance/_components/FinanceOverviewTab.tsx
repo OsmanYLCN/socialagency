@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import {
   TrendingUp,
   TrendingDown,
@@ -23,6 +24,7 @@ import {
   type TaxRecordDTO,
   type TransactionCategory,
 } from '../types'
+import { getLocalDateString } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
 
 interface FinanceOverviewTabProps {
@@ -33,8 +35,6 @@ interface FinanceOverviewTabProps {
   allInvoices: InvoiceDTO[]
   periodPayrolls: PayrollRecordDTO[]
   allTaxRecords: TaxRecordDTO[]
-  contractMRR: number
-  fixedPayrollBase: number
   onNavigateTab: (tab: 'invoices' | 'payroll' | 'expenses_taxes' | 'profitability') => void
 }
 
@@ -42,14 +42,15 @@ export function FinanceOverviewTab({
   periodLabel,
   allTransactions,
   periodTransactions,
-  periodInvoices,
   allInvoices,
-  periodPayrolls,
   allTaxRecords,
-  contractMRR,
-  fixedPayrollBase,
   onNavigateTab,
 }: FinanceOverviewTabProps) {
+  const [in10Days] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() + 10)
+    return getLocalDateString(d)
+  })
   const completedTx = periodTransactions.filter((t) => t.status === 'completed')
 
   const collectedIncome = completedTx
@@ -64,22 +65,9 @@ export function FinanceOverviewTab({
   const profitMarginPct =
     collectedIncome > 0 ? Math.round((netCashProfit / collectedIncome) * 100) : 0
 
-  // Bekleyen alacaklar (müşteriye kesilmiş ama tahsil edilmemiş faturalar)
-  const pendingReceivables = periodInvoices
-    .filter(
-      (i) =>
-        i.direction === 'outgoing' &&
-        (i.effectiveStatus === 'pending' || i.effectiveStatus === 'overdue')
-    )
-    .reduce((sum, i) => sum + i.totalAmount, 0)
-
   const overdueReceivables = allInvoices
     .filter((i) => i.direction === 'outgoing' && i.effectiveStatus === 'overdue')
     .reduce((sum, i) => sum + i.totalAmount, 0)
-
-  const pendingPayrollSum = periodPayrolls
-    .filter((p) => p.status === 'pending')
-    .reduce((sum, p) => sum + p.netPayable + p.employerTaxSgk, 0)
 
   const pendingTaxSum = allTaxRecords
     .filter((tx) => tx.effectiveStatus === 'pending' || tx.effectiveStatus === 'overdue')
@@ -130,11 +118,6 @@ export function FinanceOverviewTab({
       pct: realizedExpense > 0 ? Math.round((amount / realizedExpense) * 100) : 0,
     }))
     .sort((a, b) => b.amount - a.amount)
-
-  // Yaklaşan ve vadesi geçmiş uyarı öğeleri (önümüzdeki 10 gün + gecikenler)
-  const in10Days = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10)
 
   const urgentInvoices = allInvoices
     .filter(

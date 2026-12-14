@@ -4,17 +4,13 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   X,
-  Building2,
   User,
   Mail,
   Phone,
   Globe,
   AtSign,
-  MapPin,
   Receipt,
   FileText,
-  CheckSquare,
-  Calendar,
   Pencil,
   Trash2,
   ExternalLink,

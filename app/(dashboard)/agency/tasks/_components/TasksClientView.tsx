@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { TasksHeader } from './TasksHeader'
 import { TasksMetricsRow } from './TasksMetricsRow'
 import { TasksFilterBar, TaskFilterState } from './TasksFilterBar'
@@ -90,7 +91,6 @@ const INITIAL_FILTERS: TaskFilterState = {
 }
 
 export function TasksClientView({
-  agencyName,
   tasks,
   brands,
   employees,
@@ -98,6 +98,8 @@ export function TasksClientView({
   initialTaskId,
   initialBrandId,
 }: TasksClientViewProps) {
+  const router = useRouter()
+
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban')
   const [filters, setFilters] = useState<TaskFilterState>(() => ({
     ...INITIAL_FILTERS,
@@ -106,50 +108,79 @@ export function TasksClientView({
 
   // Kullanıcının Ayarlar -> Çalışma Alanı sekmesinde seçtiği varsayılan görünümü uygula
   useEffect(() => {
-    const saved = getSavedSettings()
-    if (saved.defaultTaskView === 'kanban' || saved.defaultTaskView === 'list') {
-      setViewMode(saved.defaultTaskView)
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      const saved = getSavedSettings()
+      if (saved.defaultTaskView === 'kanban' || saved.defaultTaskView === 'list') {
+        setViewMode(saved.defaultTaskView)
+      }
+    })
+    return () => {
+      active = false
     }
   }, [])
 
-  // Modal durumları
+  // Modal durumları (kimlik üzerinden türetilir -> revalidation sonrası her zaman güncel)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [detailTask, setDetailTask] = useState<TaskItem | null>(() => {
-    if (initialTaskId) {
-      return tasks.find((t) => t.id === initialTaskId) ?? null
-    }
-    return null
-  })
-  const [editTask, setEditTask] = useState<TaskItem | null>(null)
-  const [deleteTask, setDeleteTask] = useState<TaskItem | null>(null)
+  const [manualDetailTaskId, setManualDetailTaskId] = useState<string | null>(null)
+  const [dismissedTaskId, setDismissedTaskId] = useState<string | null>(null)
+  const [editTaskId, setEditTaskId] = useState<string | null>(null)
+  const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null)
 
-  // URL üzerinden gelen ?taskId veya ?brandId değiştiğinde modal/filtreyi senkronize et
+  const activeDetailTaskId =
+    manualDetailTaskId ?? (initialTaskId && initialTaskId !== dismissedTaskId ? initialTaskId : null)
+
+  const detailTask = useMemo(
+    () => (activeDetailTaskId ? tasks.find((t) => t.id === activeDetailTaskId) ?? null : null),
+    [tasks, activeDetailTaskId]
+  )
+  const editTask = useMemo(
+    () => (editTaskId ? tasks.find((t) => t.id === editTaskId) ?? null : null),
+    [tasks, editTaskId]
+  )
+  const deleteTask = useMemo(
+    () => (deleteTaskId ? tasks.find((t) => t.id === deleteTaskId) ?? null : null),
+    [tasks, deleteTaskId]
+  )
+
   useEffect(() => {
+    if (initialTaskId) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) setDismissedTaskId(null)
+    })
+    return () => {
+      active = false
+    }
+  }, [initialTaskId])
+
+  const closeDetailModal = useCallback(() => {
+    setManualDetailTaskId(null)
     if (initialTaskId) {
-      const target = tasks.find((t) => t.id === initialTaskId)
-      if (target) {
-        setDetailTask(target)
+      setDismissedTaskId(initialTaskId)
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('taskId')) {
+        url.searchParams.delete('taskId')
+        router.replace(url.pathname + url.search, { scroll: false })
       }
     }
-  }, [initialTaskId, tasks])
+  }, [initialTaskId, router])
 
   useEffect(() => {
-    if (initialBrandId) {
-      setFilters((prev) => ({ ...prev, brandId: initialBrandId }))
+    if (!initialBrandId) return
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) {
+        setFilters((prev) => (prev.brandId === initialBrandId ? prev : { ...prev, brandId: initialBrandId }))
+      }
+    })
+    return () => {
+      active = false
     }
   }, [initialBrandId])
-
-  // Server revalidation sonrası seçili görevin güncel verilerini senkronize et
-  useEffect(() => {
-    if (detailTask) {
-      const updated = tasks.find((t) => t.id === detailTask.id)
-      if (updated) {
-        setDetailTask(updated)
-      } else {
-        setDetailTask(null)
-      }
-    }
-  }, [tasks])
 
   // Filtrelenmiş görevleri hesapla (Türkçe locale duyarlı)
   const filteredTasks = useMemo(() => {
@@ -215,7 +246,6 @@ export function TasksClientView({
   return (
     <div className="space-y-6">
       <TasksHeader
-        agencyName={agencyName}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         onNewTaskClick={() => setIsCreateOpen(true)}
@@ -237,17 +267,17 @@ export function TasksClientView({
         <TasksKanbanView
           tasks={filteredTasks}
           employees={employees}
-          onTaskClick={(task) => setDetailTask(task)}
-          onEditClick={(task) => setEditTask(task)}
-          onDeleteClick={(task) => setDeleteTask(task)}
+          onTaskClick={(task) => setManualDetailTaskId(task.id)}
+          onEditClick={(task) => setEditTaskId(task.id)}
+          onDeleteClick={(task) => setDeleteTaskId(task.id)}
         />
       ) : (
         <TasksListView
           tasks={filteredTasks}
           employees={employees}
-          onTaskClick={(task) => setDetailTask(task)}
-          onEditClick={(task) => setEditTask(task)}
-          onDeleteClick={(task) => setDeleteTask(task)}
+          onTaskClick={(task) => setManualDetailTaskId(task.id)}
+          onEditClick={(task) => setEditTaskId(task.id)}
+          onDeleteClick={(task) => setDeleteTaskId(task.id)}
         />
       )}
 
@@ -261,22 +291,22 @@ export function TasksClientView({
       <TaskDetailModal
         isOpen={!!detailTask}
         task={detailTask}
-        onClose={() => setDetailTask(null)}
+        onClose={closeDetailModal}
         employees={employees}
         onEditClick={(task) => {
-          setDetailTask(null)
-          setEditTask(task)
+          closeDetailModal()
+          setEditTaskId(task.id)
         }}
         onDeleteClick={(task) => {
-          setDetailTask(null)
-          setDeleteTask(task)
+          closeDetailModal()
+          setDeleteTaskId(task.id)
         }}
       />
 
       <EditTaskModal
         isOpen={!!editTask}
         task={editTask}
-        onClose={() => setEditTask(null)}
+        onClose={() => setEditTaskId(null)}
         brands={brands}
         employees={employees}
       />
@@ -284,7 +314,7 @@ export function TasksClientView({
       <DeleteTaskModal
         isOpen={!!deleteTask}
         task={deleteTask}
-        onClose={() => setDeleteTask(null)}
+        onClose={() => setDeleteTaskId(null)}
       />
     </div>
   )

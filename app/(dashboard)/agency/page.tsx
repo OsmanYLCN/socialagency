@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
-import { getLocalDateString } from '@/lib/utils'
+import { getIstanbulDateString } from '@/lib/utils'
 import { AgencyMetricsRow } from './_components/AgencyMetricsRow'
 import { AgencyChartsRow, type ContentDistribution } from './_components/AgencyChartsRow'
 import { AgencyActionButtons } from './_components/AgencyActionButtons'
@@ -18,29 +18,35 @@ function getActivityType(type: notification_type | null): RecentActivityItem['ty
   return type === notification_type.approval ? 'approval' : 'task'
 }
 
-// Bugünün Türkçe tarihini biçimlendirir
+// Bugünün Türkçe tarihini Istanbul saat dilimine göre biçimlendirir
 function getFormattedDate(): string {
-  const now = new Date()
+  const parts = getIstanbulDateString().split('-')
+  const year = Number(parts[0])
+  const monthIdx = Number(parts[1]) - 1
+  const day = Number(parts[2])
+  const utcDate = new Date(Date.UTC(year, monthIdx, day))
   const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
   const months = [
     'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
     'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
   ]
-  return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${days[now.getDay()]}`
+  return `${day} ${months[monthIdx]} ${year}, ${days[utcDate.getUTCDay()]}`
 }
 
-// Son altı ayın bilgilerini hesaplar
+// Son altı ayın bilgilerini Istanbul saat dilimine göre hesaplar
 function getLast6Months() {
   const monthNames = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
   const result: { month: string; year: number; monthIndex: number }[] = []
-  const now = new Date()
+  const [yStr, mStr] = getIstanbulDateString().split('-')
+  const baseYear = Number(yStr)
+  const baseMonthIdx = Number(mStr) - 1
 
   for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const d = new Date(Date.UTC(baseYear, baseMonthIdx - i, 1))
     result.push({
-      month: monthNames[d.getMonth()],
-      year: d.getFullYear(),
-      monthIndex: d.getMonth(),
+      month: monthNames[d.getUTCMonth()],
+      year: d.getUTCFullYear(),
+      monthIndex: d.getUTCMonth(),
     })
   }
   return result
@@ -62,8 +68,6 @@ function formatTimeAgo(date: Date): string {
 export default async function AgencyPage() {
   const user = await requireAgencyOwner()
   const agencyId = user.agencyId
-  const userName =
-    [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Ajans Yöneticisi'
 
   let agencyName = 'Ajansım'
   let activeBrandsCount = 0
@@ -171,7 +175,7 @@ export default async function AgencyPage() {
   activeBrandsCount = brands.length
   employeeCount = employees.length
 
-  const todayStr = getLocalDateString()
+  const todayStr = getIstanbulDateString()
 
   todayTasksCount = tasks.filter((t) => {
     if (!t.due_date) return false
@@ -204,8 +208,8 @@ export default async function AgencyPage() {
   monthlyGrowth = last6.map((m) => {
     const countInMonth = brands.filter((b) => {
       if (!b.created_at) return false
-      const d = new Date(b.created_at)
-      return d.getFullYear() === m.year && d.getMonth() === m.monthIndex
+      const [yStr, mStr] = getIstanbulDateString(new Date(b.created_at)).split('-')
+      return Number(yStr) === m.year && Number(mStr) - 1 === m.monthIndex
     }).length
     return { month: m.month, count: countInMonth }
   })
@@ -260,7 +264,7 @@ export default async function AgencyPage() {
   tasks.forEach((t) => {
     if (!t.due_date) return
     const d = new Date(t.due_date)
-    const jsDay = d.getDay()
+    const jsDay = d.getUTCDay()
     const dayKey = jsDay === 0 ? 7 : jsDay
     if (weekSchedule[dayKey] && !weekSchedule[dayKey].includes(t.platform)) {
       weekSchedule[dayKey].push(t.platform)

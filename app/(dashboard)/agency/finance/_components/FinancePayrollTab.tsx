@@ -56,7 +56,6 @@ export function FinancePayrollTab({
   const totalBase = periodRecords.reduce((s, p) => s + p.baseSalary, 0)
   const totalBonus = periodRecords.reduce((s, p) => s + p.bonusAmount, 0)
   const totalDeduction = periodRecords.reduce((s, p) => s + p.deductionAmount, 0)
-  const totalEmployerSgk = periodRecords.reduce((s, p) => s + p.employerTaxSgk, 0)
   const totalNetPayable = periodRecords.reduce((s, p) => s + p.netPayable, 0)
   const paidSum = periodRecords
     .filter((p) => p.status === 'paid')

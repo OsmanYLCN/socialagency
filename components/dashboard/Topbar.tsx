@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Bell, ChevronDown, LogOut, Settings, User } from 'lucide-react'
+import { ChevronDown, LogOut, Settings, User } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { logoutAction } from '@/app/actions/auth'
@@ -193,7 +193,17 @@ export function Topbar({
 
                 <div className="my-1 border-t border-slate-100 dark:border-slate-700/60" />
 
-                <form action={logoutAction}>
+                <form
+                  action={logoutAction}
+                  onSubmit={() => {
+                    try {
+                      localStorage.removeItem('smaup_draft_create_task')
+                      localStorage.removeItem('smaup_user_settings')
+                    } catch {
+                      // Depolama erişim hatasını yoksay
+                    }
+                  }}
+                >
                   <button
                     type="submit"
                     id="topbar-logout-button"

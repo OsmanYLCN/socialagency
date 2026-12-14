@@ -16,7 +16,6 @@ import {
   Phone,
   AtSign,
   MapPin,
-  Briefcase,
 } from 'lucide-react'
 import type { BrandItem } from './CustomersClientView'
 

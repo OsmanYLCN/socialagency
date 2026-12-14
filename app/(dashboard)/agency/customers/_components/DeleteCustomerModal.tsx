@@ -13,13 +13,18 @@ interface DeleteCustomerModalProps {
 
 // Markayi ve iliskili musteri hesabini guvenli ve teyitli silme modali
 export function DeleteCustomerModal({ isOpen, brand, onClose }: DeleteCustomerModalProps) {
-  const [confirmText, setConfirmText] = useState('')
+  if (!isOpen || !brand) return null
+  return <DeleteCustomerModalContent key={brand.id} brand={brand} onClose={onClose} />
+}
 
-  useEffect(() => {
-    if (isOpen) {
-      setConfirmText('')
-    }
-  }, [isOpen])
+function DeleteCustomerModalContent({
+  brand,
+  onClose,
+}: {
+  brand: BrandItem
+  onClose: () => void
+}) {
+  const [confirmText, setConfirmText] = useState('')
 
   const [state, formAction, isPending] = useActionState(
     async (prevState: { success?: boolean; error?: string } | null, formData: FormData) => {
@@ -36,13 +41,9 @@ export function DeleteCustomerModal({ isOpen, brand, onClose }: DeleteCustomerMo
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !brand) return null
+  }, [onClose])
 
   const isMatched =
     confirmText.trim().toLocaleLowerCase('tr-TR') === brand.name.trim().toLocaleLowerCase('tr-TR')

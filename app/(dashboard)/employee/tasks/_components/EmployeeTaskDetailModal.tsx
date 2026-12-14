@@ -1,17 +1,14 @@
 'use client'
 
-import { useState, useActionState, useTransition, useEffect, useRef } from 'react'
+import { useState, useActionState, useEffect, useRef } from 'react'
 import {
   X,
   Calendar,
-  Building2,
-  User,
   Link as LinkIcon,
   ExternalLink,
   MessageSquare,
   RotateCcw,
   CheckCircle2,
-  Clock,
   Send,
   Video,
   FileImage,
@@ -19,9 +16,7 @@ import {
   Sparkles,
   Loader2,
   Plus,
-  ArrowRight,
   LogOut,
-  AlertTriangle,
 } from 'lucide-react'
 import type { EmployeeTaskItem } from '../../types'
 import {
@@ -31,6 +26,7 @@ import {
   releaseTaskAction,
 } from '@/app/actions/employee'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
+import { formatDateWithSettings } from '@/lib/settings'
 
 interface EmployeeTaskDetailModalProps {
   task: EmployeeTaskItem | null
@@ -116,51 +112,80 @@ export function EmployeeTaskDetailModal({
   onClose,
   onTaskUpdated,
 }: EmployeeTaskDetailModalProps) {
-  const [contentUrlInput, setContentUrlInput] = useState('')
-  const [sendToApproval, setSendToApproval] = useState(true)
-  const [commentInput, setCommentInput] = useState('')
+  if (!isOpen || !task) return null
+  return (
+    <EmployeeTaskDetailModalContent
+      key={task.id}
+      task={task}
+      onClose={onClose}
+      onTaskUpdated={onTaskUpdated}
+    />
+  )
+}
 
-  const [urlState, urlFormAction, isUrlPending] = useActionState(updateEmployeeTaskContentUrlAction, null)
-  const [commentState, commentFormAction, isCommentPending] = useActionState(addEmployeeTaskCommentAction, null)
-  const [claimState, claimFormAction, isClaimPending] = useActionState(claimTaskAction, null)
-  const [releaseState, releaseFormAction, isReleasePending] = useActionState(releaseTaskAction, null)
+function EmployeeTaskDetailModalContent({
+  task,
+  onClose,
+  onTaskUpdated,
+}: {
+  task: EmployeeTaskItem
+  onClose: () => void
+  onTaskUpdated?: () => void
+}) {
+  const [contentUrlInput, setContentUrlInput] = useState(task.content_url || '')
+  const [sendToApproval, setSendToApproval] = useState(task.status !== 'pending_approval')
+  const [commentInput, setCommentInput] = useState('')
 
   const onTaskUpdatedRef = useRef(onTaskUpdated)
   useEffect(() => {
     onTaskUpdatedRef.current = onTaskUpdated
   }, [onTaskUpdated])
 
-  useEffect(() => {
-    if (task) {
-      setContentUrlInput(task.content_url || '')
-      setSendToApproval(task.status !== 'pending_approval')
-    }
-  }, [task])
-
-  useEffect(() => {
-    if (urlState?.success || claimState?.success || releaseState?.success) {
-      onTaskUpdatedRef.current?.()
-    }
-  }, [urlState, claimState, releaseState])
-
-  useEffect(() => {
-    if (commentState?.success) {
-      setCommentInput('')
-      onTaskUpdatedRef.current?.()
-    }
-  }, [commentState])
+  const [urlState, urlFormAction, isUrlPending] = useActionState(
+    async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
+      const res = await updateEmployeeTaskContentUrlAction(prev, formData)
+      if (res?.success) onTaskUpdatedRef.current?.()
+      return res
+    },
+    null
+  )
+  const [commentState, commentFormAction, isCommentPending] = useActionState(
+    async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
+      const res = await addEmployeeTaskCommentAction(prev, formData)
+      if (res?.success) {
+        setCommentInput('')
+        onTaskUpdatedRef.current?.()
+      }
+      return res
+    },
+    null
+  )
+  const [claimState, claimFormAction, isClaimPending] = useActionState(
+    async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
+      const res = await claimTaskAction(prev, formData)
+      if (res?.success) onTaskUpdatedRef.current?.()
+      return res
+    },
+    null
+  )
+  const [releaseState, releaseFormAction, isReleasePending] = useActionState(
+    async (prev: { success?: boolean; error?: string } | null, formData: FormData) => {
+      const res = await releaseTaskAction(prev, formData)
+      if (res?.success) onTaskUpdatedRef.current?.()
+      return res
+    },
+    null
+  )
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !task) return null
+  }, [onClose])
 
   const platformConfig = PLATFORM_CONFIG[task.platform] ?? PLATFORM_CONFIG.instagram
   const statusConfig = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.assigned
@@ -271,7 +296,7 @@ export function EmployeeTaskDetailModal({
                   >
                     <div className="flex items-center justify-between text-[11px] text-rose-700/80 dark:text-rose-400 font-semibold mb-1">
                       <span>Revizyon #{task.revisions.length - index}</span>
-                      <span>{new Date(rev.created_at).toLocaleDateString('tr-TR')}</span>
+                      <span>{formatDateWithSettings(rev.created_at)}</span>
                     </div>
                     <p data-no-translate="true" className="font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                       {rev.customer_note}
@@ -405,7 +430,7 @@ export function EmployeeTaskDetailModal({
                         </span>
                       </div>
                       <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                        {comm.created_at ? new Date(comm.created_at).toLocaleDateString('tr-TR') : ''}
+                        {comm.created_at ? formatDateWithSettings(comm.created_at) : ''}
                       </span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -440,12 +465,23 @@ export function EmployeeTaskDetailModal({
                 <span>Gönder</span>
               </button>
             </form>
+            {commentState?.error && (
+              <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                {commentState.error}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Modal Alt Çubuk / Havuz ve İade Aksiyonları */}
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 p-4 dark:border-[#272b37] dark:bg-[#1a1d25]/60">
-          <div>
+        <div className="flex flex-col gap-2 border-t border-slate-100 bg-slate-50/50 p-4 dark:border-[#272b37] dark:bg-[#1a1d25]/60">
+          {(claimState?.error || releaseState?.error) && (
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+              {claimState?.error || releaseState?.error}
+            </p>
+          )}
+          <div className="flex items-center justify-between">
+            <div>
             {isPoolTask ? (
               <form action={claimFormAction}>
                 <input type="hidden" name="task_id" value={task.id} />
@@ -473,13 +509,14 @@ export function EmployeeTaskDetailModal({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 dark:hover:bg-[#222632] transition-colors cursor-pointer"
-          >
-            Kapat
-          </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 dark:hover:bg-[#222632] transition-colors cursor-pointer"
+            >
+              Kapat
+            </button>
+          </div>
         </div>
       </div>
     </div>
