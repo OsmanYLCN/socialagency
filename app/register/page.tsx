@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Building2, Lock } from 'lucide-react'
+import { getPlatformSettings } from '@/lib/platform-settings'
 import { RegisterForm } from './_components/RegisterForm'
-import { Building2 } from 'lucide-react'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Kayıt Ol – SMAUP',
@@ -9,7 +12,9 @@ export const metadata: Metadata = {
 }
 
 // Ajans sahibi kayıt ekranını gösterir
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const settings = await getPlatformSettings()
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-[#0e1015]">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -18,19 +23,35 @@ export default function RegisterPage() {
       </div>
 
       <div className="relative z-10 w-full max-w-xl rounded-2xl border border-slate-200/80 bg-white p-8 sm:p-10 shadow-xl shadow-slate-200/60 dark:border-[#272b37] dark:bg-[#16181f] dark:shadow-none">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 shadow-sm dark:border-indigo-950/50 dark:bg-indigo-950/40">
-            <Building2 className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+        {!settings.registrationOpen ? (
+          <div className="py-4 text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-400">
+              <Lock className="h-7 w-7" />
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+              Yeni Kayıtlar Geçici Olarak Kapalı
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {settings.registrationClosedMessage}
+            </p>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-            Ajansınızı Kaydedin
-          </h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Ajans sahibi hesabı oluşturun ve platformu yönetmeye başlayın.
-          </p>
-        </div>
+        ) : (
+          <>
+            <div className="mb-8 text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 shadow-sm dark:border-indigo-950/50 dark:bg-indigo-950/40">
+                <Building2 className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                Ajansınızı Kaydedin
+              </h1>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Ajans sahibi hesabı oluşturun ve platformu yönetmeye başlayın.
+              </p>
+            </div>
 
-        <RegisterForm />
+            <RegisterForm />
+          </>
+        )}
 
         <div className="mt-7 flex flex-col items-center gap-3">
           <div className="h-px w-full bg-slate-100 dark:bg-[#272b37]" />

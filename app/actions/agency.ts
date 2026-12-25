@@ -68,6 +68,25 @@ export async function createCustomerAction(
     return { error: 'Bu işlem için yetkili ajans oturumu gereklidir.' }
   }
 
+  // Paket marka/müşteri kotası kontrolü
+  const [agencyQuota, currentBrandsCount] = await Promise.all([
+    prisma.agencies.findUnique({
+      where: { id: agencyOwner.agencyId },
+      select: { max_brands: true },
+    }),
+    prisma.brands.count({ where: { agency_id: agencyOwner.agencyId } }),
+  ])
+  if (
+    agencyQuota?.max_brands !== null &&
+    agencyQuota?.max_brands !== undefined &&
+    agencyQuota.max_brands > 0 &&
+    currentBrandsCount >= agencyQuota.max_brands
+  ) {
+    return {
+      error: `Mevcut paketinizin marka/müşteri limitine (${agencyQuota.max_brands}) ulaştınız. Limit artışı için platform yönetimiyle iletişime geçebilirsiniz.`,
+    }
+  }
+
   const monthlyFee = parseNonNegativeNumber(monthlyFeeStr, 'Aylık ücret')
   if (typeof monthlyFee === 'string') return { error: monthlyFee }
 
@@ -178,6 +197,27 @@ export async function createEmployeeAction(
 
   if (!agencyOwner?.agencyId) {
     return { error: 'Bu işlem için yetkili ajans oturumu gereklidir.' }
+  }
+
+  // Paket çalışan kotası kontrolü
+  const [agencyEmpQuota, currentEmployeesCount] = await Promise.all([
+    prisma.agencies.findUnique({
+      where: { id: agencyOwner.agencyId },
+      select: { max_employees: true },
+    }),
+    prisma.profiles.count({
+      where: { agency_id: agencyOwner.agencyId, role: 'employee' },
+    }),
+  ])
+  if (
+    agencyEmpQuota?.max_employees !== null &&
+    agencyEmpQuota?.max_employees !== undefined &&
+    agencyEmpQuota.max_employees > 0 &&
+    currentEmployeesCount >= agencyEmpQuota.max_employees
+  ) {
+    return {
+      error: `Mevcut paketinizin çalışan limitine (${agencyEmpQuota.max_employees}) ulaştınız. Limit artışı için platform yönetimiyle iletişime geçebilirsiniz.`,
+    }
   }
 
   const salary = parseNonNegativeNumber(salaryStr, 'Maaş')

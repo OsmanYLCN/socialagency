@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   History,
   Lock,
+  Activity,
+  Sliders,
 } from 'lucide-react'
 
 interface NavItem {
@@ -31,7 +33,9 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
     { label: 'Genel Bakış', href: '/admin', icon: LayoutDashboard },
     { label: 'Ajanslar & Onay', href: '/admin/agencies', icon: ShieldCheck },
     { label: 'Kullanıcılar', href: '/admin/users', icon: Users },
+    { label: 'Operasyon & Gözetim', href: '/admin/operations', icon: Activity },
     { label: 'İletişim & Duyuru', href: '/admin/messages', icon: MessageSquare },
+    { label: 'Platform Kontrolleri', href: '/admin/platform', icon: Sliders },
     { label: 'İşlem Geçmişi', href: '/admin/activity', icon: History },
   ],
   agency_owner: [

@@ -1,13 +1,18 @@
 'use client'
 
 import { useActionState, useMemo, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
+  ArrowUpRight,
   BadgeCheck,
   Building2,
   CheckCircle2,
   Clock,
+  Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   Globe,
   Loader2,
   Mail,
@@ -16,7 +21,9 @@ import {
   PauseCircle,
   Phone,
   PlayCircle,
+  Plus,
   Receipt,
+  RefreshCw,
   Search,
   Send,
   ShieldAlert,
@@ -24,6 +31,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import {
+  adminCreateAgencyAction,
   approveAgencyAction,
   reactivateAgencyAction,
   rejectAgencyAction,
@@ -33,7 +41,9 @@ import {
 } from '@/app/actions/admin'
 import { adminStartSupportThreadAction } from '@/app/actions/support'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
-import { getSafeExternalHref, getSafeInstagramHref } from '@/lib/utils'
+import { PLAN_TIER_META, type AgencyPlanTier } from '@/lib/platform-settings'
+import { downloadSafeCsv } from '@/lib/csv'
+import { generateSecurePassword, getSafeExternalHref, getSafeInstagramHref } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
 
 export interface AdminAgencyItem {
@@ -44,6 +54,10 @@ export interface AdminAgencyItem {
   verifiedAt: string | null
   rejectionReason: string | null
   adminNotes: string
+  planTier: string
+  planExpiresAt: string | null
+  maxBrands: number | null
+  maxEmployees: number | null
   contactEmail: string
   contactPhone: string | null
   address: string | null
@@ -60,6 +74,7 @@ export interface AdminAgencyItem {
   ownerName: string
   ownerEmail: string
   brandsCount: number
+  employeesCount: number
   membersCount: number
   tasksCount: number
   createdAt: string | null
@@ -105,6 +120,7 @@ export function AdminAgenciesClientView({
   const [activeTab, setActiveTab] = useState<StatusTab>(initialTab)
   const [search, setSearch] = useState('')
   const [selectedAgencyId, setSelectedAgencyId] = useState<string | null>(initialAgencyId ?? null)
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<{ text: string; isError?: boolean } | null>(null)
 
   const selectedAgency = useMemo(
@@ -150,6 +166,40 @@ export function AdminAgenciesClientView({
     router.refresh()
   }
 
+  const handleExportCsv = () => {
+    downloadSafeCsv(
+      'smaup-ajanslar.csv',
+      [
+        'Ajans Adı',
+        'Durum',
+        'Mavi Tik',
+        'Paket',
+        'Yetkili',
+        'E-posta',
+        'Telefon',
+        'Sektör',
+        'Marka Sayısı',
+        'Çalışan Sayısı',
+        'Görev Sayısı',
+        'Kayıt Tarihi',
+      ],
+      filteredAgencies.map((a) => [
+        a.name,
+        STATUS_BADGE[a.status].label,
+        a.isVerified ? 'Evet' : 'Hayır',
+        PLAN_TIER_META[a.planTier as AgencyPlanTier]?.label ?? a.planTier,
+        a.ownerName,
+        a.contactEmail,
+        a.contactPhone ?? '-',
+        a.sector ?? '-',
+        a.brandsCount,
+        a.employeesCount,
+        a.tasksCount,
+        a.createdAt ? formatDateWithSettings(a.createdAt) : '-',
+      ])
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Başlık */}
@@ -159,8 +209,28 @@ export function AdminAgenciesClientView({
             Ajanslar & Onay Merkezi
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Ajans başvurularını inceleyin, Mavi Tik doğrulaması verin veya hesap durumlarını yönetin.
+            Ajans başvurularını inceleyin, paket/kota tanımlayın, yeni ajans oluşturun veya detaylı yönetin.
           </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 dark:hover:bg-[#1e212b] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>CSV İndir</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Yeni Ajans Oluştur</span>
+          </button>
         </div>
       </div>
 
@@ -241,7 +311,7 @@ export function AdminAgenciesClientView({
                 <tr>
                   <th className="px-5 py-3.5">Ajans & Sektör</th>
                   <th className="px-4 py-3.5">Yetkili & İletişim</th>
-                  <th className="px-4 py-3.5">Kullanım</th>
+                  <th className="px-4 py-3.5">Paket & Kota</th>
                   <th className="px-4 py-3.5">Durum</th>
                   <th className="px-4 py-3.5">Kayıt Tarihi</th>
                   <th className="px-5 py-3.5 text-right">İşlem</th>
@@ -250,6 +320,8 @@ export function AdminAgenciesClientView({
               <tbody className="divide-y divide-slate-100 dark:divide-[#272b37]">
                 {filteredAgencies.map((agency) => {
                   const badge = STATUS_BADGE[agency.status]
+                  const planMeta =
+                    PLAN_TIER_META[agency.planTier as AgencyPlanTier] ?? PLAN_TIER_META.trial
                   return (
                     <tr
                       key={agency.id}
@@ -281,9 +353,16 @@ export function AdminAgenciesClientView({
                           {agency.contactEmail}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300 tabular-nums">
-                        {agency.brandsCount} Marka • {agency.membersCount} Kişi • {agency.tasksCount}{' '}
-                        Görev
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[10px] font-bold ${planMeta.badgeClass}`}
+                        >
+                          {planMeta.label}
+                        </span>
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                          {agency.brandsCount}/{agency.maxBrands ?? '∞'} Marka •{' '}
+                          {agency.employeesCount}/{agency.maxEmployees ?? '∞'} Çalışan
+                        </p>
                       </td>
                       <td className="px-4 py-3.5">
                         <span
@@ -297,17 +376,27 @@ export function AdminAgenciesClientView({
                           {agency.createdAt ? formatDateWithSettings(agency.createdAt) : '-'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setSelectedAgencyId(agency.id)
-                          }}
-                          className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-200 cursor-pointer"
-                        >
-                          İncele
-                        </button>
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedAgencyId(agency.id)
+                            }}
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-200 cursor-pointer"
+                          >
+                            Hızlı İncele
+                          </button>
+                          <Link
+                            href={`/admin/agencies/${agency.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                          >
+                            <span>Detay</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -325,6 +414,17 @@ export function AdminAgenciesClientView({
           agency={selectedAgency}
           onClose={() => setSelectedAgencyId(null)}
           onFeedback={notifyFeedback}
+        />
+      )}
+
+      {/* Manuel Yeni Ajans Oluşturma Modalı */}
+      {isCreateOpen && (
+        <AdminCreateAgencyModal
+          onClose={() => setIsCreateOpen(false)}
+          onSuccess={(msg) => {
+            setIsCreateOpen(false)
+            notifyFeedback(msg)
+          }}
         />
       )}
     </div>
@@ -409,13 +509,22 @@ function AgencyReviewDrawer({
               <span data-no-translate="true">{agency.ownerEmail}</span>
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#222632] cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/admin/agencies/${agency.id}`}
+              className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            >
+              <span>Tam Yönet</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#222632] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Kaydırılabilir İçerik */}
@@ -766,6 +875,241 @@ function AgencyReviewDrawer({
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+function AdminCreateAgencyModal({
+  onClose,
+  onSuccess,
+}: {
+  onClose: () => void
+  onSuccess: (msg: string) => void
+}) {
+  const [password, setPassword] = useState('')
+  const [showPw, setShowPw] = useState(false)
+
+  const [state, formAction, isPending] = useActionState(
+    async (
+      prev: { success?: boolean; error?: string; message?: string } | null,
+      formData: FormData
+    ) => {
+      const res = await adminCreateAgencyAction(prev, formData)
+      if (res.success) {
+        onSuccess(res.message ?? 'Yeni ajans oluşturuldu.')
+      }
+      return res
+    },
+    null
+  )
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#272b37] dark:bg-[#16181f]">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#272b37]">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Yeni Ajans & Yetkili Hesabı Oluştur
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Telefon veya satış görüşmesiyle gelen bir ajansı doğrudan sisteme açın.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {state?.error && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+            {state.error}
+          </div>
+        )}
+
+        <form action={formAction} className="space-y-3.5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Ajans Adı <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                name="agency_name"
+                required
+                placeholder="Örn: Nova Dijital Ajans"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Yetkili Ad Soyad <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                name="owner_name"
+                required
+                placeholder="Örn: Mehmet Kaya"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Giriş E-postası <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                name="email"
+                required
+                placeholder="kurucu@ajans.com"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Telefon
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                placeholder="5XX XXX XX XX"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Başlangıç Şifresi <span className="text-rose-500">*</span>
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  name="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="En az 6 karakter"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-9 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((p) => !p)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer"
+                >
+                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPassword(generateSecurePassword())
+                  setShowPw(true)
+                }}
+                title="Güvenli şifre üret"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300 cursor-pointer"
+              >
+                <RefreshCw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Başlangıç Paketi
+              </label>
+              <select
+                name="plan_tier"
+                defaultValue="starter"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none cursor-pointer dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              >
+                <option value="trial">Deneme (5 Marka / 3 Çalışan)</option>
+                <option value="starter">Başlangıç (15 Marka / 8 Çalışan)</option>
+                <option value="pro">Profesyonel (50 Marka / 25 Çalışan)</option>
+                <option value="enterprise">Kurumsal (Sınırsız)</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Sektör / Uzmanlık
+              </label>
+              <input
+                type="text"
+                name="sector"
+                placeholder="Örn: 360° Dijital Pazarlama"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Web Sitesi
+              </label>
+              <input
+                type="text"
+                name="website"
+                placeholder="https://ajans.com"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Adres
+              </label>
+              <input
+                type="text"
+                name="address"
+                placeholder="İlçe / İl"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 rounded-xl border border-sky-200/80 bg-sky-50/50 px-3.5 py-2.5 text-xs font-semibold text-sky-900 cursor-pointer dark:border-sky-900/50 dark:bg-sky-950/30 dark:text-sky-200">
+            <input
+              type="checkbox"
+              name="approve_now"
+              value="true"
+              defaultChecked
+              className="h-4 w-4 rounded border-sky-300 text-sky-600 focus:ring-sky-500"
+            />
+            <span>Oluştururken hemen onayla ve Mavi Tik rozeti tanımla</span>
+          </label>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-[#272b37]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-[#272b37] dark:text-slate-300 cursor-pointer"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            >
+              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Ajansı Oluştur</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   )

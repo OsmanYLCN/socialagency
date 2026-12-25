@@ -16,7 +16,11 @@ export async function ensureSuperAdminSchema(): Promise<void> {
           ADD COLUMN IF NOT EXISTS verified_at timestamptz NULL,
           ADD COLUMN IF NOT EXISTS reviewed_by uuid NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
           ADD COLUMN IF NOT EXISTS rejection_reason text NULL,
-          ADD COLUMN IF NOT EXISTS admin_notes text NULL
+          ADD COLUMN IF NOT EXISTS admin_notes text NULL,
+          ADD COLUMN IF NOT EXISTS plan_tier varchar(32) NOT NULL DEFAULT 'trial',
+          ADD COLUMN IF NOT EXISTS plan_expires_at timestamptz NULL,
+          ADD COLUMN IF NOT EXISTS max_brands integer NULL DEFAULT 10,
+          ADD COLUMN IF NOT EXISTS max_employees integer NULL DEFAULT 5
       `
 
       await prisma.$executeRaw`
@@ -79,6 +83,27 @@ export async function ensureSuperAdminSchema(): Promise<void> {
           metadata jsonb NULL DEFAULT '{}'::jsonb,
           created_at timestamptz NOT NULL DEFAULT now()
         )
+      `
+
+      await prisma.$executeRaw`
+        CREATE TABLE IF NOT EXISTS public.platform_settings (
+          id integer PRIMARY KEY DEFAULT 1,
+          maintenance_mode boolean NOT NULL DEFAULT false,
+          maintenance_message text NULL,
+          registration_open boolean NOT NULL DEFAULT true,
+          registration_closed_message text NULL,
+          banner_enabled boolean NOT NULL DEFAULT false,
+          banner_text text NULL,
+          banner_type varchar(20) NOT NULL DEFAULT 'info',
+          updated_by_id uuid NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
+          updated_at timestamptz NOT NULL DEFAULT now()
+        )
+      `
+
+      await prisma.$executeRaw`
+        INSERT INTO public.platform_settings (id)
+        VALUES (1)
+        ON CONFLICT (id) DO NOTHING
       `
 
       await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS support_threads_agency_id_idx ON public.support_threads(agency_id)`

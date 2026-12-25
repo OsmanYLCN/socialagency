@@ -3,13 +3,17 @@
 -- Supabase SQL Editor üzerinden güvenle (idempotent) çalıştırılabilir.
 -- ============================================================================
 
--- 1. Ajanslar tablosuna doğrulama (Mavi Tik) ve inceleme kolonları ekle
+-- 1. Ajanslar tablosuna doğrulama (Mavi Tik), inceleme ve paket/kota kolonları ekle
 ALTER TABLE public.agencies
   ADD COLUMN IF NOT EXISTS is_verified boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS verified_at timestamptz NULL,
   ADD COLUMN IF NOT EXISTS reviewed_by uuid NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS rejection_reason text NULL,
-  ADD COLUMN IF NOT EXISTS admin_notes text NULL;
+  ADD COLUMN IF NOT EXISTS admin_notes text NULL,
+  ADD COLUMN IF NOT EXISTS plan_tier varchar(32) NOT NULL DEFAULT 'trial',
+  ADD COLUMN IF NOT EXISTS plan_expires_at timestamptz NULL,
+  ADD COLUMN IF NOT EXISTS max_brands integer NULL DEFAULT 10,
+  ADD COLUMN IF NOT EXISTS max_employees integer NULL DEFAULT 5;
 
 -- Zaten 'approved' durumundaki ajansların Mavi Tik bilgisini eşitle
 UPDATE public.agencies
@@ -81,11 +85,30 @@ CREATE INDEX IF NOT EXISTS admin_audit_logs_actor_id_idx ON public.admin_audit_l
 CREATE INDEX IF NOT EXISTS admin_audit_logs_action_type_idx ON public.admin_audit_logs(action_type);
 CREATE INDEX IF NOT EXISTS admin_audit_logs_created_at_idx ON public.admin_audit_logs(created_at DESC);
 
--- 6. RLS Etkinleştirme (Uygulama sunucu tarafı Prisma / Service Role üzerinden yönetir)
+-- 6. Platform Geneli Sistem Ayarları (Tekil kayıt: id = 1)
+CREATE TABLE IF NOT EXISTS public.platform_settings (
+  id integer PRIMARY KEY DEFAULT 1,
+  maintenance_mode boolean NOT NULL DEFAULT false,
+  maintenance_message text NULL,
+  registration_open boolean NOT NULL DEFAULT true,
+  registration_closed_message text NULL,
+  banner_enabled boolean NOT NULL DEFAULT false,
+  banner_text text NULL,
+  banner_type varchar(20) NOT NULL DEFAULT 'info',
+  updated_by_id uuid NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO public.platform_settings (id)
+VALUES (1)
+ON CONFLICT (id) DO NOTHING;
+
+-- 7. RLS Etkinleştirme (Uygulama sunucu tarafı Prisma / Service Role üzerinden yönetir)
 ALTER TABLE public.support_threads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.support_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_settings ENABLE ROW LEVEL SECURITY;
 
 -- ============================================================================
 -- İSTEĞE BAĞLI YARDIMCI SORGULAR (Yorum satırını kaldırıp kullanabilirsiniz)

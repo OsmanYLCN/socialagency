@@ -3,31 +3,43 @@
 import { useActionState, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  AlertTriangle,
   Check,
   Copy,
+  Download,
   Eye,
   EyeOff,
   KeyRound,
   Loader2,
+  LogOut,
+  Pencil,
   Power,
   RefreshCw,
   Search,
   ShieldPlus,
+  Trash2,
   X,
 } from 'lucide-react'
 import {
+  adminDeleteUserAction,
   adminResetUserPasswordAction,
+  adminRevokeUserSessionsAction,
+  adminUpdateUserAction,
   createSuperAdminAction,
   toggleUserActiveStatusAction,
 } from '@/app/actions/admin'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
+import { downloadSafeCsv } from '@/lib/csv'
 import { generateSecurePassword } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
 
 export interface AdminUserItem {
   id: string
+  firstName: string
+  lastName: string
   fullName: string
   email: string
+  phone: string
   role: string
   isActive: boolean
   agencyName: string | null
@@ -72,6 +84,8 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [resetTargetId, setResetTargetId] = useState<string | null>(null)
+  const [editTargetId, setEditTargetId] = useState<string | null>(null)
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
   const [isAddAdminOpen, setIsAddAdminOpen] = useState(false)
   const [feedback, setFeedback] = useState<{ text: string; isError?: boolean } | null>(null)
   const [, startTransition] = useTransition()
@@ -79,6 +93,14 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
   const resetTarget = useMemo(
     () => (resetTargetId ? users.find((u) => u.id === resetTargetId) ?? null : null),
     [users, resetTargetId]
+  )
+  const editTarget = useMemo(
+    () => (editTargetId ? users.find((u) => u.id === editTargetId) ?? null : null),
+    [users, editTargetId]
+  )
+  const deleteTarget = useMemo(
+    () => (deleteTargetId ? users.find((u) => u.id === deleteTargetId) ?? null : null),
+    [users, deleteTargetId]
   )
 
   const filteredUsers = useMemo(() => {
@@ -112,6 +134,42 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
     })
   }
 
+  const handleRevokeSessions = (user: AdminUserItem) => {
+    if (!window.confirm(`"${user.fullName}" kullanıcısının tüm cihazlardaki oturumlarını kapatmak istiyor musunuz?`)) {
+      return
+    }
+    setFeedback(null)
+    setBusyId(user.id)
+    startTransition(async () => {
+      const res = await adminRevokeUserSessionsAction(user.id)
+      setBusyId(null)
+      if (res.error) {
+        setFeedback({ text: res.error, isError: true })
+      } else {
+        setFeedback({ text: res.message ?? 'Oturumlar sonlandırıldı.' })
+        router.refresh()
+      }
+    })
+  }
+
+  const handleExportCsv = () => {
+    downloadSafeCsv(
+      'smaup-kullanicilar.csv',
+      ['Ad Soyad', 'E-posta', 'Telefon', 'Rol', 'Ajans', 'Marka', 'Durum', 'Kayıt Tarihi', 'Son Giriş'],
+      filteredUsers.map((u) => [
+        u.fullName,
+        u.email,
+        u.phone || '-',
+        ROLE_CONFIG[u.role]?.label ?? u.role,
+        u.agencyName ?? 'Platform Yönetimi',
+        u.brandName ?? '-',
+        u.isActive ? 'Aktif' : 'Pasif',
+        u.createdAt ? formatDateWithSettings(u.createdAt) : '-',
+        u.lastSignInAt ? formatDateWithSettings(u.lastSignInAt) : '-',
+      ])
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -120,18 +178,29 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
             Kullanıcı Yönetimi
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Platform genelindeki tüm kullanıcı hesaplarını arayın, erişim durumunu veya şifre desteğini yönetin.
+            Tüm kullanıcıları düzenleyin, oturumlarını uzaktan kapatın, şifre sıfırlayın veya yeni Süper Admin ekleyin.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAddAdminOpen(true)}
-          className="inline-flex w-fit items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 cursor-pointer"
-        >
-          <ShieldPlus className="h-4 w-4" />
-          <span>Yeni Süper Admin Ekle</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>CSV İndir</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAddAdminOpen(true)}
+            className="inline-flex w-fit items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 cursor-pointer"
+          >
+            <ShieldPlus className="h-4 w-4" />
+            <span>Yeni Süper Admin Ekle</span>
+          </button>
+        </div>
       </div>
 
       {feedback && (
@@ -289,37 +358,68 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
                         </p>
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex items-center gap-1">
                           {(user.role !== 'super_admin' || isSelf) && (
-                            <button
-                              type="button"
-                              onClick={() => setResetTargetId(user.id)}
-                              title="Geçici Şifre Tanımla"
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-amber-300 hover:text-amber-700 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300 cursor-pointer"
-                            >
-                              <KeyRound className="h-3.5 w-3.5" />
-                              <span>Şifre</span>
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEditTargetId(user.id)}
+                                title="Bilgileri Düzenle"
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300 cursor-pointer"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setResetTargetId(user.id)}
+                                title="Geçici Şifre Tanımla"
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-amber-300 hover:text-amber-700 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300 cursor-pointer"
+                              >
+                                <KeyRound className="h-3.5 w-3.5" />
+                              </button>
+                            </>
                           )}
 
                           {!isSelf && (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleToggleStatus(user)}
-                              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors disabled:opacity-50 cursor-pointer ${
-                                user.isActive
-                                  ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300'
-                                  : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              }`}
-                            >
-                              {isBusy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Power className="h-3.5 w-3.5" />
-                              )}
-                              <span>{user.isActive ? 'Pasife Al' : 'Aktifleştir'}</span>
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleRevokeSessions(user)}
+                                title="Tüm Cihazlardan Çıkış Yaptır"
+                                className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:border-slate-300 hover:text-slate-900 disabled:opacity-50 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300 cursor-pointer"
+                              >
+                                <LogOut className="h-3.5 w-3.5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleToggleStatus(user)}
+                                title={user.isActive ? 'Hesabı Pasife Al' : 'Hesabı Aktifleştir'}
+                                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-colors disabled:opacity-50 cursor-pointer ${
+                                  user.isActive
+                                    ? 'border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300'
+                                    : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                }`}
+                              >
+                                {isBusy ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Power className="h-3.5 w-3.5" />
+                                )}
+                                <span>{user.isActive ? 'Pasif' : 'Aktif'}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTargetId(user.id)}
+                                title="Kullanıcıyı Kalıcı Sil"
+                                className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -340,6 +440,34 @@ export function AdminUsersClientView({ users, currentAdminId }: AdminUsersClient
           onClose={() => setResetTargetId(null)}
           onSuccess={(msg) => {
             setResetTargetId(null)
+            setFeedback({ text: msg })
+            router.refresh()
+          }}
+        />
+      )}
+
+      {/* Kullanıcı Bilgisi Düzenleme Modalı */}
+      {editTarget && (
+        <AdminEditUserModal
+          key={editTarget.id}
+          user={editTarget}
+          onClose={() => setEditTargetId(null)}
+          onSuccess={(msg) => {
+            setEditTargetId(null)
+            setFeedback({ text: msg })
+            router.refresh()
+          }}
+        />
+      )}
+
+      {/* Kullanıcı Kalıcı Silme Modalı */}
+      {deleteTarget && (
+        <AdminDeleteUserModal
+          key={deleteTarget.id}
+          user={deleteTarget}
+          onClose={() => setDeleteTargetId(null)}
+          onSuccess={(msg) => {
+            setDeleteTargetId(null)
             setFeedback({ text: msg })
             router.refresh()
           }}
@@ -648,6 +776,237 @@ function AddSuperAdminModal({
             >
               {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Yöneticiyi Oluştur</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+function AdminEditUserModal({
+  user,
+  onClose,
+  onSuccess,
+}: {
+  user: AdminUserItem
+  onClose: () => void
+  onSuccess: (msg: string) => void
+}) {
+  const [state, formAction, isPending] = useActionState(
+    async (
+      prev: { success?: boolean; error?: string; message?: string } | null,
+      formData: FormData
+    ) => {
+      const res = await adminUpdateUserAction(prev, formData)
+      if (res.success) {
+        onSuccess(res.message ?? 'Kullanıcı bilgileri güncellendi.')
+      }
+      return res
+    },
+    null
+  )
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#272b37] dark:bg-[#16181f]">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Kullanıcı Bilgilerini Düzenle
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {state?.error && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+            {state.error}
+          </div>
+        )}
+
+        <form action={formAction} className="space-y-3.5">
+          <input type="hidden" name="profile_id" value={user.id} />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Ad <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                name="first_name"
+                required
+                defaultValue={user.firstName}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Soyad
+              </label>
+              <input
+                type="text"
+                name="last_name"
+                defaultValue={user.lastName}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              E-posta <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="email"
+              name="email"
+              required
+              defaultValue={user.email}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Telefon
+            </label>
+            <input
+              type="tel"
+              name="phone"
+              defaultValue={user.phone}
+              placeholder="5XX XXX XX XX"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-[#272b37] dark:text-slate-300 cursor-pointer"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            >
+              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Kaydet</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+function AdminDeleteUserModal({
+  user,
+  onClose,
+  onSuccess,
+}: {
+  user: AdminUserItem
+  onClose: () => void
+  onSuccess: (msg: string) => void
+}) {
+  const [confirmEmail, setConfirmEmail] = useState('')
+
+  const [state, formAction, isPending] = useActionState(
+    async (
+      prev: { success?: boolean; error?: string; message?: string } | null,
+      formData: FormData
+    ) => {
+      const res = await adminDeleteUserAction(prev, formData)
+      if (res.success) {
+        onSuccess(res.message ?? 'Kullanıcı kalıcı olarak silindi.')
+      }
+      return res
+    },
+    null
+  )
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl dark:border-rose-900/50 dark:bg-[#16181f]">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Kullanıcıyı Kalıcı Sil
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <p className="mb-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <strong>{user.fullName}</strong> ({user.email}) hesabı sistemden kalıcı olarak
+          kaldırılacaktır. Üzerindeki görevler iş havuzuna aktarılır.
+        </p>
+
+        {state?.error && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+            {state.error}
+          </div>
+        )}
+
+        <form action={formAction} className="space-y-4">
+          <input type="hidden" name="profile_id" value={user.id} />
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Onaylamak için e-posta adresini yazın: <span className="font-mono">{user.email}</span>
+            </label>
+            <input
+              type="email"
+              name="confirm_email"
+              required
+              value={confirmEmail}
+              onChange={(e) => setConfirmEmail(e.target.value)}
+              placeholder={user.email}
+              className="h-10 w-full rounded-xl border border-rose-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-rose-500 dark:border-rose-900/50 dark:bg-[#1a1d25] dark:text-slate-100"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-[#272b37] dark:text-slate-300 cursor-pointer"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="submit"
+              disabled={isPending || confirmEmail.trim().toLowerCase() !== user.email.toLowerCase()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 cursor-pointer"
+            >
+              {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              <span>Kalıcı Sil</span>
             </button>
           </div>
         </form>

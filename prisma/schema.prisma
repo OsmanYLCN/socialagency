@@ -505,6 +505,10 @@ model agencies {
   reviewed_by            String?                  @db.Uuid
   rejection_reason       String?
   admin_notes            String?
+  plan_tier              String                   @default("trial") @db.VarChar(32)
+  plan_expires_at        DateTime?                @db.Timestamptz(6)
+  max_brands             Int?                     @default(10)
+  max_employees          Int?                     @default(5)
   name                   String                   @db.VarChar(255)
   logo_url               String?
   established_year       Int?
@@ -605,6 +609,23 @@ model admin_audit_logs {
   @@index([actor_id])
   @@index([action_type])
   @@index([created_at(sort: Desc)])
+  @@schema("public")
+}
+
+/// Platform geneli sistem ayarları (Bakım modu, kayıt kontrolü, global duyuru bandı)
+model platform_settings {
+  id                          Int       @id @default(1)
+  maintenance_mode            Boolean   @default(false)
+  maintenance_message         String?
+  registration_open           Boolean   @default(true)
+  registration_closed_message String?
+  banner_enabled              Boolean   @default(false)
+  banner_text                 String?
+  banner_type                 String    @default("info") @db.VarChar(20)
+  updated_by_id               String?   @db.Uuid
+  updated_at                  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_by                  profiles? @relation("PlatformSettingsUpdater", fields: [updated_by_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
   @@schema("public")
 }
 
@@ -733,6 +754,7 @@ model profiles {
   support_messages       support_messages[]       @relation("SupportMessageSender")
   platform_announcements platform_announcements[] @relation("AnnouncementCreator")
   admin_audit_logs       admin_audit_logs[]       @relation("AdminAuditActor")
+  platform_settings      platform_settings[]      @relation("PlatformSettingsUpdater")
   agencies               agencies?                @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   brands          brands?           @relation(fields: [brand_id], references: [id], onUpdate: NoAction)
   users           users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)

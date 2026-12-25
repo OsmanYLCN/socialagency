@@ -38,15 +38,14 @@ export default async function AdminAgenciesPage(props: {
   const agenciesRaw = await prisma.agencies.findMany({
     include: {
       profiles: {
-        where: { role: 'agency_owner' },
         select: {
           id: true,
+          role: true,
           first_name: true,
           last_name: true,
           is_active: true,
           users: { select: { email: true } },
         },
-        take: 1,
       },
       _count: {
         select: {
@@ -60,7 +59,8 @@ export default async function AdminAgenciesPage(props: {
   })
 
   const agencies: AdminAgencyItem[] = agenciesRaw.map((a) => {
-    const owner = a.profiles[0]
+    const owner = a.profiles.find((p) => p.role === 'agency_owner')
+    const employeesCount = a.profiles.filter((p) => p.role === 'employee').length
     const social =
       a.social_media && typeof a.social_media === 'object' && !Array.isArray(a.social_media)
         ? (a.social_media as Record<string, unknown>)
@@ -74,6 +74,10 @@ export default async function AdminAgenciesPage(props: {
       verifiedAt: a.verified_at ? a.verified_at.toISOString() : null,
       rejectionReason: a.rejection_reason ?? null,
       adminNotes: a.admin_notes ?? '',
+      planTier: a.plan_tier ?? 'trial',
+      planExpiresAt: a.plan_expires_at ? a.plan_expires_at.toISOString() : null,
+      maxBrands: a.max_brands ?? null,
+      maxEmployees: a.max_employees ?? null,
       contactEmail: a.contact_email,
       contactPhone: a.contact_phone ?? null,
       address: a.address ?? null,
@@ -92,6 +96,7 @@ export default async function AdminAgenciesPage(props: {
         : 'Ajans Sahibi',
       ownerEmail: owner?.users?.email ?? a.contact_email,
       brandsCount: a._count.brands,
+      employeesCount,
       membersCount: a._count.profiles,
       tasksCount: a._count.tasks,
       createdAt: a.created_at ? a.created_at.toISOString() : null,

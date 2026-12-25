@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { getServiceClient, getAnonClient } from '@/lib/supabase/server'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { getPlatformSettings } from '@/lib/platform-settings'
 import {
   getFormString,
   normalizeHttpUrl,
@@ -166,6 +167,11 @@ export async function registerAction(
   prevState: { error: string } | null,
   formData: FormData
 ) {
+  const platformSettings = await getPlatformSettings()
+  if (!platformSettings.registrationOpen) {
+    return { error: platformSettings.registrationClosedMessage }
+  }
+
   const agencyName = getFormString(formData, 'agency_name')
   const fullName = getFormString(formData, 'full_name')
   const email = getFormString(formData, 'email')
