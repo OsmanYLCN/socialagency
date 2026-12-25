@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
-import { getAgencyOwner } from '@/lib/auth'
+import { getApprovedAgencyOwner as getAgencyOwner } from '@/lib/auth'
 import { getFormString, parseNonNegativeNumber, validateDate } from '@/lib/validation'
 import {
   finance_payment_method,

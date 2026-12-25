@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { parsePageNumber } from '@/lib/validation'
 import { CustomersClientView, type BrandItem } from './_components/CustomersClientView'
 import { Pagination } from '@/components/ui/Pagination'
@@ -23,6 +24,9 @@ export default async function CustomersPage(props: { searchParams: Promise<{ pag
   const skip = (page - 1) * pageSize
 
   const user = await requireAgencyOwner()
+  if (!isAgencyApproved(user)) {
+    return <PendingAgencyGate moduleName="Müşteriler & Markalar" />
+  }
   const agencyId = user.agencyId
 
   const agency = await prisma.agencies.findUnique({

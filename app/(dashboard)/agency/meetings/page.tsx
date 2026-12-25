@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { prisma } from '@/lib/prisma'
 import { ensureMeetingsSchema, syncUpcomingMeetingNotifications } from '@/lib/meetings-db'
 import type {
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
 
 export default async function AgencyMeetingsPage() {
   const owner = await requireAgencyOwner()
+  if (!isAgencyApproved(owner)) {
+    return <PendingAgencyGate moduleName="Toplantılar & Planner" />
+  }
   const agencyId = owner.agencyId
 
   await ensureMeetingsSchema()

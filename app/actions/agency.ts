@@ -3,7 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { getServiceClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getAgencyOwner } from '@/lib/auth'
+import {
+  getAgencyOwner as getAnyAgencyOwner,
+  getApprovedAgencyOwner as getAgencyOwner,
+} from '@/lib/auth'
 import {
   getFormString,
   normalizeHttpUrl,
@@ -1801,7 +1804,7 @@ export async function updateAgencyDetailsAction(
   const emailError = validateEmail(contactEmail)
   if (emailError) return { error: emailError }
 
-  const agencyOwner = await getAgencyOwner()
+  const agencyOwner = await getAnyAgencyOwner()
   if (!agencyOwner?.agencyId) {
     return { error: 'Bu işlem için yetkili ajans oturumu gereklidir.' }
   }

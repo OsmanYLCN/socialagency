@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { getServiceClient } from '@/lib/supabase/server'
 import { ROLE_REDIRECT } from '@/lib/constants'
 
@@ -8,12 +9,18 @@ export interface AuthenticatedUser {
   id: string
   role: string
   agencyId: string | null
+  agencyStatus: string | null
+  agencyVerified: boolean
   brandId: string | null
   firstName: string | null
   lastName: string | null
   email: string | null
   phone: string | null
   sessionId: string | null
+}
+
+export type SuperAdminUser = AuthenticatedUser & {
+  role: 'super_admin'
 }
 
 export type AgencyOwner = AuthenticatedUser & {
@@ -24,6 +31,10 @@ export type AgencyOwner = AuthenticatedUser & {
 export type EmployeeUser = AuthenticatedUser & {
   role: 'employee'
   agencyId: string
+}
+
+export function isAgencyApproved(user: { agencyStatus?: string | null }): boolean {
+  return user.agencyStatus === 'approved'
 }
 
 function getSafeRoleRedirect(role?: string | null): string {
@@ -67,6 +78,8 @@ async function resolveAuthenticatedSession(): Promise<AuthResolveStatus> {
     return { status: 'invalid_token', user: null }
   }
 
+  await ensureSuperAdminSchema()
+
   const profile = await prisma.profiles.findUnique({
     where: { id: authData.user.id },
     select: {
@@ -80,6 +93,7 @@ async function resolveAuthenticatedSession(): Promise<AuthResolveStatus> {
       agencies: {
         select: {
           status: true,
+          is_verified: true,
         },
       },
     },
@@ -96,12 +110,18 @@ async function resolveAuthenticatedSession(): Promise<AuthResolveStatus> {
     return { status: 'blocked_agency', user: null }
   }
 
+  const agencyStatus = profile.agencies?.status ?? null
+  const agencyVerified =
+    agencyStatus === 'approved' && Boolean(profile.agencies?.is_verified)
+
   return {
     status: 'ok',
     user: {
       id: profile.id,
       role: profile.role,
       agencyId: profile.agency_id,
+      agencyStatus,
+      agencyVerified,
       brandId: profile.brand_id,
       firstName: profile.first_name,
       lastName: profile.last_name,
@@ -147,6 +167,21 @@ export async function requireRole(role: string): Promise<AuthenticatedUser> {
   return user
 }
 
+export async function getSuperAdmin(): Promise<SuperAdminUser | null> {
+  const user = await getAuthenticatedUser()
+
+  if (!user || user.role !== 'super_admin') {
+    return null
+  }
+
+  return { ...user, role: 'super_admin' }
+}
+
+export async function requireSuperAdmin(): Promise<SuperAdminUser> {
+  const user = await requireRole('super_admin')
+  return { ...user, role: 'super_admin' }
+}
+
 export async function getAgencyOwner(): Promise<AgencyOwner | null> {
   const user = await getAuthenticatedUser()
 
@@ -155,6 +190,14 @@ export async function getAgencyOwner(): Promise<AgencyOwner | null> {
   }
 
   return { ...user, role: 'agency_owner', agencyId: user.agencyId }
+}
+
+export async function getApprovedAgencyOwner(): Promise<AgencyOwner | null> {
+  const owner = await getAgencyOwner()
+  if (!owner || owner.agencyStatus !== 'approved') {
+    return null
+  }
+  return owner
 }
 
 export async function requireAgencyOwner(): Promise<AgencyOwner> {

@@ -164,12 +164,28 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
 
     setIsOpen(false)
 
-    // Göreve veya Toplantılar sayfasına git
+    // Göreve, Toplantılar sayfasına veya Süper Admin ekranına git
+    if (role === 'super_admin') {
+      const lowerMsg = item.message.toLowerCase()
+      if (lowerMsg.includes('destek') || lowerMsg.includes('mesaj')) {
+        router.push('/admin/messages')
+      } else if (lowerMsg.includes('ajans') || lowerMsg.includes('başvuru')) {
+        router.push('/admin/agencies')
+      } else {
+        router.push('/admin')
+      }
+      return
+    }
+
     if (item.task_id) {
       if (role === 'employee') {
         router.push(`/employee/tasks?taskId=${item.task_id}`)
       } else {
         router.push(`/agency/tasks?taskId=${item.task_id}`)
+      }
+    } else if (item.message.toLowerCase().includes('destek')) {
+      if (role === 'agency_owner') {
+        router.push('/agency/messages')
       }
     } else if (
       item.type === 'system' ||
@@ -180,7 +196,11 @@ export function NotificationsPopover({ role }: NotificationsPopoverProps) {
       } else if (role === 'customer') {
         router.push('/customer/meetings')
       } else if (role === 'agency_owner') {
-        router.push('/agency/meetings')
+        if (item.message.toLowerCase().includes('toplantı')) {
+          router.push('/agency/meetings')
+        } else {
+          router.push('/agency')
+        }
       }
     }
   }

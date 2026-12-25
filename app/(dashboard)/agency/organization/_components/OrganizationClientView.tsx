@@ -20,13 +20,16 @@ import {
   Wallet,
   Landmark,
   ArrowRight,
+  Clock,
 } from 'lucide-react'
 import { updateAgencyDetailsAction } from '@/app/actions/agency'
+import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
 
 export interface AgencyDetailsDTO {
   id: string
   name: string
   status: string
+  isVerified: boolean
   contactEmail: string
   contactPhone: string
   establishedYear: number | null
@@ -61,19 +64,39 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
     <div className="space-y-6">
       {/* Üst Başlık ve Finans Kısayolu */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center dark:border-[#272b37]">
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
-          Ajans Bilgileri
-        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+            Ajans Bilgileri
+          </h1>
+          {agency.isVerified ? (
+            <VerifiedBadge showLabel />
+          ) : agency.status === 'pending' ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+              <Clock className="h-3.5 w-3.5" />
+              <span>Onay Bekleniyor</span>
+            </span>
+          ) : null}
+        </div>
 
-        <Link
-          href="/agency/finance"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition-all hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700 shrink-0 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-950/30"
-        >
-          <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <span>Finans Yönetimine Git</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        {agency.status === 'approved' && (
+          <Link
+            href="/agency/finance"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition-all hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700 shrink-0 dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-200 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-950/30"
+          >
+            <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Finans Yönetimine Git</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
       </div>
+
+      {agency.status === 'pending' && (
+        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3.5 text-xs leading-relaxed text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          Ajans başvurunuz inceleme aşamasındadır. Kurumsal bilgilerinizi, vergi detaylarınızı ve
+          dijital kanallarınızı eksiksiz kaydetmeniz doğrulama ve <strong>Mavi Tik</strong> onay
+          sürecinizi hızlandıracaktır.
+        </div>
+      )}
 
       {/* AJANS KURUMSAL BİLGİLERİ FORMU */}
       <form action={agencyFormAction} className="space-y-6">

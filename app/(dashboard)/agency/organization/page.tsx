@@ -40,6 +40,7 @@ export default async function AgencyOrganizationPage() {
     id: agency?.id ?? agencyId,
     name: agency?.name ?? 'Ajansım',
     status: agency?.status ?? 'pending',
+    isVerified: Boolean(agency?.status === 'approved' && agency?.is_verified),
     contactEmail: agency?.contact_email ?? owner.email ?? '',
     contactPhone: agency?.contact_phone ?? '',
     establishedYear: agency?.established_year ?? null,

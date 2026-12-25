@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
 import { getIstanbulDateString } from '@/lib/utils'
+import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
+import { PendingAgencyDashboard } from './_components/PendingAgencyDashboard'
 import { AgencyMetricsRow } from './_components/AgencyMetricsRow'
 import { AgencyChartsRow, type ContentDistribution } from './_components/AgencyChartsRow'
 import { AgencyActionButtons } from './_components/AgencyActionButtons'
@@ -68,6 +70,44 @@ function formatTimeAgo(date: Date): string {
 export default async function AgencyPage() {
   const user = await requireAgencyOwner()
   const agencyId = user.agencyId
+
+  // Onay bekleyen ajanslara kısıtlı önizleme panelini göster
+  if (!isAgencyApproved(user)) {
+    const pendingAgency = await prisma.agencies.findUnique({
+      where: { id: agencyId },
+      select: {
+        name: true,
+        contact_phone: true,
+        address: true,
+        social_media: true,
+      },
+    })
+    const socialObj =
+      pendingAgency?.social_media &&
+      typeof pendingAgency.social_media === 'object' &&
+      !Array.isArray(pendingAgency.social_media)
+        ? (pendingAgency.social_media as Record<string, unknown>)
+        : {}
+
+    const ownerName =
+      [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Ajans Yöneticisi'
+
+    return (
+      <PendingAgencyDashboard
+        agencyName={pendingAgency?.name ?? 'Ajansım'}
+        ownerName={ownerName}
+        checklist={{
+          hasContactPhone: Boolean(pendingAgency?.contact_phone?.trim()),
+          hasAddress: Boolean(pendingAgency?.address?.trim()),
+          hasWebsiteOrSocial: Boolean(
+            socialObj.website || socialObj.instagram || socialObj.linkedin
+          ),
+          hasSector: Boolean(socialObj.sector),
+          hasTaxInfo: Boolean(socialObj.tax_office && socialObj.tax_id),
+        }}
+      />
+    )
+  }
 
   let agencyName = 'Ajansım'
   let activeBrandsCount = 0
@@ -316,9 +356,12 @@ export default async function AgencyPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-        <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-          {agencyName} Genel Bakış
-        </h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+            {agencyName} Genel Bakış
+          </h1>
+          {user.agencyVerified && <VerifiedBadge size="lg" />}
+        </div>
         <div className="flex items-center gap-2">
           <span className="rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-2xs dark:border-[#272b37] dark:bg-[#16181f] dark:text-slate-300">
             {currentDateStr}

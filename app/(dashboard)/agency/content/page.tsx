@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { getIstanbulDateString } from '@/lib/utils'
 import {
   ContentPlanClientView,
@@ -16,6 +17,9 @@ export const metadata: Metadata = {
 
 export default async function AgencyContentPage() {
   const agencyOwner = await requireAgencyOwner()
+  if (!isAgencyApproved(agencyOwner)) {
+    return <PendingAgencyGate moduleName="İçerik Planı" />
+  }
   const agencyId = agencyOwner.agencyId
 
   // Takvim ve aylik metrikler icin makul tarih penceresi (-3 ay ile +5 ay arasi, Istanbul saat dilimi)

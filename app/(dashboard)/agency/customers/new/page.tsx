@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { CreateCustomerPageForm } from './_components/CreateCustomerPageForm'
 
 export const metadata: Metadata = {
@@ -8,7 +9,10 @@ export const metadata: Metadata = {
 }
 
 export default async function NewCustomerPage() {
-  await requireAgencyOwner()
+  const owner = await requireAgencyOwner()
+  if (!isAgencyApproved(owner)) {
+    return <PendingAgencyGate moduleName="Müşteri Ekleme" />
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">

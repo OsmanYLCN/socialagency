@@ -10,6 +10,7 @@ import { ROLE_SETTINGS } from '@/lib/constants'
 import { getInitials, avatarLoader } from '@/lib/utils'
 import { UserProfileModal } from './UserProfileModal'
 import { NotificationsPopover } from './NotificationsPopover'
+import { VerifiedBadge } from './VerifiedBadge'
 
 const ROLE_BADGE: Record<string, { label: string; textColor: string; colors: string }> = {
   super_admin: {
@@ -37,6 +38,8 @@ const ROLE_BADGE: Record<string, { label: string; textColor: string; colors: str
 interface TopbarProps {
   userName: string
   role: string
+  agencyStatus?: string | null
+  agencyVerified?: boolean
   initialEmail?: string
   initialPhone?: string
   initialAvatar?: string
@@ -46,6 +49,8 @@ interface TopbarProps {
 export function Topbar({
   userName,
   role,
+  agencyStatus = null,
+  agencyVerified = false,
   initialEmail = '',
   initialPhone = '',
   initialAvatar = '',
@@ -101,7 +106,15 @@ export function Topbar({
   return (
     <>
       <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white dark:border-[#262a36] dark:bg-[#14161d] px-6">
-        <div className="flex-1" />
+        <div className="flex flex-1 items-center gap-2">
+          {role === 'agency_owner' && agencyVerified && <VerifiedBadge showLabel />}
+          {role === 'agency_owner' && agencyStatus === 'pending' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span>Onay Bekleniyor (Kısıtlı Mod)</span>
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2.5">
           <NotificationsPopover role={role} />
 
@@ -139,7 +152,10 @@ export function Topbar({
                 )}
               </div>
               <div className="text-left hidden sm:block">
-                <p data-no-translate="true" className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
+                <div className="flex items-center gap-1">
+                  <p data-no-translate="true" className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
+                  {role === 'agency_owner' && agencyVerified && <VerifiedBadge size="sm" />}
+                </div>
                 <p className={`mt-1 text-[11px] font-semibold leading-none ${badge.textColor}`}>
                   {badge.label}
                 </p>

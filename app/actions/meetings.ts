@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
-import { getAgencyOwner, getAuthenticatedUser } from '@/lib/auth'
+import { getApprovedAgencyOwner as getAgencyOwner, getAuthenticatedUser } from '@/lib/auth'
 import { ensureMeetingsSchema } from '@/lib/meetings-db'
 import {
   MEETING_PLATFORMS,

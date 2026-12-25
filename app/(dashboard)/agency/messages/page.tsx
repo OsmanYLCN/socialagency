@@ -1,28 +1,59 @@
 import type { Metadata } from 'next'
-import { MessageSquare } from 'lucide-react'
+import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import {
+  AgencySupportClientView,
+  type AgencySupportThreadItem,
+} from './_components/AgencySupportClientView'
 
 export const metadata: Metadata = {
-  title: 'Mesajlar – SMAUP',
-  description: 'Ajans içi ve müşterilerle anlık mesajlaşma modülü.',
+  title: 'Mesajlar & Destek – SMAUP',
+  description: 'Platform yönetimi (Süper Admin) ile doğrudan iletişim ve destek talepleri.',
 }
 
 export default async function AgencyMessagesPage() {
-  await requireAgencyOwner()
+  const owner = await requireAgencyOwner()
+  await ensureSuperAdminSchema()
+
+  const threadsRaw = await prisma.support_threads.findMany({
+    where: { agency_id: owner.agencyId },
+    include: {
+      support_messages: {
+        include: {
+          sender: { select: { first_name: true, last_name: true } },
+        },
+        orderBy: { created_at: 'asc' },
+      },
+    },
+    orderBy: { last_message_at: 'desc' },
+    take: 100,
+  })
+
+  const threads: AgencySupportThreadItem[] = threadsRaw.map((t) => ({
+    id: t.id,
+    subject: t.subject,
+    category: t.category,
+    status: t.status as 'open' | 'answered' | 'resolved',
+    lastMessageAt: t.last_message_at.toISOString(),
+    unreadCount: t.support_messages.filter((m) => !m.is_read_by_agency).length,
+    messages: t.support_messages.map((m) => ({
+      id: m.id,
+      senderRole: m.sender_role,
+      senderName:
+        [m.sender.first_name, m.sender.last_name].filter(Boolean).join(' ') ||
+        (m.sender_role === 'super_admin' ? 'Platform Yöneticisi' : 'Siz'),
+      body: m.body,
+      createdAt: m.created_at.toISOString(),
+    })),
+  }))
 
   return (
-    <div className="flex flex-1 items-center justify-center py-20">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 dark:border-indigo-900/40 dark:bg-indigo-950/40">
-          <MessageSquare className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <h1 className="mb-2 text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100">
-          Ajans İçi & Müşteri Mesajlaşması
-        </h1>
-        <p className="text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          Bu modül çok yakında kullanıma açılacaktır.
-        </p>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-6 pb-12">
+      <AgencySupportClientView
+        threads={threads}
+        isPendingAgency={owner.agencyStatus !== 'approved'}
+      />
     </div>
   )
 }

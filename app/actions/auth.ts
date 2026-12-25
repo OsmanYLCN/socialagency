@@ -2,7 +2,9 @@
 
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
+import { prisma } from '@/lib/prisma'
 import { getServiceClient, getAnonClient } from '@/lib/supabase/server'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import {
   getFormString,
   normalizeHttpUrl,
@@ -63,14 +65,26 @@ export async function loginAction(
 
   let profile
   try {
-    const serviceClient = getServiceClient()
-    const { data, error: profileError } = await serviceClient
-      .from('profiles')
-      .select('role, agency_id, first_name, last_name, avatar_url, is_active, agencies(status)')
-      .eq('id', authData.user.id)
-      .maybeSingle()
+    await ensureSuperAdminSchema()
+    const data = await prisma.profiles.findUnique({
+      where: { id: authData.user.id },
+      select: {
+        role: true,
+        agency_id: true,
+        first_name: true,
+        last_name: true,
+        avatar_url: true,
+        is_active: true,
+        agencies: {
+          select: {
+            status: true,
+            rejection_reason: true,
+          },
+        },
+      },
+    })
 
-    if (profileError || !data) {
+    if (!data) {
       return { error: 'Profil bilgisi bulunamadı. Lütfen yöneticinizle iletişime geçin.' }
     }
 
@@ -79,11 +93,22 @@ export async function loginAction(
       return { error: 'Hesabınız askıya alınmıştır veya aktif değildir. Lütfen yöneticinizle iletişime geçin.' }
     }
 
-    const agencyRel = Array.isArray(data.agencies) ? data.agencies[0] : data.agencies
-    const agencyStatus = (agencyRel as { status?: string } | null)?.status
-    if (agencyStatus === 'suspended' || agencyStatus === 'rejected') {
+    const agencyStatus = data.agencies?.status
+    if (agencyStatus === 'suspended') {
       await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
-      return { error: 'Ajans hesabınız askıya alınmış veya reddedilmiştir. Lütfen yöneticinizle iletişime geçin.' }
+      return {
+        error:
+          'Ajans hesabınız geçici olarak askıya alınmıştır. Bilgi almak için platform yönetimiyle iletişime geçin.',
+      }
+    }
+    if (agencyStatus === 'rejected') {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+      const reason = data.agencies?.rejection_reason?.trim()
+      return {
+        error: reason
+          ? `Ajans başvurunuz reddedilmiştir. Gerekçe: ${reason}`
+          : 'Ajans başvurunuz reddedilmiştir. Detaylı bilgi için platform yönetimiyle iletişime geçin.',
+      }
     }
 
     profile = data
@@ -237,6 +262,28 @@ export async function registerAction(
     await serviceClient.auth.admin.deleteUser(newUser.user.id)
     await serviceClient.from('agencies').delete().eq('id', agency.id)
     return { error: `Profil oluşturulamadı: ${profileError.message}` }
+  }
+
+  // Aktif Süper Admin'lere yeni ajans başvurusu bildirimi gönder
+  try {
+    const { data: superAdmins } = await serviceClient
+      .from('profiles')
+      .select('id')
+      .eq('role', 'super_admin')
+      .neq('is_active', false)
+
+    if (superAdmins && superAdmins.length > 0) {
+      await serviceClient.from('notifications').insert(
+        superAdmins.map((admin) => ({
+          profile_id: admin.id,
+          type: 'system',
+          message: `Yeni ajans başvurusu: "${agencyName}" onay bekliyor.`,
+          is_read: false,
+        }))
+      )
+    }
+  } catch {
+    // Bildirim gönderilemese bile kayıt tamamlanmalı
   }
 
   let anonClient

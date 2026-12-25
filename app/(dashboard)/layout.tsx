@@ -29,12 +29,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Suspense fallback={null}>
         <RouteProgressBar />
       </Suspense>
-      <Sidebar role={userRole} />
+      <Sidebar
+        role={userRole}
+        agencyStatus={user.agencyStatus}
+        agencyVerified={user.agencyVerified}
+      />
 
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar
           userName={userName}
           role={userRole}
+          agencyStatus={user.agencyStatus}
+          agencyVerified={user.agencyVerified}
           initialEmail={userEmail}
           initialPhone={userPhone}
           initialAvatar={userAvatar}

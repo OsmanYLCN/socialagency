@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { getLocalDateString } from '@/lib/utils'
 import { FinanceClientView } from './_components/FinanceClientView'
 import type {
@@ -36,6 +37,9 @@ function toSafeObj(raw: unknown): Record<string, unknown> {
 
 export default async function AgencyFinancePage() {
   const owner = await requireAgencyOwner()
+  if (!isAgencyApproved(owner)) {
+    return <PendingAgencyGate moduleName="Finans Yönetimi" />
+  }
   const agencyId = owner.agencyId
   const todayStr = getLocalDateString()
 

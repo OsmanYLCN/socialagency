@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { getLocalDateString, getTaskDueStatus } from '@/lib/utils'
 import { isValidUuid, parsePageNumber } from '@/lib/validation'
 import {
@@ -30,6 +31,9 @@ export default async function AgencyTasksPage(props: {
   const skip = (page - 1) * pageSize
 
   const agencyOwner = await requireAgencyOwner()
+  if (!isAgencyApproved(agencyOwner)) {
+    return <PendingAgencyGate moduleName="Görev Yönetimi" />
+  }
   const agencyId = agencyOwner.agencyId
 
   const taskInclude = {

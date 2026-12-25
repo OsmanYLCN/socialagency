@@ -14,28 +14,36 @@ import {
   Building2,
   Wallet,
   ChevronLeft,
+  ShieldCheck,
+  History,
+  Lock,
 } from 'lucide-react'
 
 interface NavItem {
   label: string
   href: string
   icon: React.ElementType
+  requiresApproval?: boolean
 }
 
 const NAV_ITEMS: Record<string, NavItem[]> = {
   super_admin: [
-    { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { label: 'Genel Bakış', href: '/admin', icon: LayoutDashboard },
+    { label: 'Ajanslar & Onay', href: '/admin/agencies', icon: ShieldCheck },
+    { label: 'Kullanıcılar', href: '/admin/users', icon: Users },
+    { label: 'İletişim & Duyuru', href: '/admin/messages', icon: MessageSquare },
+    { label: 'İşlem Geçmişi', href: '/admin/activity', icon: History },
   ],
   agency_owner: [
     { label: 'Dashboard', href: '/agency', icon: LayoutDashboard },
-    { label: 'Müşteriler', href: '/agency/customers', icon: Users },
-    { label: 'Çalışanlar', href: '/agency/employees', icon: UserCheck },
-    { label: 'Görev Yönetimi', href: '/agency/tasks', icon: CheckSquare },
-    { label: 'İçerik Planı', href: '/agency/content', icon: Calendar },
-    { label: 'Finans Yönetimi', href: '/agency/finance', icon: Wallet },
+    { label: 'Müşteriler', href: '/agency/customers', icon: Users, requiresApproval: true },
+    { label: 'Çalışanlar', href: '/agency/employees', icon: UserCheck, requiresApproval: true },
+    { label: 'Görev Yönetimi', href: '/agency/tasks', icon: CheckSquare, requiresApproval: true },
+    { label: 'İçerik Planı', href: '/agency/content', icon: Calendar, requiresApproval: true },
+    { label: 'Finans Yönetimi', href: '/agency/finance', icon: Wallet, requiresApproval: true },
     { label: 'Ajans Bilgileri', href: '/agency/organization', icon: Building2 },
     { label: 'Mesajlar', href: '/agency/messages', icon: MessageSquare },
-    { label: 'Toplantılar', href: '/agency/meetings', icon: Video },
+    { label: 'Toplantılar', href: '/agency/meetings', icon: Video, requiresApproval: true },
   ],
   employee: [
     { label: 'Dashboard', href: '/employee', icon: LayoutDashboard },
@@ -50,14 +58,18 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
 
 interface SidebarProps {
   role: string
+  agencyStatus?: string | null
+  agencyVerified?: boolean
 }
 
 // Açılır kapanır sol menüyü akıcı animasyonlarla gösterir
-export function Sidebar({ role }: SidebarProps) {
+export function Sidebar({ role, agencyStatus = null, agencyVerified = false }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const pathname = usePathname()
   const navItems = NAV_ITEMS[role] ?? NAV_ITEMS.agency_owner
   const homeHref = navItems[0]?.href ?? '/agency'
+  const isPendingAgency = role === 'agency_owner' && agencyStatus !== 'approved'
+  void agencyVerified
 
   return (
     <aside
@@ -116,7 +128,7 @@ export function Sidebar({ role }: SidebarProps) {
               SMAUP
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mt-1 whitespace-nowrap">
-              Agency Suite
+              {role === 'super_admin' ? 'Platform Admin' : 'Agency Suite'}
             </span>
           </div>
         </Link>
@@ -145,14 +157,26 @@ export function Sidebar({ role }: SidebarProps) {
             (item.href !== '/admin' && item.href !== '/agency' && item.href !== '/employee' && item.href !== '/customer' && pathname.startsWith(item.href))
           const Icon = item.icon
 
+          const isLocked = Boolean(isPendingAgency && item.requiresApproval)
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              title={isCollapsed ? item.label : undefined}
+              title={
+                isCollapsed
+                  ? isLocked
+                    ? `${item.label} (Onay Bekleniyor)`
+                    : item.label
+                  : isLocked
+                  ? 'Ajans onayından sonra açılır'
+                  : undefined
+              }
               className={`group relative flex h-10 w-full items-center rounded-xl transition-colors duration-200 ${
                 isActive
                   ? 'bg-indigo-50/90 font-semibold text-indigo-700 shadow-sm shadow-indigo-100/50 dark:bg-indigo-950/40 dark:text-indigo-300 dark:shadow-none'
+                  : isLocked
+                  ? 'text-slate-400 hover:bg-slate-100/50 dark:text-slate-500 dark:hover:bg-slate-800/40'
                   : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
               }`}
             >
@@ -161,13 +185,15 @@ export function Sidebar({ role }: SidebarProps) {
                   className={`h-4.5 w-4.5 transition-colors duration-200 ${
                     isActive
                       ? 'text-indigo-600 dark:text-indigo-400'
+                      : isLocked
+                      ? 'text-slate-300 dark:text-slate-600'
                       : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
                   }`}
                 />
               </div>
 
               <div
-                className={`flex flex-1 items-center overflow-hidden pr-3 transition-all duration-300 ease-in-out ${
+                className={`flex flex-1 items-center justify-between gap-2 overflow-hidden pr-3 transition-all duration-300 ease-in-out ${
                   isCollapsed
                     ? 'max-w-0 opacity-0 -translate-x-2 pointer-events-none'
                     : 'max-w-45 opacity-100 translate-x-0'
@@ -176,6 +202,9 @@ export function Sidebar({ role }: SidebarProps) {
                 <span className="truncate text-sm font-medium whitespace-nowrap">
                   {item.label}
                 </span>
+                {isLocked && (
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-slate-300 dark:text-slate-600" />
+                )}
               </div>
             </Link>
           )
