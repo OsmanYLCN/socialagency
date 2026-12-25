@@ -67,6 +67,10 @@ export function Topbar({
   const menuRef = useRef<HTMLDivElement>(null)
 
   const currentName = nameOverride ?? (userName || 'Ajans Yöneticisi')
+  const isGenericDisplayName =
+    currentName === 'Platform Yöneticisi' ||
+    currentName === 'Ajans Yöneticisi' ||
+    currentName === 'Kullanıcı'
   const currentEmail = emailOverride ?? initialEmail
   const currentPhone = phoneOverride ?? initialPhone
   const currentAvatar = avatarOverride ?? initialAvatar
@@ -153,7 +157,7 @@ export function Topbar({
               </div>
               <div className="text-left hidden sm:block">
                 <div className="flex items-center gap-1">
-                  <p data-no-translate="true" className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
+                  <p data-no-translate={isGenericDisplayName ? undefined : 'true'} className="text-xs font-bold leading-none text-slate-900 dark:text-slate-100">{currentName}</p>
                   {role === 'agency_owner' && agencyVerified && <VerifiedBadge size="sm" />}
                 </div>
                 <p className={`mt-1 text-[11px] font-semibold leading-none ${badge.textColor}`}>
@@ -186,7 +190,7 @@ export function Topbar({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p data-no-translate="true" className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{currentName}</p>
+                    <p data-no-translate={isGenericDisplayName ? undefined : 'true'} className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{currentName}</p>
                     {currentEmail && (
                       <p data-no-translate="true" className="text-[11px] text-slate-400 dark:text-slate-400 truncate">{currentEmail}</p>
                     )}
