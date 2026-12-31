@@ -54,7 +54,9 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
   employee: [
     { label: 'Dashboard', href: '/employee', icon: LayoutDashboard },
     { label: 'Görevlerim', href: '/employee/tasks', icon: CheckSquare },
+    { label: 'İçerik Takvimi', href: '/employee/content', icon: Calendar },
     { label: 'Medya Kasası', href: '/employee/files', icon: HardDrive },
+    { label: 'Mesajlar', href: '/employee/messages', icon: MessageSquare },
     { label: 'Toplantılar', href: '/employee/meetings', icon: Video },
   ],
   customer: [

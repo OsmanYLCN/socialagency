@@ -20,7 +20,8 @@ export async function ensureSuperAdminSchema(): Promise<void> {
           ADD COLUMN IF NOT EXISTS plan_tier varchar(32) NOT NULL DEFAULT 'trial',
           ADD COLUMN IF NOT EXISTS plan_expires_at timestamptz NULL,
           ADD COLUMN IF NOT EXISTS max_brands integer NULL DEFAULT 10,
-          ADD COLUMN IF NOT EXISTS max_employees integer NULL DEFAULT 5
+          ADD COLUMN IF NOT EXISTS max_employees integer NULL DEFAULT 5,
+          ADD COLUMN IF NOT EXISTS max_storage_gb integer NULL DEFAULT 5
       `
 
       await prisma.$executeRaw`
@@ -117,8 +118,8 @@ export async function ensureSuperAdminSchema(): Promise<void> {
       await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS admin_audit_logs_created_at_idx ON public.admin_audit_logs(created_at DESC)`
 
       superAdminSchemaEnsured = true
-    } catch {
-      superAdminSchemaEnsured = true
+    } catch (err) {
+      console.error('ensureSuperAdminSchema failed:', err)
     } finally {
       ensurePromise = null
     }

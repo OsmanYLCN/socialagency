@@ -1628,6 +1628,29 @@ export const TR_TO_EN_EXACT: Record<string, string> = {
   'Henüz bu göreve doğrudan dosya yüklenmemiş. Drive linki yerine video veya görseli buradan yükleyebilirsiniz.': 'No files uploaded directly to this task yet. Upload videos or visuals here instead of using Drive links.',
   'Cloudflare R2 bağlantısı bekleniyor': 'Waiting for Cloudflare R2 Configuration',
   'Cloudflare R2 anahtarları eklendiğinde doğrudan dosya yükleme aktif olacaktır.': 'Direct file uploads will activate automatically once Cloudflare R2 keys are configured.',
+
+  // Mesajlaşma Sistemi & Çalışan Aylık İçerik Takvimi
+  'Mesajlar – SMAUP': 'Messages – SMAUP',
+  'İçerik Takvimi': 'Content Calendar',
+  'İçerik Takvimi – SMAUP': 'Content Calendar – SMAUP',
+  'Ekip & Müşteri': 'Team & Clients',
+  'Platform Desteği': 'Platform Support',
+  'Genel Ekip': 'General Team',
+  'Marka Kanalı': 'Brand Channel',
+  'Marka Sohbet Kanalı Oluştur': 'Create Brand Chat Channel',
+  'Yeni Sohbet': 'New Chat',
+  'Yeni Sohbet Başlat': 'Start New Chat',
+  'Kanal Adı': 'Channel Name',
+  'Katılımcıları Seçin': 'Select Participants',
+  'Kanalı Oluştur': 'Create Channel',
+  'Sohbet bulunamadı.': 'No conversations found.',
+  'Bir kanal seçin veya yeni sohbet başlatın': 'Select a channel or start a new conversation',
+  'Henüz mesaj yok. İlk mesajı göndererek sohbeti başlatabilirsiniz.': 'No messages yet. Send the first message to start chatting.',
+  'Mesajlaşabileceğiniz kayıtlı ekip üyesi veya kişi bulunmuyor.': 'No team members or contacts available to message.',
+  Yaz: 'Message',
+  'Tüm Ajans': 'All Agency',
+  'Benim Görevlerim': 'My Tasks',
+  'Size atandı': 'Assigned to you',
 }
 
 const TR_TO_EN_ATTR: Record<string, string> = {
@@ -1716,6 +1739,11 @@ const TR_TO_EN_ATTR: Record<string, string> = {
   'Yeniden Adlandır': 'Rename',
   'Çöp Kutusuna Taşı': 'Move to Trash',
   'Klasörleri aç': 'Toggle folders',
+  'Kanal veya kişi ara...': 'Search channel or person...',
+  'Mesajınızı yazın... (Enter ile gönder)': 'Type a message... (Press Enter to send)',
+  'Örn: Marka X Prodüksiyon': 'e.g., Brand X Production',
+  'Marka filtresi': 'Filter by brand',
+  'Platform filtresi': 'Filter by platform',
 }
 
 function replaceTurkishMonths(str: string): string {
@@ -1950,6 +1978,9 @@ const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
   [/^(\d+)\s+gün kaldı$/, (_, n) => `${n}d left`],
   [/^(\d+)\s+gün geçti$/, (_, n) => `${n}d overdue`],
   [/^(\d+)\s+kişiye ulaştı$/, (_, n) => `Delivered to ${n} recipient(s)`],
+  [/^(\d+)\s+üye$/, (_, n) => `${n} members`],
+  [/^(\d+)\s+katılımcı$/, (_, n) => `${n} participants`],
+  [/^Yeni mesaj \((.+?)\):\s*(.+)$/, (_, ch, body) => `New message (${ch === '#Genel Ekip' ? '#General Team' : ch}): ${body}`],
   [/^Başvuru:\s*(.+)$/, (_, d) => `Applied: ${d}`],
   [/^Kayıt:\s*(.+)$/, (_, d) => `Joined: ${d}`],
   [/^Son giriş:\s*(.+)$/, (_, d) => `Last sign-in: ${d === 'Yok' ? 'Never' : d}`],

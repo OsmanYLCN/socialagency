@@ -1,34 +1,44 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { requireAgencyOwner } from '@/lib/auth'
+import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
-import {
-  AgencySupportClientView,
-  type AgencySupportThreadItem,
-} from './_components/AgencySupportClientView'
+import { loadAgencyChatData } from '@/lib/chat-loader'
+import type { AgencySupportThreadItem } from './_components/AgencySupportClientView'
+import { AgencyMessagesHub } from './_components/AgencyMessagesHub'
 
 export const metadata: Metadata = {
-  title: 'Mesajlar & Destek – SMAUP',
-  description: 'Platform yönetimi (Süper Admin) ile doğrudan iletişim ve destek talepleri.',
+  title: 'Mesajlar – SMAUP',
+  description: 'Ekip içi sohbet, müşteri iletişimi ve platform destek hattı.',
 }
 
 export default async function AgencyMessagesPage() {
   const owner = await requireAgencyOwner()
   await ensureSuperAdminSchema()
 
-  const threadsRaw = await prisma.support_threads.findMany({
-    where: { agency_id: owner.agencyId },
-    include: {
-      support_messages: {
-        include: {
-          sender: { select: { first_name: true, last_name: true } },
+  const approved = isAgencyApproved(owner)
+
+  const [threadsRaw, chatData] = await Promise.all([
+    prisma.support_threads.findMany({
+      where: { agency_id: owner.agencyId },
+      include: {
+        support_messages: {
+          include: {
+            sender: { select: { first_name: true, last_name: true } },
+          },
+          orderBy: { created_at: 'asc' },
         },
-        orderBy: { created_at: 'asc' },
       },
-    },
-    orderBy: { last_message_at: 'desc' },
-    take: 100,
-  })
+      orderBy: { last_message_at: 'desc' },
+      take: 100,
+    }),
+    approved
+      ? loadAgencyChatData({
+          userId: owner.id,
+          agencyId: owner.agencyId,
+          role: 'agency_owner',
+        })
+      : Promise.resolve(null),
+  ])
 
   const threads: AgencySupportThreadItem[] = threadsRaw.map((t) => ({
     id: t.id,
@@ -50,9 +60,10 @@ export default async function AgencyMessagesPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      <AgencySupportClientView
-        threads={threads}
-        isPendingAgency={owner.agencyStatus !== 'approved'}
+      <AgencyMessagesHub
+        chatData={chatData}
+        supportThreads={threads}
+        isPendingAgency={!approved}
       />
     </div>
   )

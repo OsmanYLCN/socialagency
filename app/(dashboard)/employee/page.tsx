@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireEmployee } from '@/lib/auth'
-import { getLocalDateString } from '@/lib/utils'
+import { getIstanbulDateString } from '@/lib/utils'
 import type { EmployeeTaskItem } from './types'
 import { EmployeeDashboardHeader } from './_components/EmployeeDashboardHeader'
 import { EmployeeMetricsRow } from './_components/EmployeeMetricsRow'
@@ -17,13 +17,17 @@ export const metadata: Metadata = {
 }
 
 function getFormattedDate(): string {
-  const now = new Date()
+  const parts = getIstanbulDateString().split('-')
+  const year = Number(parts[0])
+  const monthIdx = Number(parts[1]) - 1
+  const day = Number(parts[2])
+  const utcDate = new Date(Date.UTC(year, monthIdx, day))
   const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
   const months = [
     'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
     'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
   ]
-  return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${days[now.getDay()]}`
+  return `${day} ${months[monthIdx]} ${year}, ${days[utcDate.getUTCDay()]}`
 }
 
 export default async function EmployeePage() {
@@ -98,7 +102,7 @@ export default async function EmployeePage() {
   const employeeTitle = typeof rawMeta.title === 'string' && rawMeta.title.trim() ? rawMeta.title.trim() : null
   const employeeDepartment = typeof rawMeta.department === 'string' && rawMeta.department.trim() ? rawMeta.department.trim() : null
 
-  const todayStr = getLocalDateString()
+  const todayStr = getIstanbulDateString()
 
   const myTasks: EmployeeTaskItem[] = myTasksRaw.map((t) => ({
     id: t.id,
