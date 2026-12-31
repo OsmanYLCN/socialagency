@@ -90,6 +90,7 @@ export function Topbar({
 
   const badge = ROLE_BADGE[role] ?? ROLE_BADGE.agency_owner
   const initials = getInitials(currentName)
+  void agencyStatus
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -109,15 +110,9 @@ export function Topbar({
 
   return (
     <>
-      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white dark:border-[#262a36] dark:bg-[#14161d] px-6">
+      <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white dark:border-[#242833] dark:bg-[#13151a] px-6">
         <div className="flex flex-1 items-center gap-2">
           {role === 'agency_owner' && agencyVerified && <VerifiedBadge showLabel />}
-          {role === 'agency_owner' && agencyStatus === 'pending' && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-              <span>Onay Bekleniyor (Kısıtlı Mod)</span>
-            </span>
-          )}
         </div>
         <div className="flex items-center gap-2.5">
           <NotificationsPopover role={role} />

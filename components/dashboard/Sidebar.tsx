@@ -81,7 +81,7 @@ export function Sidebar({ role, agencyStatus = null, agencyVerified = false }: S
 
   return (
     <aside
-      className={`relative flex h-full shrink-0 flex-col border-r border-slate-200/80 bg-white dark:border-[#262a36] dark:bg-[#14161d] transition-[width] duration-300 ease-in-out select-none will-change-[width] ${
+      className={`relative flex h-full shrink-0 flex-col border-r border-slate-200/80 bg-white dark:border-[#242833] dark:bg-[#13151a] transition-[width] duration-300 ease-in-out select-none will-change-[width] ${
         isCollapsed ? 'w-20' : 'w-64'
       }`}
     >
@@ -108,7 +108,7 @@ export function Sidebar({ role, agencyStatus = null, agencyVerified = false }: S
           className="flex w-full items-center overflow-hidden rounded-xl py-1.5 focus:outline-none"
         >
           <div className="flex h-10 w-14 shrink-0 items-center justify-center">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 dark:bg-indigo-600 text-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95">
               <svg
                 className="h-5 w-5 text-slate-100"
                 viewBox="0 0 24 24"

@@ -2,47 +2,90 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   SMAUP Design System — Mercury & Notion Editorial Minimal (Light + Dark)
+   ========================================================================== */
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f7f5;
+  --foreground: #14161a;
+
+  /* Açık Tema Ana Marka Vurgusu: Derin Mürekkep Lacivert (Keskin, Kurumsal, Soluk Değil) */
+  --brand-50: #f0f4fa;
+  --brand-100: #e1eaf6;
+  --brand-200: #c3d5ed;
+  --brand-300: #91b3e0;
+  --brand-400: #5585c9;
+  --brand-500: #2c5aa0;
+  --brand-600: #1e3a5f;
+  --brand-700: #162c49;
+  --brand-800: #11223a;
+  --brand-900: #0c1829;
+  --brand-950: #08101c;
+
+  /* Açık Tema Nötr Sıcak Taş/Slate Yüzeyleri */
+  --surface-50: #f7f7f5;
+  --surface-100: #f0f0ec;
+  --surface-200: #e5e4df;
+  --surface-300: #d4d3cc;
+  --surface-400: #8e929c;
+  --surface-500: #666b76;
+  --surface-600: #4b505b;
+  --surface-700: #363a44;
+  --surface-800: #22252d;
+  --surface-900: #14161a;
+  --surface-950: #0b0c0f;
 }
 
 html.dark {
-  --background: #0f1115;
-  --foreground: #f8fafc;
+  --background: #0c0d10;
+  --foreground: #f4f5f7;
   color-scheme: dark;
+
+  /* Koyu Tema Ana Marka Vurgusu: Net Safir Mavi (Siyah zeminde yüksek kontrast, sıfır neon mor) */
+  --brand-50: #162033;
+  --brand-100: #1d2b45;
+  --brand-200: #2a3e63;
+  --brand-300: #8ab0ed;
+  --brand-400: #6e9be8;
+  --brand-500: #4b7ee0;
+  --brand-600: #3366cc;
+  --brand-700: #4577de;
+  --brand-800: #264d9c;
+  --brand-900: #1b3670;
+  --brand-950: #111d36;
 }
 
 /* ==========================================================================
-   SMAUP Dark Theme: Profesyonel Gri / Antrasit Tasarım Sistemi (Charcoal Palette)
+   SMAUP Dark Theme: Derin Siyah / Antrasit Tasarım Sistemi
    ========================================================================== */
 
 html.dark body {
-  background-color: #0f1115 !important;
-  color: #f8fafc !important;
+  background-color: #0c0d10 !important;
+  color: #f4f5f7 !important;
 }
 
-/* 1. Sayfa ve Ana Konteyner Zeminleri (Derin Nötr Antrasit) */
+/* 1. Sayfa ve Ana Konteyner Zeminleri (Derin Obsidian Siyah) */
 html.dark .bg-slate-50,
 html.dark .bg-gray-50,
 html.dark [class*="bg-slate-50/"],
 html.dark [class*="bg-gray-50/"] {
-  background-color: #0f1115 !important;
+  background-color: #0c0d10 !important;
 }
 
-/* 2. Kartlar, Paneller, Kutular ve Yüzeyler (Orta Antrasit Kömür Grisi) */
+/* 2. Kartlar, Paneller, Kutular ve Yüzeyler (Yükseltilmiş Kömür Siyahı) */
 html.dark .bg-white,
 html.dark [class*="bg-white/"] {
-  background-color: #16181f !important;
+  background-color: #13151a !important;
 }
 
 /* 3. Kart İçi Alt Kutular, İkincil Alanlar ve Gri Rozetler */
 html.dark .bg-slate-100,
 html.dark [class*="bg-slate-100/"] {
-  background-color: #1e212b !important;
+  background-color: #1b1e26 !important;
 }
 
-/* 4. Kenarlıklar (Borders & Dividers) - İnce, Şık Antrasit Çizgiler */
+/* 4. Kenarlıklar (Borders & Dividers) - Jilet İnceliğinde Antrasit Çizgiler */
 html.dark .border-slate-200,
 html.dark .border-gray-200,
 html.dark [class*="border-slate-200/"],
@@ -51,50 +94,46 @@ html.dark .border-slate-100,
 html.dark .border-gray-100,
 html.dark [class*="border-slate-100/"],
 html.dark [class*="border-gray-100/"] {
-  border-color: #272b37 !important;
+  border-color: #242833 !important;
 }
 
 /* 5. Metin Renkleri - Yüksek Kontrastlı, Net ve Okunabilir */
-/* Başlıklar, Kart Başlıkları ve Önemli Veriler */
 html.dark .text-slate-900,
 html.dark .text-gray-900,
 html.dark .text-slate-800,
 html.dark .text-gray-800 {
-  color: #f8fafc !important;
+  color: #f4f5f7 !important;
 }
 
-/* Gövde Metinleri ve İkincil Başlıklar */
 html.dark .text-slate-700,
 html.dark .text-slate-600,
 html.dark .text-gray-700,
 html.dark .text-gray-600 {
-  color: #cbd5e1 !important;
+  color: #c5cbd6 !important;
 }
 
-/* Alt Metinler, Açıklamalar ve Etiketler */
 html.dark .text-slate-500,
 html.dark .text-gray-500 {
-  color: #94a3b8 !important;
+  color: #8f96a4 !important;
 }
 
-/* Muted / Placeholder / İkincil İkonlar */
 html.dark .text-slate-400,
 html.dark .text-gray-400 {
-  color: #64748b !important;
+  color: #6b7280 !important;
 }
 
 /* 6. Form Elemanları (Input, Select, Textarea) */
 html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
 html.dark select,
 html.dark textarea {
-  background-color: #1a1d26 !important;
-  border-color: #2a2f3d !important;
-  color: #f8fafc !important;
+  background-color: #171a21 !important;
+  border-color: #282d3a !important;
+  color: #f4f5f7 !important;
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #64748b !important;
+  color: #6b7280 !important;
 }
 
 /* 7. Hover Durumları */
@@ -104,7 +143,7 @@ html.dark .hover\:bg-white:hover,
 html.dark [class*="hover:bg-slate-50"]:hover,
 html.dark [class*="hover:bg-slate-100"]:hover,
 html.dark [class*="hover:bg-white"]:hover {
-  background-color: #222632 !important;
+  background-color: #1e222c !important;
 }
 
 html.dark .hover\:text-slate-900:hover {
@@ -114,75 +153,83 @@ html.dark .hover\:text-slate-900:hover {
 /* 8. Bölücüler (Dividers & Tables) */
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #272b37 !important;
+  border-color: #242833 !important;
 }
 
-/* 9. Renkli Rozetler ve İkon Kutucukları (Pastel Modern Dark Tonları) */
-html.dark .bg-indigo-50 {
-  background-color: rgba(123, 135, 214, 0.14) !important;
-  color: #b4bcf0 !important;
+/* 9. Renkli Rozetler ve İkon Kutucukları (Koyu Temada Dengeli ve Net Kontrast) */
+html.dark .bg-indigo-50,
+html.dark [class*="bg-indigo-50/"] {
+  background-color: rgba(51, 102, 204, 0.16) !important;
+  color: #93b8f7 !important;
 }
 html.dark .border-indigo-100,
 html.dark [class*="border-indigo-100"],
 html.dark [class*="border-indigo-200"] {
-  border-color: rgba(123, 135, 214, 0.26) !important;
+  border-color: rgba(75, 126, 224, 0.3) !important;
 }
 
-html.dark .bg-emerald-50 {
-  background-color: rgba(107, 181, 150, 0.14) !important;
-  color: #95d1b8 !important;
+html.dark .bg-emerald-50,
+html.dark [class*="bg-emerald-50/"] {
+  background-color: rgba(22, 163, 74, 0.15) !important;
+  color: #6ee7a8 !important;
 }
 html.dark .border-emerald-100,
 html.dark [class*="border-emerald-100"],
 html.dark [class*="border-emerald-200"] {
-  border-color: rgba(107, 181, 150, 0.26) !important;
+  border-color: rgba(34, 197, 94, 0.28) !important;
 }
 
-html.dark .bg-sky-50 {
-  background-color: rgba(111, 167, 219, 0.14) !important;
-  color: #9fc6ea !important;
+html.dark .bg-sky-50,
+html.dark [class*="bg-sky-50/"] {
+  background-color: rgba(14, 165, 233, 0.15) !important;
+  color: #7dd3fc !important;
 }
 html.dark .border-sky-100,
 html.dark [class*="border-sky-100"] {
-  border-color: rgba(111, 167, 219, 0.26) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
 }
 
-html.dark .bg-amber-50 {
-  background-color: rgba(214, 172, 79, 0.14) !important;
-  color: #e8cc88 !important;
+html.dark .bg-amber-50,
+html.dark [class*="bg-amber-50/"] {
+  background-color: rgba(217, 119, 6, 0.16) !important;
+  color: #fbbf24 !important;
 }
 html.dark .border-amber-100,
-html.dark [class*="border-amber-100"] {
-  border-color: rgba(214, 172, 79, 0.26) !important;
+html.dark [class*="border-amber-100"],
+html.dark [class*="border-amber-200"] {
+  border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
-html.dark .bg-rose-50 {
-  background-color: rgba(223, 130, 145, 0.14) !important;
-  color: #ebb0ba !important;
+html.dark .bg-rose-50,
+html.dark [class*="bg-rose-50/"] {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+  color: #fda4af !important;
 }
 html.dark .border-rose-100,
-html.dark [class*="border-rose-100"] {
-  border-color: rgba(223, 130, 145, 0.26) !important;
+html.dark [class*="border-rose-100"],
+html.dark [class*="border-rose-200"] {
+  border-color: rgba(244, 63, 94, 0.28) !important;
 }
 
-html.dark .bg-purple-50 {
-  background-color: rgba(154, 135, 214, 0.14) !important;
-  color: #c8bbed !important;
+html.dark .bg-purple-50,
+html.dark [class*="bg-purple-50/"] {
+  background-color: rgba(124, 58, 237, 0.15) !important;
+  color: #c4b5fd !important;
 }
 
 /* 10. SVG Grafik Çizgileri ve Daireleri */
 html.dark svg line[stroke="#f1f5f9"],
 html.dark svg line[stroke="#e2e8f0"] {
-  stroke: #272b37 !important;
+  stroke: #242833 !important;
 }
 
 html.dark svg circle[stroke="#f1f5f9"],
 html.dark svg circle[stroke="#e2e8f0"] {
-  stroke: #272b37 !important;
+  stroke: #242833 !important;
 }
 
 html.dark svg .fill-white {
-  fill: #16181f !important;
+  fill: #13151a !important;
 }
 
 @theme inline {
@@ -190,104 +237,118 @@ html.dark svg .fill-white {
   --color-foreground: var(--foreground);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Modern Pastel Palet — Neon tonlar yerine yumuşak, göz yormayan modern kurumsal tonlar */
-  --color-indigo-50: #f3f4fc;
-  --color-indigo-100: #e7e9f8;
-  --color-indigo-200: #d1d6f2;
-  --color-indigo-300: #b2bbe9;
-  --color-indigo-400: #8f9bdd;
-  --color-indigo-500: #727fd1;
-  --color-indigo-600: #606dc0;
-  --color-indigo-700: #4f5ba7;
-  --color-indigo-800: #414b8a;
-  --color-indigo-900: #363e70;
-  --color-indigo-950: #222848;
+  /* Ana Marka Paleti: Açıkta Derin Mürekkep Lacivert, Koyuda Net Safir Mavi */
+  --color-indigo-50: var(--brand-50);
+  --color-indigo-100: var(--brand-100);
+  --color-indigo-200: var(--brand-200);
+  --color-indigo-300: var(--brand-300);
+  --color-indigo-400: var(--brand-400);
+  --color-indigo-500: var(--brand-500);
+  --color-indigo-600: var(--brand-600);
+  --color-indigo-700: var(--brand-700);
+  --color-indigo-800: var(--brand-800);
+  --color-indigo-900: var(--brand-900);
+  --color-indigo-950: var(--brand-950);
 
-  --color-emerald-50: #f1f8f5;
-  --color-emerald-100: #dfefe8;
-  --color-emerald-200: #c1e0d2;
-  --color-emerald-300: #99cbb5;
-  --color-emerald-400: #70b597;
-  --color-emerald-500: #559f81;
-  --color-emerald-600: #44856b;
-  --color-emerald-700: #386d58;
-  --color-emerald-800: #2e5747;
-  --color-emerald-900: #26473a;
-  --color-emerald-950: #162b23;
+  /* Sıcak Nötr Yüzeyler (Notion + Mercury estetiği) */
+  --color-slate-50: var(--surface-50);
+  --color-slate-100: var(--surface-100);
+  --color-slate-200: var(--surface-200);
+  --color-slate-300: var(--surface-300);
+  --color-slate-400: var(--surface-400);
+  --color-slate-500: var(--surface-500);
+  --color-slate-600: var(--surface-600);
+  --color-slate-700: var(--surface-700);
+  --color-slate-800: var(--surface-800);
+  --color-slate-900: var(--surface-900);
+  --color-slate-950: var(--surface-950);
 
-  --color-rose-50: #fdf3f5;
-  --color-rose-100: #fae6e9;
-  --color-rose-200: #f4ced4;
-  --color-rose-300: #e9aeb7;
-  --color-rose-400: #dc8795;
-  --color-rose-500: #cc6b7c;
-  --color-rose-600: #b75768;
-  --color-rose-700: #984655;
-  --color-rose-800: #7e3b47;
-  --color-rose-900: #6a333e;
-  --color-rose-950: #3d1b22;
+  /* Editoryal Durum Renkleri (Ne neon ne soluk — net ve doğal kurumsal tonlar) */
+  --color-emerald-50: #eef8f2;
+  --color-emerald-100: #d8f0e2;
+  --color-emerald-200: #b3e0c7;
+  --color-emerald-300: #7ecba2;
+  --color-emerald-400: #46b27d;
+  --color-emerald-500: #1f935c;
+  --color-emerald-600: #157a4b;
+  --color-emerald-700: #12613d;
+  --color-emerald-800: #114d33;
+  --color-emerald-900: #0f3f2b;
+  --color-emerald-950: #072318;
 
-  --color-amber-50: #fcf8ef;
-  --color-amber-100: #f7eed9;
-  --color-amber-200: #eedcb1;
-  --color-amber-300: #e2c580;
-  --color-amber-400: #d5ae56;
-  --color-amber-500: #c3973e;
-  --color-amber-600: #a67c2f;
-  --color-amber-700: #876326;
-  --color-amber-800: #6f5123;
-  --color-amber-900: #5c4421;
-  --color-amber-950: #352510;
+  --color-rose-50: #fef2f3;
+  --color-rose-100: #fde3e6;
+  --color-rose-200: #fbcad0;
+  --color-rose-300: #f6a1ac;
+  --color-rose-400: #ee6c7e;
+  --color-rose-500: #de3f56;
+  --color-rose-600: #c42840;
+  --color-rose-700: #a31f34;
+  --color-rose-800: #871c2f;
+  --color-rose-900: #731b2b;
+  --color-rose-950: #3f0a14;
 
-  --color-sky-50: #f2f7fc;
-  --color-sky-100: #e2eef8;
-  --color-sky-200: #c5ddf2;
-  --color-sky-300: #9ec4e8;
-  --color-sky-400: #75a9db;
-  --color-sky-500: #5790c9;
-  --color-sky-600: #4679b0;
-  --color-sky-700: #396290;
-  --color-sky-800: #315277;
-  --color-sky-900: #2b4563;
-  --color-sky-950: #1b2c41;
+  --color-amber-50: #fdf8ec;
+  --color-amber-100: #faeccd;
+  --color-amber-200: #f4d695;
+  --color-amber-300: #ecba58;
+  --color-amber-400: #e39e2b;
+  --color-amber-500: #cf8214;
+  --color-amber-600: #b0650e;
+  --color-amber-700: #8e4c10;
+  --color-amber-800: #743d14;
+  --color-amber-900: #603314;
+  --color-amber-950: #371907;
 
-  --color-blue-50: #f2f6fc;
-  --color-blue-100: #e3ecf9;
-  --color-blue-200: #c7d9f2;
-  --color-blue-300: #a1bee9;
-  --color-blue-400: #7b9fdd;
-  --color-blue-500: #5f86ce;
-  --color-blue-600: #4e73b8;
-  --color-blue-700: #415f9a;
+  --color-sky-50: #eff7fd;
+  --color-sky-100: #ddeefa;
+  --color-sky-200: #bfe0f6;
+  --color-sky-300: #8cc9ef;
+  --color-sky-400: #4caee4;
+  --color-sky-500: #1d90d2;
+  --color-sky-600: #1173b2;
+  --color-sky-700: #0f5c91;
+  --color-sky-800: #124e78;
+  --color-sky-900: #144163;
+  --color-sky-950: #0d2942;
 
-  --color-violet-400: #9f96df;
-  --color-violet-500: #867cd2;
-  --color-violet-600: #7166be;
+  --color-blue-50: #eff5fc;
+  --color-blue-100: #dde9f8;
+  --color-blue-200: #bfd6f3;
+  --color-blue-300: #91b8ea;
+  --color-blue-400: #5c92dd;
+  --color-blue-500: #326fcd;
+  --color-blue-600: #2358b0;
+  --color-blue-700: #1d468f;
 
-  --color-purple-50: #f7f4fc;
-  --color-purple-100: #eee8f9;
-  --color-purple-400: #ad98dd;
-  --color-purple-500: #9179cc;
-  --color-purple-600: #7c65b6;
+  --color-violet-400: #818cf8;
+  --color-violet-500: #5b68d8;
+  --color-violet-600: #4753bd;
 
-  --color-fuchsia-50: #faf3fa;
-  --color-fuchsia-100: #f3e6f4;
-  --color-fuchsia-200: #e6cde9;
-  --color-fuchsia-300: #d3a8d8;
-  --color-fuchsia-400: #bc84c4;
-  --color-fuchsia-500: #a468ac;
-  --color-fuchsia-600: #8b5393;
-  --color-fuchsia-700: #73447a;
+  --color-purple-50: #f5f3fc;
+  --color-purple-100: #ebe6f8;
+  --color-purple-400: #9b82dc;
+  --color-purple-500: #7c5ec7;
+  --color-purple-600: #6547b0;
 
-  --color-cyan-400: #72bac5;
-  --color-cyan-500: #5aa3af;
+  --color-fuchsia-50: #fbf3fa;
+  --color-fuchsia-100: #f6e4f4;
+  --color-fuchsia-200: #ecc9e8;
+  --color-fuchsia-300: #dc9fd6;
+  --color-fuchsia-400: #c46ebd;
+  --color-fuchsia-500: #a848a0;
+  --color-fuchsia-600: #8c3484;
+  --color-fuchsia-700: #73296c;
 
-  --color-orange-50: #fdf5ef;
-  --color-orange-100: #fae8db;
-  --color-orange-200: #f3d0b8;
-  --color-orange-500: #d28a58;
-  --color-orange-600: #ba7343;
-  --color-orange-700: #9a5d36;
+  --color-cyan-400: #38b2c4;
+  --color-cyan-500: #1f95a7;
+
+  --color-orange-50: #fdf5ee;
+  --color-orange-100: #fae6d4;
+  --color-orange-200: #f4caa8;
+  --color-orange-500: #dc7728;
+  --color-orange-600: #bf5f17;
+  --color-orange-700: #9d4b14;
 }
 
 body {

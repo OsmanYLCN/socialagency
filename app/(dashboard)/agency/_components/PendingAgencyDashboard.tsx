@@ -99,7 +99,7 @@ export function PendingAgencyDashboard({
       </div>
 
       {/* Ana İnceleme Kartı */}
-      <div className="rounded-3xl border border-amber-200/80 bg-linear-to-br from-amber-50/80 via-white to-sky-50/60 p-6 sm:p-8 shadow-xs dark:border-amber-900/40 dark:from-amber-950/20 dark:via-[#16181f] dark:to-sky-950/20">
+      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs dark:border-[#242833] dark:bg-[#13151a]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white/90 px-3 py-1 text-[11px] font-bold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300">

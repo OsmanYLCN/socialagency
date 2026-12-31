@@ -71,7 +71,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#0e1015] transition-colors duration-150">
+    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#0c0d10] transition-colors duration-150">
       <Suspense fallback={null}>
         <RouteProgressBar />
       </Suspense>
