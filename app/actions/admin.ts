@@ -126,24 +126,25 @@ export async function approveAgencyAction(
     })
 
     const actorName = getAdminDisplayName(admin)
-    await logAdminAudit({
-      actorId: admin.id,
-      actionType: 'agency_approved',
-      targetType: 'agency',
-      targetId: agency.id,
-      targetLabel: agency.name,
-      summary: grantBadge
-        ? `${actorName}, "${agency.name}" ajansını onayladı ve Mavi Tik rozetini tanımladı.`
-        : `${actorName}, "${agency.name}" ajansını onayladı.`,
-      metadata: { previousStatus: agency.status, grantBadge },
-    })
-
-    await notifyAgencyOwners(
-      agency.id,
-      grantBadge
-        ? `Tebrikler! "${agency.name}" ajansınız onaylandı ve Mavi Tik rozetiniz tanımlandı. Tüm modüller artık kullanıma açık.`
-        : `Tebrikler! "${agency.name}" ajansınız onaylandı. Tüm modüller artık kullanıma açık.`
-    )
+    await Promise.all([
+      logAdminAudit({
+        actorId: admin.id,
+        actionType: 'agency_approved',
+        targetType: 'agency',
+        targetId: agency.id,
+        targetLabel: agency.name,
+        summary: grantBadge
+          ? `${actorName}, "${agency.name}" ajansını onayladı ve Mavi Tik rozetini tanımladı.`
+          : `${actorName}, "${agency.name}" ajansını onayladı.`,
+        metadata: { previousStatus: agency.status, grantBadge },
+      }),
+      notifyAgencyOwners(
+        agency.id,
+        grantBadge
+          ? `Tebrikler! "${agency.name}" ajansınız onaylandı ve Mavi Tik rozetiniz tanımlandı. Tüm modüller artık kullanıma açık.`
+          : `Tebrikler! "${agency.name}" ajansınız onaylandı. Tüm modüller artık kullanıma açık.`
+      ),
+    ])
 
     revalidateAdminPaths()
     return {

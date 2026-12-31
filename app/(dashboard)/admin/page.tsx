@@ -55,6 +55,7 @@ export default async function AdminPage() {
 
   const [
     agenciesCount,
+    pendingCount,
     pendingAgenciesRaw,
     verifiedAgenciesCount,
     totalUsersCount,
@@ -62,6 +63,7 @@ export default async function AdminPage() {
     recentLogsRaw,
   ] = await Promise.all([
     prisma.agencies.count(),
+    prisma.agencies.count({ where: { status: 'pending' } }),
     prisma.agencies.findMany({
       where: { status: 'pending' },
       include: {
@@ -118,7 +120,6 @@ export default async function AdminPage() {
     }
   })
 
-  const pendingCount = await prisma.agencies.count({ where: { status: 'pending' } })
   const unreadThreadsCount = openThreadsRaw.filter(
     (t) => t.support_messages[0] && !t.support_messages[0].is_read_by_admin
   ).length

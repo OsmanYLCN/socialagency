@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { BadgeCheck, Building2, Check, Clock, Eye, Loader2, Mail, Phone } from 'lucide-react'
 import { approveAgencyAction } from '@/app/actions/admin'
 import { formatDateWithSettings } from '@/lib/settings'
@@ -21,20 +22,27 @@ interface AdminQuickApprovalListProps {
 }
 
 export function AdminQuickApprovalList({ pendingAgencies }: AdminQuickApprovalListProps) {
+  const router = useRouter()
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [dismissedIds, setDismissedIds] = useState<string[]>([])
   const [feedback, setFeedback] = useState<{ text: string; isError?: boolean } | null>(null)
   const [, startTransition] = useTransition()
 
+  const visibleAgencies = pendingAgencies.filter((a) => !dismissedIds.includes(a.id))
+
   const handleQuickApprove = (agency: PendingAgencySummary) => {
-    setFeedback(null)
+    setFeedback({ text: `"${agency.name}" onaylandı ve Mavi Tik tanımlandı.` })
+    setDismissedIds((prev) => (prev.includes(agency.id) ? prev : [...prev, agency.id]))
     setBusyId(agency.id)
     startTransition(async () => {
       const res = await approveAgencyAction(agency.id, true)
       setBusyId(null)
       if (res.error) {
+        setDismissedIds((prev) => prev.filter((id) => id !== agency.id))
         setFeedback({ text: res.error, isError: true })
       } else {
         setFeedback({ text: res.message ?? `"${agency.name}" onaylandı ve Mavi Tik tanımlandı.` })
+        router.refresh()
       }
     })
   }
@@ -76,7 +84,7 @@ export function AdminQuickApprovalList({ pendingAgencies }: AdminQuickApprovalLi
         </div>
       )}
 
-      {pendingAgencies.length === 0 ? (
+      {visibleAgencies.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
             <Check className="h-6 w-6" />
@@ -90,7 +98,7 @@ export function AdminQuickApprovalList({ pendingAgencies }: AdminQuickApprovalLi
         </div>
       ) : (
         <div className="mt-4 divide-y divide-slate-100 dark:divide-[#272b37]">
-          {pendingAgencies.map((agency) => {
+          {visibleAgencies.map((agency) => {
             const isBusy = busyId === agency.id
             return (
               <div
