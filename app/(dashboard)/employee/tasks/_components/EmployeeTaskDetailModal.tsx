@@ -27,6 +27,7 @@ import {
 } from '@/app/actions/employee'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
+import { TaskFilesSection } from '@/components/storage/TaskFilesSection'
 
 interface EmployeeTaskDetailModalProps {
   task: EmployeeTaskItem | null
@@ -320,6 +321,13 @@ function EmployeeTaskDetailModalContent({
               </div>
             </div>
           )}
+
+          {/* Medya Kasası Doğrudan Dosya Teslimleri */}
+          <TaskFilesSection
+            taskId={task.id}
+            canUpload={!isPoolTask}
+            onUploaded={onTaskUpdated}
+          />
 
           {/* İçerik Linki Teslim Alanı (Yalnızca çalışanın üzerindeyse) */}
           {!isPoolTask && (

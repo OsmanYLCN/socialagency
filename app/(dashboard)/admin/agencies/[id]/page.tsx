@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { requireSuperAdmin } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { ensureMeetingsSchema } from '@/lib/meetings-db'
+import { ensureStorageSchema, getAgencyUsedStorageBytes } from '@/lib/storage-db'
 import { isValidUuid } from '@/lib/validation'
 import {
   AdminAgencyDetailClientView,
@@ -26,11 +27,12 @@ export default async function AdminAgencyDetailPage(props: {
   await requireSuperAdmin()
   await ensureSuperAdminSchema()
   await ensureMeetingsSchema()
+  await ensureStorageSchema()
 
   const { id } = await props.params
   if (!isValidUuid(id)) notFound()
 
-  const [agency, brandsRaw, membersRaw, tasksRaw, meetingsRaw, txRaw, invoicesRaw, payrollPending, taxPending] =
+  const [agency, brandsRaw, membersRaw, tasksRaw, meetingsRaw, txRaw, invoicesRaw, payrollPending, taxPending, usedStorageBytes] =
     await Promise.all([
       prisma.agencies.findUnique({ where: { id } }),
       prisma.brands.findMany({
@@ -82,6 +84,7 @@ export default async function AdminAgencyDetailPage(props: {
       }),
       prisma.payroll_records.count({ where: { agency_id: id, status: 'pending' } }),
       prisma.tax_records.count({ where: { agency_id: id, status: { in: ['pending', 'overdue'] } } }),
+      getAgencyUsedStorageBytes(id),
     ])
 
   if (!agency) notFound()
@@ -112,6 +115,8 @@ export default async function AdminAgencyDetailPage(props: {
     planExpiresAt: agency.plan_expires_at ? agency.plan_expires_at.toISOString().slice(0, 10) : '',
     maxBrands: agency.max_brands ?? null,
     maxEmployees: agency.max_employees ?? null,
+    maxStorageGb: agency.max_storage_gb ?? null,
+    usedStorageBytes,
     contactEmail: agency.contact_email,
     contactPhone: agency.contact_phone ?? '',
     establishedYear: agency.established_year ?? null,

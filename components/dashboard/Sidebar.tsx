@@ -19,6 +19,7 @@ import {
   Lock,
   Activity,
   Sliders,
+  HardDrive,
 } from 'lucide-react'
 
 interface NavItem {
@@ -44,6 +45,7 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
     { label: 'Çalışanlar', href: '/agency/employees', icon: UserCheck, requiresApproval: true },
     { label: 'Görev Yönetimi', href: '/agency/tasks', icon: CheckSquare, requiresApproval: true },
     { label: 'İçerik Planı', href: '/agency/content', icon: Calendar, requiresApproval: true },
+    { label: 'Medya Kasası', href: '/agency/files', icon: HardDrive, requiresApproval: true },
     { label: 'Finans Yönetimi', href: '/agency/finance', icon: Wallet, requiresApproval: true },
     { label: 'Ajans Bilgileri', href: '/agency/organization', icon: Building2 },
     { label: 'Mesajlar', href: '/agency/messages', icon: MessageSquare },
@@ -52,10 +54,12 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
   employee: [
     { label: 'Dashboard', href: '/employee', icon: LayoutDashboard },
     { label: 'Görevlerim', href: '/employee/tasks', icon: CheckSquare },
+    { label: 'Medya Kasası', href: '/employee/files', icon: HardDrive },
     { label: 'Toplantılar', href: '/employee/meetings', icon: Video },
   ],
   customer: [
     { label: 'Dashboard', href: '/customer', icon: LayoutDashboard },
+    { label: 'Medya Kasası', href: '/customer/files', icon: HardDrive },
     { label: 'Toplantılar', href: '/customer/meetings', icon: Video },
   ],
 }

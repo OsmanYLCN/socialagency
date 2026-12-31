@@ -34,6 +34,8 @@ export const PLAN_TIER_META: Record<
     label: string
     defaultMaxBrands: number | null
     defaultMaxEmployees: number | null
+    defaultMaxStorageGb: number | null
+    defaultMaxFileSizeMb: number
     badgeClass: string
   }
 > = {
@@ -41,6 +43,8 @@ export const PLAN_TIER_META: Record<
     label: 'Deneme (Trial)',
     defaultMaxBrands: 5,
     defaultMaxEmployees: 3,
+    defaultMaxStorageGb: 5,
+    defaultMaxFileSizeMb: 250,
     badgeClass:
       'border-slate-200 bg-slate-50 text-slate-700 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-300',
   },
@@ -48,6 +52,8 @@ export const PLAN_TIER_META: Record<
     label: 'Başlangıç',
     defaultMaxBrands: 15,
     defaultMaxEmployees: 8,
+    defaultMaxStorageGb: 50,
+    defaultMaxFileSizeMb: 1024,
     badgeClass:
       'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300',
   },
@@ -55,6 +61,8 @@ export const PLAN_TIER_META: Record<
     label: 'Profesyonel',
     defaultMaxBrands: 50,
     defaultMaxEmployees: 25,
+    defaultMaxStorageGb: 250,
+    defaultMaxFileSizeMb: 3072,
     badgeClass:
       'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300',
   },
@@ -62,6 +70,8 @@ export const PLAN_TIER_META: Record<
     label: 'Kurumsal (Sınırsız)',
     defaultMaxBrands: null,
     defaultMaxEmployees: null,
+    defaultMaxStorageGb: 1024,
+    defaultMaxFileSizeMb: 5120,
     badgeClass:
       'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300',
   },

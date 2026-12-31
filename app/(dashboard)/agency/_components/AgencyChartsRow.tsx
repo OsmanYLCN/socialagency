@@ -91,8 +91,8 @@ export function AgencyChartsRow({
           <svg viewBox="0 0 320 140" className="h-full w-full overflow-visible">
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#727fd1" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#727fd1" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
@@ -105,7 +105,7 @@ export function AgencyChartsRow({
             <path
               d={pathD}
               fill="none"
-              stroke="#6366f1"
+              stroke="#727fd1"
               strokeWidth="2.5"
               strokeLinecap="round"
             />
@@ -162,7 +162,7 @@ export function AgencyChartsRow({
                 cx="50"
                 cy="50"
                 r={radius}
-                stroke="#10b981"
+                stroke="#559f81"
                 strokeWidth="9"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -231,7 +231,7 @@ export function AgencyChartsRow({
                       cy="21"
                       r="15.915"
                       fill="transparent"
-                      stroke="#6366f1"
+                      stroke="#727fd1"
                       strokeWidth="5"
                       strokeDasharray={`${reelsPct} ${100 - reelsPct}`}
                       strokeDashoffset="25"
@@ -243,7 +243,7 @@ export function AgencyChartsRow({
                       cy="21"
                       r="15.915"
                       fill="transparent"
-                      stroke="#38bdf8"
+                      stroke="#75a9db"
                       strokeWidth="5"
                       strokeDasharray={`${postPct} ${100 - postPct}`}
                       strokeDashoffset={`${25 - reelsPct}`}
@@ -255,7 +255,7 @@ export function AgencyChartsRow({
                       cy="21"
                       r="15.915"
                       fill="transparent"
-                      stroke="#10b981"
+                      stroke="#559f81"
                       strokeWidth="5"
                       strokeDasharray={`${storyPct} ${100 - storyPct}`}
                       strokeDashoffset={`${25 - reelsPct - postPct}`}
@@ -267,7 +267,7 @@ export function AgencyChartsRow({
                       cy="21"
                       r="15.915"
                       fill="transparent"
-                      stroke="#f59e0b"
+                      stroke="#d5ae56"
                       strokeWidth="5"
                       strokeDasharray={`${carouselPct} ${100 - carouselPct}`}
                       strokeDashoffset={`${25 - reelsPct - postPct - storyPct}`}

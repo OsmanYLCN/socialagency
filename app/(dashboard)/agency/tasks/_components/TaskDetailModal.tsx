@@ -26,6 +26,7 @@ import {
 } from '@/app/actions/agency'
 import { getTaskDueStatus, getSafeExternalHref } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
+import { TaskFilesSection } from '@/components/storage/TaskFilesSection'
 
 interface TaskDetailModalProps {
   task: TaskItem | null
@@ -320,7 +321,10 @@ function TaskDetailModalContent({
               )}
             </div>
 
-            {/* İçerik & Tasarım Bağlantısı */}
+            {/* Medya Kasası Doğrudan Dosya Teslimleri */}
+            <TaskFilesSection taskId={task.id} canUpload />
+
+            {/* İçerik & Tasarım Bağlantısı (İsteğe Bağlı Harici Link) */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-3 dark:border-[#272b37] dark:bg-[#1a1d25]">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-[#272b37]">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">

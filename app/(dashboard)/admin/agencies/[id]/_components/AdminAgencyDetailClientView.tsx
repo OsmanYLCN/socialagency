@@ -38,6 +38,7 @@ import {
 } from '@/app/actions/admin'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
 import { PLAN_TIER_META, type AgencyPlanTier } from '@/lib/platform-settings'
+import { formatBytes } from '@/lib/storage-shared'
 import { formatDateWithSettings } from '@/lib/settings'
 
 export interface AdminAgencyDetailDTO {
@@ -49,6 +50,8 @@ export interface AdminAgencyDetailDTO {
   planExpiresAt: string
   maxBrands: number | null
   maxEmployees: number | null
+  maxStorageGb: number | null
+  usedStorageBytes: number
   contactEmail: string
   contactPhone: string
   establishedYear: number | null
@@ -642,6 +645,26 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
                 </div>
               </div>
 
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-semibold">
+                  <span className="text-slate-600 dark:text-slate-300">Medya Kasası Depolama</span>
+                  <span className="tabular-nums text-slate-900 dark:text-slate-100">
+                    {formatBytes(agency.usedStorageBytes)} /{' '}
+                    {agency.maxStorageGb ? `${agency.maxStorageGb} GB` : 'Sınırsız'}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#1e212b]">
+                  <div
+                    className="h-full rounded-full bg-sky-500"
+                    style={{
+                      width: agency.maxStorageGb
+                        ? `${Math.min(100, Math.round((agency.usedStorageBytes / (agency.maxStorageGb * 1024 * 1024 * 1024)) * 100))}%`
+                        : '12%',
+                    }}
+                  />
+                </div>
+              </div>
+
               <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600 dark:bg-[#1a1d25] dark:text-slate-300">
                 <p>
                   <strong>Aktif Paket:</strong> {planMeta.label}
@@ -718,6 +741,19 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
                   name="max_employees"
                   min="1"
                   defaultValue={agency.maxEmployees ?? ''}
+                  placeholder="Sınırsız"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Maksimum Medya Depolama — GB (Boş = Sınırsız)
+                </label>
+                <input
+                  type="number"
+                  name="max_storage_gb"
+                  min="1"
+                  defaultValue={agency.maxStorageGb ?? ''}
                   placeholder="Sınırsız"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
                 />

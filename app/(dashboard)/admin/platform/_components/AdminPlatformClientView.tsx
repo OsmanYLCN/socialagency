@@ -25,6 +25,7 @@ import {
   type PlatformSettingsDTO,
 } from '@/lib/platform-settings'
 import { formatDateWithSettings } from '@/lib/settings'
+import { formatBytes } from '@/lib/storage-shared'
 
 export interface ExpiringAgencyItem {
   id: string
@@ -44,6 +45,8 @@ export interface QuotaAlertItem {
   maxBrands: number | null
   employeesCount: number
   maxEmployees: number | null
+  usedStorageBytes: number
+  maxStorageGb: number | null
 }
 
 const BANNER_PREVIEW_STYLES: Record<BannerType, { label: string; bar: string; icon: typeof Info }> = {
@@ -408,7 +411,8 @@ export function AdminPlatformClientView({
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   Varsayılan: {meta.defaultMaxBrands ?? 'Sınırsız'} marka •{' '}
-                  {meta.defaultMaxEmployees ?? 'Sınırsız'} ekip
+                  {meta.defaultMaxEmployees ?? 'Sınırsız'} ekip •{' '}
+                  {meta.defaultMaxStorageGb ? `${meta.defaultMaxStorageGb} GB` : 'Sınırsız'}
                 </p>
               </div>
             )
@@ -524,7 +528,9 @@ export function AdminPlatformClientView({
                     </div>
                     <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                       Marka: {item.brandsCount}/{item.maxBrands ?? '∞'} • Ekip:{' '}
-                      {item.employeesCount}/{item.maxEmployees ?? '∞'}
+                      {item.employeesCount}/{item.maxEmployees ?? '∞'} • Kasa:{' '}
+                      {formatBytes(item.usedStorageBytes)}/
+                      {item.maxStorageGb ? `${item.maxStorageGb} GB` : '∞'}
                     </p>
                   </div>
                   <Link

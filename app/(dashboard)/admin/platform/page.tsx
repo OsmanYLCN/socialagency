@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireSuperAdmin } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { ensureStorageSchema } from '@/lib/storage-db'
 import { getPlatformSettings, type AgencyPlanTier } from '@/lib/platform-settings'
 import { getIstanbulDateString } from '@/lib/utils'
 import {
@@ -26,10 +27,11 @@ function diffDaysFromToday(dateIso: string, todayYmd: string): number {
 export default async function AdminPlatformPage() {
   await requireSuperAdmin()
   await ensureSuperAdminSchema()
+  await ensureStorageSchema()
 
   const todayYmd = getIstanbulDateString()
 
-  const [settings, agenciesRaw, employeeCountsRaw] = await Promise.all([
+  const [settings, agenciesRaw, employeeCountsRaw, storageUsageRaw] = await Promise.all([
     getPlatformSettings(),
     prisma.agencies.findMany({
       select: {
@@ -41,6 +43,7 @@ export default async function AdminPlatformPage() {
         plan_expires_at: true,
         max_brands: true,
         max_employees: true,
+        max_storage_gb: true,
         _count: { select: { brands: true } },
       },
       orderBy: { created_at: 'desc' },
@@ -53,6 +56,11 @@ export default async function AdminPlatformPage() {
       },
       _count: { _all: true },
     }),
+    prisma.storage_files.groupBy({
+      by: ['agency_id'],
+      where: { status: { in: ['ready', 'trashed'] } },
+      _sum: { size_bytes: true },
+    }),
   ])
 
   const employeeCountByAgency = new Map<string, number>()
@@ -60,6 +68,11 @@ export default async function AdminPlatformPage() {
     if (row.agency_id) {
       employeeCountByAgency.set(row.agency_id, row._count._all)
     }
+  }
+
+  const storageBytesByAgency = new Map<string, number>()
+  for (const row of storageUsageRaw) {
+    storageBytesByAgency.set(row.agency_id, Number(row._sum.size_bytes ?? BigInt(0)))
   }
 
   const planCounts: Record<AgencyPlanTier, number> = {
@@ -95,10 +108,14 @@ export default async function AdminPlatformPage() {
 
     const brandsCount = a._count.brands
     const employeesCount = employeeCountByAgency.get(a.id) ?? 0
+    const usedStorageBytes = storageBytesByAgency.get(a.id) ?? 0
     const brandRatio = a.max_brands ? brandsCount / a.max_brands : 0
     const employeeRatio = a.max_employees ? employeesCount / a.max_employees : 0
+    const storageRatio = a.max_storage_gb
+      ? usedStorageBytes / (a.max_storage_gb * 1024 * 1024 * 1024)
+      : 0
 
-    if (brandRatio >= 0.8 || employeeRatio >= 0.8) {
+    if (brandRatio >= 0.8 || employeeRatio >= 0.8 || storageRatio >= 0.8) {
       quotaAlerts.push({
         id: a.id,
         name: a.name,
@@ -108,6 +125,8 @@ export default async function AdminPlatformPage() {
         maxBrands: a.max_brands ?? null,
         employeesCount,
         maxEmployees: a.max_employees ?? null,
+        usedStorageBytes,
+        maxStorageGb: a.max_storage_gb ?? null,
       })
     }
   }

@@ -718,6 +718,7 @@ export async function adminCreateAgencyAction(
           plan_tier: planTier,
           max_brands: planDefaults.defaultMaxBrands,
           max_employees: planDefaults.defaultMaxEmployees,
+          max_storage_gb: planDefaults.defaultMaxStorageGb,
         },
       })
 
@@ -898,6 +899,7 @@ export async function adminUpdateAgencyPlanAction(
   const planExpiresAtStr = getFormString(formData, 'plan_expires_at')
   const maxBrandsRaw = getFormString(formData, 'max_brands')
   const maxEmployeesRaw = getFormString(formData, 'max_employees')
+  const maxStorageGbRaw = getFormString(formData, 'max_storage_gb')
 
   if (!isValidUuid(agencyId)) return { error: 'Geçersiz ajans kimliği.' }
   const planTier: AgencyPlanTier = VALID_PLAN_TIERS.includes(planTierRaw as AgencyPlanTier)
@@ -913,6 +915,7 @@ export async function adminUpdateAgencyPlanAction(
 
   const maxBrands = parseOptionalQuota(maxBrandsRaw)
   const maxEmployees = parseOptionalQuota(maxEmployeesRaw)
+  const maxStorageGb = parseOptionalQuota(maxStorageGbRaw)
 
   await ensureSuperAdminSchema()
 
@@ -930,6 +933,7 @@ export async function adminUpdateAgencyPlanAction(
         plan_expires_at: planExpiresAt,
         max_brands: maxBrands,
         max_employees: maxEmployees,
+        max_storage_gb: maxStorageGb,
       },
     })
 
@@ -941,8 +945,8 @@ export async function adminUpdateAgencyPlanAction(
       targetType: 'agency',
       targetId: agency.id,
       targetLabel: agency.name,
-      summary: `${actorName}, "${agency.name}" paketini "${planLabel}" olarak güncelledi (Marka limiti: ${maxBrands ?? 'Sınırsız'}, Çalışan limiti: ${maxEmployees ?? 'Sınırsız'}).`,
-      metadata: { planTier, maxBrands, maxEmployees, planExpiresAt: planExpiresAtStr || null },
+      summary: `${actorName}, "${agency.name}" paketini "${planLabel}" olarak güncelledi (Marka: ${maxBrands ?? 'Sınırsız'}, Çalışan: ${maxEmployees ?? 'Sınırsız'}, Depolama: ${maxStorageGb ? `${maxStorageGb} GB` : 'Sınırsız'}).`,
+      metadata: { planTier, maxBrands, maxEmployees, maxStorageGb, planExpiresAt: planExpiresAtStr || null },
     })
 
     await notifyAgencyOwners(
