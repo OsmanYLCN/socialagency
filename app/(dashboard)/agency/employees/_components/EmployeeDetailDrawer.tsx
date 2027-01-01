@@ -21,9 +21,11 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import type { EmployeeItem } from './EmployeesClientView'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 interface EmployeeDetailDrawerProps {
   employee: EmployeeItem | null
+  currency?: CurrencyCode
   isOpen: boolean
   onClose: () => void
   onEdit: (employee: EmployeeItem) => void
@@ -75,6 +77,7 @@ function CopyInline({ value }: { value: string }) {
 
 export function EmployeeDetailDrawer({
   employee,
+  currency = 'TRY',
   isOpen,
   onClose,
   onEdit,
@@ -151,7 +154,7 @@ export function EmployeeDetailDrawer({
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-[#272b37] dark:bg-[#1a1d25]">
               <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Aylık Net Maaş</p>
               <p className="mt-1 text-base font-black text-slate-900 dark:text-slate-100 tabular-nums">
-                {employee.salary.toLocaleString('tr-TR')} ₺
+                {formatCompactMoney(employee.salary, currency)}
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-[#272b37] dark:bg-[#1a1d25]">

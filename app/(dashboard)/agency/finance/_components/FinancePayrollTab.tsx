@@ -25,8 +25,10 @@ import {
   payAllPendingPayrollAction,
   deletePayrollRecordAction,
 } from '@/app/actions/finance'
+import type { CurrencyCode } from '@/lib/currency'
 
 interface FinancePayrollTabProps {
+  currency: CurrencyCode
   payrolls: PayrollRecordDTO[]
   employees: FinanceEmployeeOption[]
   selectedYear: number
@@ -36,6 +38,7 @@ interface FinancePayrollTabProps {
 }
 
 export function FinancePayrollTab({
+  currency,
   payrolls,
   employees,
   selectedYear,
@@ -43,6 +46,7 @@ export function FinancePayrollTab({
   onEditPayroll,
   onFeedback,
 }: FinancePayrollTabProps) {
+  const fmt = (n: number) => formatTRY(n, currency)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [isGenerating, startGenerateTransition] = useTransition()
@@ -181,7 +185,7 @@ export function FinancePayrollTab({
             Baz Maaş Toplamı
           </span>
           <p className="mt-1 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(totalBase)}
+            {fmt(totalBase)}
           </p>
         </div>
 
@@ -190,9 +194,9 @@ export function FinancePayrollTab({
             Prim (+) / Kesinti (-)
           </span>
           <p className="mt-1 text-lg font-black tabular-nums text-slate-900 dark:text-slate-100">
-            <span className="text-emerald-600 dark:text-emerald-400">+{formatTRY(totalBonus)}</span>{' '}
+            <span className="text-emerald-600 dark:text-emerald-400">+{fmt(totalBonus)}</span>{' '}
             <span className="text-xs text-slate-400">/</span>{' '}
-            <span className="text-rose-600 dark:text-rose-400">-{formatTRY(totalDeduction)}</span>
+            <span className="text-rose-600 dark:text-rose-400">-{fmt(totalDeduction)}</span>
           </p>
         </div>
 
@@ -201,7 +205,7 @@ export function FinancePayrollTab({
             Ödenecek Net Maaş
           </span>
           <p className="mt-1 text-lg font-black text-indigo-600 tabular-nums dark:text-indigo-400">
-            {formatTRY(totalNetPayable)}
+            {fmt(totalNetPayable)}
           </p>
         </div>
 
@@ -210,7 +214,7 @@ export function FinancePayrollTab({
             Ödenen Maaş Çıkışı
           </span>
           <p className="mt-1 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
-            {formatTRY(paidSum)}
+            {fmt(paidSum)}
           </p>
         </div>
       </div>
@@ -290,7 +294,7 @@ export function FinancePayrollTab({
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
-                        {formatTRY(rec.baseSalary)}
+                        {fmt(rec.baseSalary)}
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
@@ -300,12 +304,12 @@ export function FinancePayrollTab({
                           <div className="space-y-0.5">
                             {rec.bonusAmount > 0 && (
                               <span className="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                                +{formatTRY(rec.bonusAmount)}
+                                +{fmt(rec.bonusAmount)}
                               </span>
                             )}
                             {rec.deductionAmount > 0 && (
                               <span className="block text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                                -{formatTRY(rec.deductionAmount)}
+                                -{fmt(rec.deductionAmount)}
                               </span>
                             )}
                           </div>
@@ -313,11 +317,11 @@ export function FinancePayrollTab({
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-400">
-                        {rec.employerTaxSgk > 0 ? formatTRY(rec.employerTaxSgk) : '-'}
+                        {rec.employerTaxSgk > 0 ? fmt(rec.employerTaxSgk) : '-'}
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap font-black tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatTRY(rec.netPayable)}
+                        {fmt(rec.netPayable)}
                       </td>
 
                       <td className="px-4 py-3.5 whitespace-nowrap">

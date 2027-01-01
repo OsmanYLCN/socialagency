@@ -7,6 +7,7 @@ import {
   DateFormatMode,
   WeekStartMode,
 } from '@/lib/settings'
+import { AGENCY_TIMEZONES } from '@/lib/currency'
 
 interface LocalizationTabProps {
   settings: UserSettings
@@ -14,14 +15,7 @@ interface LocalizationTabProps {
 }
 
 export function LocalizationTab({ settings, updateSetting }: LocalizationTabProps) {
-  const TIMEZONES = [
-    { value: 'Europe/Istanbul', label: 'İstanbul (GMT+3)' },
-    { value: 'Europe/London', label: 'Londra (GMT+0)' },
-    { value: 'Europe/Berlin', label: 'Berlin / Paris (GMT+1)' },
-    { value: 'America/New_York', label: 'New York (GMT-5)' },
-    { value: 'Asia/Dubai', label: 'Dubai (GMT+4)' },
-    { value: 'Asia/Tokyo', label: 'Tokyo (GMT+9)' },
-  ]
+  const TIMEZONES = AGENCY_TIMEZONES
 
   const DATE_FORMATS: Array<{ id: DateFormatMode; label: string; sample: string }> = [
     { id: 'DD.MM.YYYY', label: 'Gün.Ay.Yıl', sample: '30.09.2026' },

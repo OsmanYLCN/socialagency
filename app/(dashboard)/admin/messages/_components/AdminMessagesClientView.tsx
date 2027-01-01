@@ -21,7 +21,7 @@ import {
   updateSupportThreadStatusAction,
 } from '@/app/actions/support'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, formatTimeWithSettings } from '@/lib/settings'
 
 export interface SupportMessageItem {
   id: string
@@ -428,11 +428,7 @@ export function AdminMessagesClientView({
                 <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/40 p-5 dark:bg-[#11131a]">
                   {selectedThread.messages.map((msg) => {
                     const isAdminMsg = msg.senderRole === 'super_admin'
-                    const timeStr = new Date(msg.createdAt).toLocaleTimeString('tr-TR', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      timeZone: 'Europe/Istanbul',
-                    })
+                    const timeStr = formatTimeWithSettings(msg.createdAt)
                     return (
                       <div
                         key={msg.id}

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { updateCustomerAction, toggleCustomerStatusAction } from '@/app/actions/agency'
 import type { BrandItem } from './CustomersClientView'
+import { getCurrencySymbol, type CurrencyCode } from '@/lib/currency'
 
 const SECTORS = [
   'E-Ticaret & Perakende',
@@ -43,22 +44,26 @@ const SECTORS = [
 interface EditCustomerModalProps {
   isOpen: boolean
   brand: BrandItem | null
+  currency?: CurrencyCode
   onClose: () => void
 }
 
 // Müşteri markası, iletişim, sosyal medya ve fatura detaylarını düzenleme modalı
-export function EditCustomerModal({ isOpen, brand, onClose }: EditCustomerModalProps) {
+export function EditCustomerModal({ isOpen, brand, currency = 'TRY', onClose }: EditCustomerModalProps) {
   if (!isOpen || !brand) return null
-  return <EditCustomerModalContent key={brand.id} brand={brand} onClose={onClose} />
+  return <EditCustomerModalContent key={brand.id} brand={brand} currency={currency} onClose={onClose} />
 }
 
 function EditCustomerModalContent({
   brand,
+  currency,
   onClose,
 }: {
   brand: BrandItem
+  currency: CurrencyCode
   onClose: () => void
 }) {
+  const currencySymbol = getCurrencySymbol(currency)
   const initialContactName = [brand.customer?.firstName, brand.customer?.lastName]
     .filter((part) => part && part !== '(Müşteri)')
     .join(' ')
@@ -182,7 +187,7 @@ function EditCustomerModalContent({
 
             <div>
               <label htmlFor="edit-fee" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Aylık Hizmet Bedeli (₺)
+                Aylık Hizmet Bedeli ({currencySymbol})
               </label>
               <div className="relative">
                 <DollarSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
@@ -269,10 +274,11 @@ function EditCustomerModalContent({
                 <input
                   id="edit-phone"
                   name="phone"
-                  type="text"
+                  type="tel"
+                  maxLength={24}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="05XX XXX XX XX"
+                  placeholder="+90 5XX XXX XX XX / +1 415 555 0199"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
                 />
               </div>

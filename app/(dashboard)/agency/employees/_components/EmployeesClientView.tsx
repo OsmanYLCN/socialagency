@@ -9,6 +9,7 @@ import { EditEmployeeModal } from './EditEmployeeModal'
 import { DeleteEmployeeModal } from './DeleteEmployeeModal'
 import { ResetPasswordModal } from './ResetPasswordModal'
 import { EmployeeDetailDrawer } from './EmployeeDetailDrawer'
+import type { CurrencyCode } from '@/lib/currency'
 
 export interface EmployeeRecentTask {
   id: string
@@ -48,12 +49,13 @@ export interface EmployeeItem {
 
 interface EmployeesClientViewProps {
   agencyName: string
+  currency: CurrencyCode
   employees: EmployeeItem[]
   metrics: EmployeeMetrics
 }
 
 // Çalışanlar sayfasının interaktif istemci kabuğunu gösterir
-export function EmployeesClientView({ employees, metrics }: EmployeesClientViewProps) {
+export function EmployeesClientView({ currency, employees, metrics }: EmployeesClientViewProps) {
   const router = useRouter()
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null)
   const [editTargetId, setEditTargetId] = useState<string | null>(null)
@@ -85,10 +87,11 @@ export function EmployeesClientView({ employees, metrics }: EmployeesClientViewP
     <>
       <EmployeesHeader onAddClick={handleNavigateNew} />
 
-      <EmployeesMetricsRow {...metrics} />
+      <EmployeesMetricsRow {...metrics} currency={currency} />
 
       <EmployeesList
         employees={employees}
+        currency={currency}
         onAdd={handleNavigateNew}
         onSelect={(emp) => setSelectedEmployeeId(emp.id)}
         onEdit={(emp) => setEditTargetId(emp.id)}
@@ -99,6 +102,7 @@ export function EmployeesClientView({ employees, metrics }: EmployeesClientViewP
       <EmployeeDetailDrawer
         isOpen={!!selectedEmployee}
         employee={selectedEmployee}
+        currency={currency}
         onClose={() => setSelectedEmployeeId(null)}
         onEdit={(emp) => setEditTargetId(emp.id)}
         onDelete={(emp) => setDeleteTargetId(emp.id)}
@@ -108,6 +112,7 @@ export function EmployeesClientView({ employees, metrics }: EmployeesClientViewP
       <EditEmployeeModal
         isOpen={!!editTarget}
         employee={editTarget}
+        currency={currency}
         onClose={() => setEditTargetId(null)}
       />
 

@@ -21,7 +21,8 @@ import {
 } from '@/app/actions/admin'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
 import { downloadSafeCsv } from '@/lib/csv'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, formatTimeWithSettings } from '@/lib/settings'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 export interface AdminOpsAgencyOption {
   id: string
@@ -32,6 +33,7 @@ export interface AdminOpsBrandItem {
   id: string
   name: string
   monthlyFee: number
+  currency: CurrencyCode
   agencyId: string
   agencyName: string
   agencyVerified: boolean
@@ -117,24 +119,12 @@ const MEETING_PLATFORM_LABEL: Record<string, string> = {
   other: 'Diğer',
 }
 
-function formatMoney(amount: number): string {
-  return new Intl.NumberFormat('tr-TR', {
-    style: 'currency',
-    currency: 'TRY',
-    maximumFractionDigits: 0,
-  }).format(amount)
+function formatMoney(amount: number, currency: CurrencyCode = 'TRY'): string {
+  return formatCompactMoney(amount, currency)
 }
 
 function formatMeetingTime(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat('tr-TR', {
-      timeZone: 'Europe/Istanbul',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso))
-  } catch {
-    return ''
-  }
+  return formatTimeWithSettings(iso)
 }
 
 export function AdminOperationsClientView({
@@ -275,13 +265,14 @@ export function AdminOperationsClientView({
     if (activeTab === 'brands') {
       downloadSafeCsv(
         'smaup-markalar.csv',
-        ['Marka', 'Ajans', 'Müşteri Yetkilisi', 'E-posta', 'Aylık Ücret (TRY)', 'Görev Sayısı', 'Oluşturulma'],
+        ['Marka', 'Ajans', 'Müşteri Yetkilisi', 'E-posta', 'Aylık Ücret', 'Para Birimi', 'Görev Sayısı', 'Oluşturulma'],
         filteredBrands.map((b) => [
           b.name,
           b.agencyName,
           b.contactName,
           b.contactEmail,
           b.monthlyFee,
+          b.currency,
           b.tasksCount,
           b.createdAt ? formatDateWithSettings(b.createdAt) : '-',
         ])
@@ -605,7 +596,7 @@ export function AdminOperationsClientView({
                         </p>
                       </td>
                       <td className="px-4 py-3 font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-                        {formatMoney(brand.monthlyFee)}
+                        {formatMoney(brand.monthlyFee, brand.currency)}
                       </td>
                       <td className="px-4 py-3 tabular-nums text-slate-600 dark:text-slate-300">
                         {brand.tasksCount}

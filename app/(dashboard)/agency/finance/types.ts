@@ -1,3 +1,5 @@
+import { formatCompactMoney, formatMoney, type CurrencyCode } from '@/lib/currency'
+
 export type InvoiceDirection = 'outgoing' | 'incoming'
 export type InvoiceStatus = 'draft' | 'pending' | 'paid' | 'overdue' | 'cancelled'
 export type PayrollStatus = 'pending' | 'paid'
@@ -30,6 +32,7 @@ export interface AgencyBillingProfile {
   address: string
   taxOffice: string
   taxId: string
+  currency: CurrencyCode
 }
 
 export interface FinanceBrandOption {
@@ -176,13 +179,10 @@ export const MONTH_NAMES_TR = [
   'Aralık',
 ]
 
-export function formatTRY(amount: number): string {
-  return `${amount.toLocaleString('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} ₺`
+export function formatTRY(amount: number, currency: CurrencyCode = 'TRY'): string {
+  return formatMoney(amount, currency)
 }
 
-export function formatCompactTRY(amount: number): string {
-  return `${Math.round(amount).toLocaleString('tr-TR')} ₺`
+export function formatCompactTRY(amount: number, currency: CurrencyCode = 'TRY'): string {
+  return formatCompactMoney(amount, currency)
 }

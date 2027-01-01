@@ -189,6 +189,40 @@ export function formatDateWithSettings(
   }
 }
 
+// Kullanıcının saat dilimi tercihine göre saat (HH:mm) biçimlendirir
+export function formatTimeWithSettings(
+  dateInput: Date | string | null | undefined,
+  customSettings?: UserSettings
+): string {
+  if (!dateInput) return '-'
+  const settings = customSettings ?? getSavedSettings()
+  const dt = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
+  if (Number.isNaN(dt.getTime())) return '-'
+  const locale = settings.language === 'en' ? 'en-GB' : 'tr-TR'
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: settings.timezone || 'Europe/Istanbul',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(dt)
+  } catch {
+    return dt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  }
+}
+
+// Kullanıcının tarih formatı + saat dilimi tercihine göre tarih ve saat biçimlendirir
+export function formatDateTimeWithSettings(
+  dateInput: Date | string | null | undefined,
+  customSettings?: UserSettings
+): string {
+  if (!dateInput) return '-'
+  const settings = customSettings ?? getSavedSettings()
+  const datePart = formatDateWithSettings(dateInput, settings)
+  const timePart = formatTimeWithSettings(dateInput, settings)
+  if (datePart === '-') return '-'
+  return `${datePart} ${timePart}`
+}
+
 // Yeni bildirim geldiğinde hafif bir Web Audio API uyarı sesi çalar
 export function playNotificationSound(): void {
   if (typeof window === 'undefined') return

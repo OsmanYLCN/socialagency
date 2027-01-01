@@ -1651,6 +1651,23 @@ export const TR_TO_EN_EXACT: Record<string, string> = {
   'Tüm Ajans': 'All Agency',
   'Benim Görevlerim': 'My Tasks',
   'Size atandı': 'Assigned to you',
+
+  // Globalleştirme (Çoklu Para Birimi, Saat Dilimi, Uluslararası Telefon) & İzleme
+  'Varsayılan Para Birimi': 'Default Currency',
+  'Finans, fatura, bordro, müşteri ve ekip tutarlarında kullanılır.': 'Used across finance, invoices, payroll, clients, and team salaries.',
+  'Ajans Saat Dilimi': 'Agency Timezone',
+  'Türk Lirası (TRY - ₺)': 'Turkish Lira (TRY - ₺)',
+  'ABD Doları (USD - $)': 'US Dollar (USD - $)',
+  'Euro (EUR - €)': 'Euro (EUR - €)',
+  'İngiliz Sterlini (GBP - £)': 'British Pound (GBP - £)',
+  'Uluslararası format (+90, +1, +44...) veya yerel numara girebilirsiniz.': 'Enter an international number (+90, +1, +44...) or a local phone number.',
+  '✓ Geçerli uluslararası telefon numarası.': '✓ Valid international phone number.',
+  'Geçerli bir telefon numarası girin (örn. +90 5XX XXX XX XX veya +1 415 555 0199).': 'Please enter a valid phone number (e.g. +90 5XX XXX XX XX or +1 415 555 0199).',
+  'Uluslararası telefon numarası ülke kodu dahil 7 ile 15 rakam arasında olmalıdır (örn. +90 5XX XXX XX XX).': 'International phone numbers must contain 7 to 15 digits including country code (e.g. +1 415 555 0199).',
+  'Telefon numarası 7 ile 15 rakam arasında olmalıdır (örn. +90 5XX XXX XX XX).': 'Phone number must be between 7 and 15 digits (e.g. +1 415 555 0199).',
+  'Beklenmeyen bir hata oluştu': 'An unexpected error occurred',
+  'Uygulama yüklenirken teknik bir sorunla karşılaşıldı. Hata otomatik olarak kayıt altına alındı.': 'A technical issue occurred while loading the application. The error has been logged automatically.',
+  'Para Birimi': 'Currency',
 }
 
 const TR_TO_EN_ATTR: Record<string, string> = {
@@ -2022,6 +2039,22 @@ const TR_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
     /^(\d+)\s+Fatura\s*•\s*(\d+)\s+Bordro\s*•\s*(\d+)\s+Vergi$/,
     (_, i, p, t) => `${i} Invoices • ${p} Payroll • ${t} Taxes`,
   ],
+  [
+    /^Çok fazla istek gönderildi\. Lütfen (\d+) dakika sonra tekrar deneyin\.$/,
+    (_, m) => `Too many requests. Please try again in ${m} minute(s).`,
+  ],
+  [
+    /^Çok fazla istek gönderildi\. Lütfen (\d+) saniye sonra tekrar deneyin\.$/,
+    (_, s) => `Too many requests. Please try again in ${s} second(s).`,
+  ],
+  [/^Referans Kodu:\s*(.+)$/, (_, d) => `Reference ID: ${d}`],
+  [/^Aylık Hizmet Bedeli \(([$€£₺])\)$/, (_, sym) => `Monthly Retainer (${sym})`],
+  [/^Aylık Net Maaş \(([$€£₺])\)$/, (_, sym) => `Monthly Net Salary (${sym})`],
+  [/^Baz Maaş \(([$€£₺])\)$/, (_, sym) => `Base Salary (${sym})`],
+  [/^KDV Hariç Net Tutar \(([$€£₺])\)$/, (_, sym) => `Subtotal Excl. VAT (${sym})`],
+  [/^Stopaj \/ Tevkifat Kesintisi \(([$€£₺])\)$/, (_, sym) => `Withholding Deduction (${sym})`],
+  [/^Toplam Tutar \(([$€£₺])\)$/, (_, sym) => `Total Amount (${sym})`],
+  [/^Tutar \(([$€£₺])\)$/, (_, sym) => `Amount (${sym})`],
   [
     /^(.+?)\s*\((\d+)\)$/,
     (_, label, n) => (TR_TO_EN_EXACT[label.trim()] ? `${TR_TO_EN_EXACT[label.trim()]} (${n})` : `${label} (${n})`),

@@ -26,8 +26,10 @@ import {
   generateMonthlyClientInvoicesAction,
 } from '@/app/actions/finance'
 import { formatDateWithSettings } from '@/lib/settings'
+import type { CurrencyCode } from '@/lib/currency'
 
 interface FinanceInvoicesTabProps {
+  currency: CurrencyCode
   invoices: InvoiceDTO[]
   selectedYear: number
   selectedMonth: number
@@ -60,6 +62,7 @@ const STATUS_BADGES: Record<InvoiceStatus, { label: string; cls: string }> = {
 }
 
 export function FinanceInvoicesTab({
+  currency,
   invoices,
   selectedYear,
   selectedMonth,
@@ -67,6 +70,7 @@ export function FinanceInvoicesTab({
   onOpenPrintInvoice,
   onFeedback,
 }: FinanceInvoicesTabProps) {
+  const fmt = (n: number) => formatTRY(n, currency)
   const [directionFilter, setDirectionFilter] = useState<'all' | 'outgoing' | 'incoming'>('all')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
@@ -185,7 +189,7 @@ export function FinanceInvoicesTab({
             Kesilen Satış Faturaları
           </span>
           <p className="mt-1 text-lg font-black text-slate-900 tabular-nums dark:text-slate-100">
-            {formatTRY(outgoingTotal)}
+            {fmt(outgoingTotal)}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
@@ -193,7 +197,7 @@ export function FinanceInvoicesTab({
             Tahsil Edilen Faturalar
           </span>
           <p className="mt-1 text-lg font-black text-emerald-600 tabular-nums dark:text-emerald-400">
-            {formatTRY(outgoingCollected)}
+            {fmt(outgoingCollected)}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 dark:border-[#272b37] dark:bg-[#16181f]">
@@ -201,7 +205,7 @@ export function FinanceInvoicesTab({
             Gelen Alış / Gider Faturaları
           </span>
           <p className="mt-1 text-lg font-black text-rose-600 tabular-nums dark:text-rose-400">
-            {formatTRY(incomingTotal)}
+            {fmt(incomingTotal)}
           </p>
         </div>
       </div>
@@ -337,18 +341,18 @@ export function FinanceInvoicesTab({
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
                         <span className="block text-slate-700 dark:text-slate-300">
-                          {formatTRY(inv.subtotal)}
+                          {fmt(inv.subtotal)}
                         </span>
                         <span className="block text-[10px] text-slate-400">
-                          +%{inv.taxRate} KDV ({formatTRY(inv.taxAmount)})
+                          +%{inv.taxRate} KDV ({fmt(inv.taxAmount)})
                           {inv.withholdingAmount > 0
-                            ? ` • -${formatTRY(inv.withholdingAmount)} Stopaj`
+                            ? ` • -${fmt(inv.withholdingAmount)} Stopaj`
                             : ''}
                         </span>
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap font-black tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatTRY(inv.totalAmount)}
+                        {fmt(inv.totalAmount)}
                       </td>
 
                       <td className="px-4 py-3.5 whitespace-nowrap">

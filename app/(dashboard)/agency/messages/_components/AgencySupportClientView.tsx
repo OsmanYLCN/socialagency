@@ -8,7 +8,7 @@ import {
   markSupportThreadReadAction,
   sendSupportMessageAction,
 } from '@/app/actions/support'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, formatTimeWithSettings } from '@/lib/settings'
 
 export interface AgencySupportThreadItem {
   id: string
@@ -241,11 +241,7 @@ export function AgencySupportClientView({
               <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/40 p-5 dark:bg-[#11131a]">
                 {selectedThread.messages.map((msg) => {
                   const isMine = msg.senderRole === 'agency_owner'
-                  const timeStr = new Date(msg.createdAt).toLocaleTimeString('tr-TR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    timeZone: 'Europe/Istanbul',
-                  })
+                  const timeStr = formatTimeWithSettings(msg.createdAt)
                   return (
                     <div
                       key={msg.id}

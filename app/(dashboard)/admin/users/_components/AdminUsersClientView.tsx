@@ -883,8 +883,9 @@ function AdminEditUserModal({
             <input
               type="tel"
               name="phone"
+              maxLength={24}
               defaultValue={user.phone}
-              placeholder="5XX XXX XX XX"
+              placeholder="+90 5XX XXX XX XX / +1 415 555 0199"
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
             />
           </div>

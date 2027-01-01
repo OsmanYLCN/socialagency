@@ -18,6 +18,8 @@ import {
   validatePassword,
 } from '@/lib/validation'
 import { content_type, platform_type, task_status, notification_type, transaction_type, transaction_category, work_model_type } from '@prisma/client'
+import { normalizeCurrency, normalizeTimezone } from '@/lib/currency'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 
 function isPlatform(value: string): value is platform_type {
   return Object.values(platform_type).includes(value as platform_type)
@@ -1827,6 +1829,8 @@ export async function updateAgencyDetailsAction(
   const taxOffice = getFormString(formData, 'tax_office')
   const taxId = getFormString(formData, 'tax_id')
   const description = getFormString(formData, 'description')
+  const currency = normalizeCurrency(getFormString(formData, 'currency'))
+  const timezone = normalizeTimezone(getFormString(formData, 'timezone'))
 
   if (!name) return { error: 'Ajans adı zorunludur.' }
   if (name.length > 255) return { error: 'Ajans adı çok uzun.' }
@@ -1888,6 +1892,7 @@ export async function updateAgencyDetailsAction(
   const safeInstagram = sanitizeInstagramHandle(instagram)
 
   try {
+    await ensureSuperAdminSchema()
     const currentAgency = await prisma.agencies.findUnique({
       where: { id: agencyOwner.agencyId },
       select: { social_media: true },
@@ -1923,10 +1928,15 @@ export async function updateAgencyDetailsAction(
         address: address || null,
         maps_url: mapsUrl || null,
         social_media: socialMedia,
+        currency,
+        timezone,
       },
     })
 
     revalidatePath('/agency/organization')
+    revalidatePath('/agency/finance')
+    revalidatePath('/agency/customers')
+    revalidatePath('/agency/employees')
     revalidatePath('/agency')
     revalidatePath('/employee')
     return {

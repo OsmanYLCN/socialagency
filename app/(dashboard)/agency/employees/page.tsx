@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
 import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { parsePageNumber } from '@/lib/validation'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { EmployeesClientView, type EmployeeItem } from './_components/EmployeesClientView'
 import { Pagination } from '@/components/ui/Pagination'
 
@@ -28,12 +30,14 @@ export default async function EmployeesPage(props: { searchParams: Promise<{ pag
     return <PendingAgencyGate moduleName="Ekip & Çalışanlar" />
   }
   const agencyId = user.agencyId
+  await ensureSuperAdminSchema()
 
   const agency = await prisma.agencies.findUnique({
     where: { id: agencyId },
-    select: { name: true },
+    select: { name: true, currency: true },
   })
   const agencyName = agency?.name ?? 'Ajansım'
+  const agencyCurrency = normalizeCurrency(agency?.currency)
 
   const totalEmployees = await prisma.profiles.count({
     where: { agency_id: agencyId, role: 'employee' },
@@ -135,6 +139,7 @@ export default async function EmployeesPage(props: { searchParams: Promise<{ pag
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
       <EmployeesClientView
         agencyName={agencyName}
+        currency={agencyCurrency}
         employees={employeeItems}
         metrics={{
           totalEmployees,

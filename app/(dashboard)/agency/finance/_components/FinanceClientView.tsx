@@ -159,6 +159,7 @@ export function FinanceClientView({
   }
 
   // Türkçe Excel uyumlu UTF-8 BOM CSV dışa aktarım
+  const agencyCurrency = agencyProfile.currency
   const handleExportCsv = () => {
     const headers = [
       'Tarih',
@@ -167,8 +168,8 @@ export function FinanceClientView({
       'Marka',
       'Aciklama',
       'KDV Orani (%)',
-      'KDV Tutari (TL)',
-      'Toplam Tutar (TL)',
+      `KDV Tutari (${agencyCurrency})`,
+      `Toplam Tutar (${agencyCurrency})`,
     ]
     const rows = periodTransactions.map((t) => [
       t.transactionDate,
@@ -475,6 +476,7 @@ export function FinanceClientView({
       {/* Aktif Sekme İçeriği */}
       {activeTab === 'overview' && (
         <FinanceOverviewTab
+          currency={agencyCurrency}
           periodLabel={periodLabel}
           allTransactions={transactions}
           periodTransactions={periodTransactions}
@@ -488,6 +490,7 @@ export function FinanceClientView({
 
       {activeTab === 'invoices' && (
         <FinanceInvoicesTab
+          currency={agencyCurrency}
           invoices={periodScope === 'month' ? periodInvoices : invoices.filter((i) => matchesPeriod(i.issueDate))}
           selectedYear={selectedYear}
           selectedMonth={selectedMonth}
@@ -502,6 +505,7 @@ export function FinanceClientView({
 
       {activeTab === 'payroll' && (
         <FinancePayrollTab
+          currency={agencyCurrency}
           payrolls={payrolls}
           employees={employees}
           selectedYear={selectedYear}
@@ -513,6 +517,7 @@ export function FinanceClientView({
 
       {activeTab === 'expenses_taxes' && (
         <FinanceExpensesTaxesTab
+          currency={agencyCurrency}
           periodLabel={periodLabel}
           periodInvoices={periodInvoices}
           periodTransactions={periodTransactions}
@@ -528,6 +533,7 @@ export function FinanceClientView({
 
       {activeTab === 'profitability' && (
         <FinanceProfitabilityTab
+          currency={agencyCurrency}
           periodLabel={periodLabel}
           brands={brands}
           periodInvoices={periodInvoices}
@@ -539,6 +545,7 @@ export function FinanceClientView({
       {/* Modallar */}
       <CreateInvoiceModal
         isOpen={invoiceModalOpen}
+        currency={agencyCurrency}
         defaultDirection={invoiceModalDir}
         suggestedInvoiceNumber={suggestedInvoiceNumber}
         brands={brands}
@@ -554,6 +561,7 @@ export function FinanceClientView({
 
       <CreateTransactionModal
         isOpen={txModalOpen}
+        currency={agencyCurrency}
         defaultType={txModalType}
         brands={brands}
         onClose={() => setTxModalOpen(false)}
@@ -562,6 +570,7 @@ export function FinanceClientView({
 
       <CreateTaxModal
         isOpen={taxModalOpen}
+        currency={agencyCurrency}
         defaultPeriodLabel={`${MONTH_NAMES_TR[selectedMonth - 1]} ${selectedYear}`}
         onClose={() => setTaxModalOpen(false)}
         onSuccess={(msg) => showFeedback(msg)}
@@ -569,6 +578,7 @@ export function FinanceClientView({
 
       <EditPayrollModal
         record={editingPayroll}
+        currency={agencyCurrency}
         onClose={() => setEditingPayroll(null)}
         onSuccess={(msg) => showFeedback(msg)}
       />

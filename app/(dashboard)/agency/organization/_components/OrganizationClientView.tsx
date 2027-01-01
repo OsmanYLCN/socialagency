@@ -24,6 +24,11 @@ import {
 } from 'lucide-react'
 import { updateAgencyDetailsAction } from '@/app/actions/agency'
 import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
+import {
+  AGENCY_TIMEZONES,
+  SUPPORTED_CURRENCIES,
+  type CurrencyCode,
+} from '@/lib/currency'
 
 export interface AgencyDetailsDTO {
   id: string
@@ -45,6 +50,8 @@ export interface AgencyDetailsDTO {
   taxOffice: string
   taxId: string
   description: string
+  currency: CurrencyCode
+  timezone: string
 }
 
 interface OrganizationClientViewProps {
@@ -266,7 +273,7 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
                       type="text"
                       name="contact_phone"
                       defaultValue={agency.contactPhone}
-                      placeholder="+90 (212) 000 00 00"
+                      placeholder="+90 (212) 000 00 00 / +1 (415) 555-0199"
                       className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
                     />
                   </div>
@@ -402,6 +409,43 @@ export function OrganizationClientView({ agency }: OrganizationClientViewProps) 
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm font-mono text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Varsayılan Para Birimi
+                </label>
+                <select
+                  name="currency"
+                  defaultValue={agency.currency}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+                >
+                  {SUPPORTED_CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+                  Finans, fatura, bordro, müşteri ve ekip tutarlarında kullanılır.
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Ajans Saat Dilimi
+                </label>
+                <select
+                  name="timezone"
+                  defaultValue={agency.timezone}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
+                >
+                  {AGENCY_TIMEZONES.map((tz) => (
+                    <option key={tz.value} value={tz.value}>
+                      {tz.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="pt-2">

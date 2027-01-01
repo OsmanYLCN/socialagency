@@ -26,8 +26,10 @@ import {
 } from '../types'
 import { getLocalDateString } from '@/lib/utils'
 import { formatDateWithSettings } from '@/lib/settings'
+import type { CurrencyCode } from '@/lib/currency'
 
 interface FinanceOverviewTabProps {
+  currency: CurrencyCode
   periodLabel: string
   allTransactions: FinanceTransactionDTO[]
   periodTransactions: FinanceTransactionDTO[]
@@ -39,6 +41,7 @@ interface FinanceOverviewTabProps {
 }
 
 export function FinanceOverviewTab({
+  currency,
   periodLabel,
   allTransactions,
   periodTransactions,
@@ -46,6 +49,8 @@ export function FinanceOverviewTab({
   allTaxRecords,
   onNavigateTab,
 }: FinanceOverviewTabProps) {
+  const fmt = (n: number) => formatTRY(n, currency)
+  const fmtCompact = (n: number) => formatCompactTRY(n, currency)
   const [in10Days] = useState(() => {
     const d = new Date()
     d.setDate(d.getDate() + 10)
@@ -150,7 +155,7 @@ export function FinanceOverviewTab({
               Tahsil Edilen Gelir
             </p>
             <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
-              {formatTRY(collectedIncome)}
+              {fmt(collectedIncome)}
             </p>
           </div>
         </div>
@@ -165,7 +170,7 @@ export function FinanceOverviewTab({
               Toplam Gider Çıkışı
             </p>
             <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
-              {formatTRY(realizedExpense)}
+              {fmt(realizedExpense)}
             </p>
           </div>
         </div>
@@ -210,7 +215,7 @@ export function FinanceOverviewTab({
               }`}
             >
               {netCashProfit >= 0 ? '+' : ''}
-              {formatTRY(netCashProfit)}
+              {fmt(netCashProfit)}
             </p>
           </div>
         </div>
@@ -225,7 +230,7 @@ export function FinanceOverviewTab({
               Açık Vergi & Geciken
             </p>
             <p className="mt-2 truncate text-2xl font-black tracking-tight text-slate-900 tabular-nums leading-none dark:text-slate-100">
-              {formatTRY(overdueReceivables + pendingTaxSum)}
+              {fmt(overdueReceivables + pendingTaxSum)}
             </p>
           </div>
         </div>
@@ -260,12 +265,12 @@ export function FinanceOverviewTab({
                   <div className="flex items-end justify-center gap-1.5 h-38.75 w-full">
                     <div
                       style={{ height: `${m.income > 0 ? incHeight : 4}px` }}
-                      title={`${m.label} Gelir: ${formatTRY(m.income)}`}
+                      title={`${m.label} Gelir: ${fmt(m.income)}`}
                       className="w-3.5 sm:w-5 rounded-t-md bg-emerald-500/90 group-hover:bg-emerald-500 transition-all"
                     />
                     <div
                       style={{ height: `${m.expense > 0 ? expHeight : 4}px` }}
-                      title={`${m.label} Gider: ${formatTRY(m.expense)}`}
+                      title={`${m.label} Gider: ${fmt(m.expense)}`}
                       className="w-3.5 sm:w-5 rounded-t-md bg-rose-500/85 group-hover:bg-rose-500 transition-all"
                     />
                   </div>
@@ -281,7 +286,7 @@ export function FinanceOverviewTab({
                       }`}
                     >
                       {m.net >= 0 ? '+' : ''}
-                      {formatCompactTRY(m.net)}
+                      {fmtCompact(m.net)}
                     </span>
                   </div>
                 </div>
@@ -317,7 +322,7 @@ export function FinanceOverviewTab({
                       {item.label}
                     </span>
                     <span className="font-bold text-slate-900 tabular-nums shrink-0 dark:text-slate-100">
-                      {formatCompactTRY(item.amount)}{' '}
+                      {fmtCompact(item.amount)}{' '}
                       <span className="text-[10px] font-medium text-slate-400">
                         (%{item.pct})
                       </span>
@@ -382,7 +387,7 @@ export function FinanceOverviewTab({
                   </div>
                   <div className="text-right shrink-0">
                     <span className="block font-black tabular-nums text-slate-900 dark:text-slate-100">
-                      {formatTRY(inv.totalAmount)}
+                      {fmt(inv.totalAmount)}
                     </span>
                     <span
                       className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${
@@ -442,7 +447,7 @@ export function FinanceOverviewTab({
                   </div>
                   <div className="text-right shrink-0">
                     <span className="block font-black tabular-nums text-rose-600 dark:text-rose-400">
-                      {formatTRY(tx.amount)}
+                      {fmt(tx.amount)}
                     </span>
                     <span
                       className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${

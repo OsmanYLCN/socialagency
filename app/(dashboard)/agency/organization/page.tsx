@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { requireAgencyOwner } from '@/lib/auth'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { normalizeCurrency, normalizeTimezone } from '@/lib/currency'
 import {
   OrganizationClientView,
   type AgencyDetailsDTO,
@@ -19,6 +21,7 @@ function getSocialString(social: Record<string, unknown>, key: string): string {
 export default async function AgencyOrganizationPage() {
   const owner = await requireAgencyOwner()
   const agencyId = owner.agencyId
+  await ensureSuperAdminSchema()
 
   const [agency, employeesCount] = await Promise.all([
     prisma.agencies.findUnique({
@@ -56,6 +59,8 @@ export default async function AgencyOrganizationPage() {
     taxOffice: getSocialString(socialObj, 'tax_office'),
     taxId: getSocialString(socialObj, 'tax_id'),
     description: getSocialString(socialObj, 'description'),
+    currency: normalizeCurrency(agency?.currency),
+    timezone: normalizeTimezone(agency?.timezone),
   }
 
   return (

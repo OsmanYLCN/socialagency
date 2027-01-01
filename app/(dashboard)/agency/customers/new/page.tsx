@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import { prisma } from '@/lib/prisma'
 import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { CreateCustomerPageForm } from './_components/CreateCustomerPageForm'
 
@@ -14,9 +17,15 @@ export default async function NewCustomerPage() {
     return <PendingAgencyGate moduleName="Müşteri Ekleme" />
   }
 
+  await ensureSuperAdminSchema()
+  const agency = await prisma.agencies.findUnique({
+    where: { id: owner.agencyId },
+    select: { currency: true },
+  })
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
-      <CreateCustomerPageForm />
+      <CreateCustomerPageForm currency={normalizeCurrency(agency?.currency)} />
     </div>
   )
 }

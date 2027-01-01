@@ -11,6 +11,17 @@ export default function DashboardError({
 }) {
   useEffect(() => {
     console.error('Dashboard rendering failed:', error)
+    fetch('/api/monitoring/error', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'dashboard-error-boundary',
+        name: error.name || 'DashboardError',
+        message: error.message || 'Dashboard rendering failed',
+        digest: error.digest,
+        path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+      }),
+    }).catch(() => {})
   }, [error])
 
   return (

@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react'
 import { downloadSafeCsv } from '@/lib/csv'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, formatTimeWithSettings } from '@/lib/settings'
 
 export interface AdminAuditLogItem {
   id: string
@@ -155,11 +155,7 @@ export function AdminActivityClientView({ logs }: AdminActivityClientViewProps) 
                 label: 'Sistem',
                 badge: 'border-slate-200 bg-slate-50 text-slate-600',
               }
-              const timeStr = new Date(item.createdAt).toLocaleTimeString('tr-TR', {
-                hour: '2-digit',
-                minute: '2-digit',
-                timeZone: 'Europe/Istanbul',
-              })
+              const timeStr = formatTimeWithSettings(item.createdAt)
               return (
                 <div key={item.id} className="flex items-start gap-3.5 px-5 py-4">
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-200/70 dark:border-[#272b37] dark:bg-[#1a1d25]">

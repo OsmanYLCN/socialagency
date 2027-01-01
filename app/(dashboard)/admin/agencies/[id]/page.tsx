@@ -5,6 +5,7 @@ import { requireSuperAdmin } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { ensureMeetingsSchema } from '@/lib/meetings-db'
 import { ensureStorageSchema, getAgencyUsedStorageBytes } from '@/lib/storage-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { isValidUuid } from '@/lib/validation'
 import {
   AdminAgencyDetailClientView,
@@ -117,6 +118,7 @@ export default async function AdminAgencyDetailPage(props: {
     maxEmployees: agency.max_employees ?? null,
     maxStorageGb: agency.max_storage_gb ?? null,
     usedStorageBytes,
+    currency: normalizeCurrency(agency.currency),
     contactEmail: agency.contact_email,
     contactPhone: agency.contact_phone ?? '',
     establishedYear: agency.established_year ?? null,

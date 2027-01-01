@@ -9,7 +9,10 @@ import {
   type InvoiceDTO,
 } from '../types'
 
+import type { CurrencyCode } from '@/lib/currency'
+
 interface FinanceProfitabilityTabProps {
+  currency: CurrencyCode
   periodLabel: string
   brands: FinanceBrandOption[]
   periodInvoices: InvoiceDTO[]
@@ -18,12 +21,15 @@ interface FinanceProfitabilityTabProps {
 }
 
 export function FinanceProfitabilityTab({
+  currency,
   periodLabel,
   brands,
   periodInvoices,
   periodTransactions,
   fixedPayrollBase,
 }: FinanceProfitabilityTabProps) {
+  const fmt = (n: number) => formatTRY(n, currency)
+  const fmtCompact = (n: number) => formatCompactTRY(n, currency)
   const brandRows = brands.map((brand) => {
     const brandOutInvoices = periodInvoices.filter(
       (i) => i.brandId === brand.id && i.direction === 'outgoing' && i.status !== 'cancelled'
@@ -87,7 +93,7 @@ export function FinanceProfitabilityTab({
                 Sabit Gider Karşılama Oranı
               </h3>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Aylık Sözleşme: {formatCompactTRY(totalMRR)} • Sabit Yük: {formatCompactTRY(totalFixedBurn)}
+                Aylık Sözleşme: {fmtCompact(totalMRR)} • Sabit Yük: {fmtCompact(totalFixedBurn)}
               </p>
             </div>
             <span
@@ -126,7 +132,7 @@ export function FinanceProfitabilityTab({
               Ort. Sözleşme Değeri
             </span>
             <p className="mt-2 truncate text-2xl font-black text-slate-900 tabular-nums leading-none dark:text-slate-100">
-              {formatTRY(
+              {fmt(
                 brands.filter((b) => b.isActive).length > 0
                   ? totalMRR / brands.filter((b) => b.isActive).length
                   : 0
@@ -186,29 +192,29 @@ export function FinanceProfitabilityTab({
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums font-semibold text-slate-700 dark:text-slate-300">
-                      {formatTRY(row.monthlyFee)}
+                      {fmt(row.monthlyFee)}
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
-                      {formatTRY(row.invoicedTotal)}
+                      {fmt(row.invoicedTotal)}
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
-                      {formatTRY(row.collectedTotal)}
+                      {fmt(row.collectedTotal)}
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
                       {row.pendingBalance > 0 ? (
                         <span className="font-bold text-amber-600 dark:text-amber-400">
-                          {formatTRY(row.pendingBalance)}
+                          {fmt(row.pendingBalance)}
                         </span>
                       ) : (
-                        <span className="text-slate-400">0,00 ₺</span>
+                        <span className="text-slate-400">{fmt(0)}</span>
                       )}
                     </td>
 
                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums text-rose-600 dark:text-rose-400">
-                      {row.directExpenses > 0 ? `-${formatTRY(row.directExpenses)}` : '-'}
+                      {row.directExpenses > 0 ? `-${fmt(row.directExpenses)}` : '-'}
                     </td>
 
                     <td
@@ -218,7 +224,7 @@ export function FinanceProfitabilityTab({
                           : 'text-rose-600 dark:text-rose-400'
                       }`}
                     >
-                      {formatTRY(row.netContribution)}
+                      {fmt(row.netContribution)}
                     </td>
 
                     <td className="px-4 py-3.5 w-32">

@@ -1,10 +1,12 @@
 import { Users, UserCheck, DollarSign, CheckSquare } from 'lucide-react'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 export interface EmployeeMetrics {
   totalEmployees: number
   activeEmployees: number
   totalMonthlySalary: number
   assignedTasksCount: number
+  currency?: CurrencyCode
 }
 
 // Çalışanlar sayfası özet metrik kartlarını gösterir
@@ -13,6 +15,7 @@ export function EmployeesMetricsRow({
   activeEmployees,
   totalMonthlySalary,
   assignedTasksCount,
+  currency = 'TRY',
 }: EmployeeMetrics) {
   const metrics = [
     {
@@ -33,11 +36,7 @@ export function EmployeesMetricsRow({
     },
     {
       label: 'Aylık Toplam Bordro',
-      value: totalMonthlySalary.toLocaleString('tr-TR', {
-        style: 'currency',
-        currency: 'TRY',
-        minimumFractionDigits: 0,
-      }),
+      value: formatCompactMoney(totalMonthlySalary, currency),
       badge: null,
       badgeColor: 'text-sky-600 dark:text-sky-400',
       icon: DollarSign,

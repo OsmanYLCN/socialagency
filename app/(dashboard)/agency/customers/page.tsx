@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
 import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
 import { parsePageNumber } from '@/lib/validation'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { CustomersClientView, type BrandItem } from './_components/CustomersClientView'
 import { Pagination } from '@/components/ui/Pagination'
 
@@ -28,12 +30,14 @@ export default async function CustomersPage(props: { searchParams: Promise<{ pag
     return <PendingAgencyGate moduleName="Müşteriler & Markalar" />
   }
   const agencyId = user.agencyId
+  await ensureSuperAdminSchema()
 
   const agency = await prisma.agencies.findUnique({
     where: { id: agencyId },
-    select: { name: true },
+    select: { name: true, currency: true },
   })
   const agencyName = agency?.name ?? 'Ajansım'
+  const agencyCurrency = normalizeCurrency(agency?.currency)
 
   const totalBrands = await prisma.brands.count({
     where: { agency_id: agencyId },
@@ -157,6 +161,7 @@ export default async function CustomersPage(props: { searchParams: Promise<{ pag
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
       <CustomersClientView
         agencyName={agencyName}
+        currency={agencyCurrency}
         brands={brandItems}
         metrics={{
           totalBrands,

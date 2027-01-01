@@ -18,11 +18,13 @@ import {
   MapPin,
 } from 'lucide-react'
 import type { BrandItem } from './CustomersClientView'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 type SortKey = 'newest' | 'oldest' | 'fee_high' | 'fee_low' | 'alpha'
 
 interface CustomersListProps {
   brands: BrandItem[]
+  currency?: CurrencyCode
   onEdit: (brand: BrandItem) => void
   onDelete: (brand: BrandItem) => void
   onAdd: () => void
@@ -82,11 +84,13 @@ function CopyButton({ text }: { text: string }) {
 
 function BrandCard({
   brand,
+  currency = 'TRY',
   onEdit,
   onDelete,
   onSelect,
 }: {
   brand: BrandItem
+  currency?: CurrencyCode
   onEdit: () => void
   onDelete: () => void
   onSelect?: () => void
@@ -224,7 +228,7 @@ function BrandCard({
 
         <span className="shrink-0 whitespace-nowrap rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 tabular-nums dark:bg-[#1a1d25] dark:text-slate-300">
           {brand.monthlyFee > 0
-            ? brand.monthlyFee.toLocaleString('tr-TR', { minimumFractionDigits: 0 }) + ' ₺'
+            ? formatCompactMoney(brand.monthlyFee, currency)
             : 'Ücret yok'}
         </span>
       </div>
@@ -241,7 +245,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 ]
 
 // Marka kartları listesi, arama ve sıralama ile
-export function CustomersList({ brands, onEdit, onDelete, onSelect }: CustomersListProps) {
+export function CustomersList({ brands, currency = 'TRY', onEdit, onDelete, onSelect }: CustomersListProps) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('newest')
 
@@ -342,6 +346,7 @@ export function CustomersList({ brands, onEdit, onDelete, onSelect }: CustomersL
             <BrandCard
               key={brand.id}
               brand={brand}
+              currency={currency}
               onEdit={() => onEdit(brand)}
               onDelete={() => onDelete(brand)}
               onSelect={onSelect ? () => onSelect(brand) : undefined}

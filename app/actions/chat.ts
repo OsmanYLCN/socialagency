@@ -6,6 +6,7 @@ import { requireAuthenticatedUser } from '@/lib/auth'
 import { ensureChatSchema } from '@/lib/chat-db'
 import { loadAgencyChatData, type ChatChannelDTO } from '@/lib/chat-loader'
 import { isValidUuid } from '@/lib/validation'
+import { checkRateLimit, formatRateLimitMessage } from '@/lib/rate-limit'
 
 function revalidateChatPaths() {
   revalidatePath('/agency/messages')
@@ -136,6 +137,15 @@ export async function sendChatMessageAction(
 
   const user = await requireAuthenticatedUser()
   if (!user.agencyId) return { error: 'Ajans kaydı bulunamadı.' }
+
+  const rl = await checkRateLimit({
+    key: `chat:send:${user.id}`,
+    limit: 40,
+    windowSeconds: 60,
+  })
+  if (!rl.allowed) {
+    return { error: formatRateLimitMessage(rl.retryAfterSeconds) }
+  }
 
   await ensureChatSchema()
 

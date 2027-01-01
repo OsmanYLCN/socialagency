@@ -121,17 +121,69 @@ export function validateDate(value: string): string | null {
   return null
 }
 
+// Uluslararası E.164 (+1, +44, +49, +90 vb.) ve Türkiye yerel cep telefonu formatlarını normalize eder
+export function normalizePhone(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+
+  let cleaned = trimmed.replace(/[\s\-().]/g, '')
+  if (cleaned.startsWith('00')) {
+    cleaned = `+${cleaned.slice(2)}`
+  }
+
+  if (cleaned.startsWith('+')) {
+    const digits = cleaned.slice(1).replace(/\D/g, '').slice(0, 15)
+    return digits ? `+${digits}` : ''
+  }
+
+  const digits = cleaned.replace(/\D/g, '')
+  if (!digits) return ''
+
+  // Türkiye mobil numaraları için geriye dönük tam uyumluluk (5XXXXXXXXX veya 05XXXXXXXXX -> +905XXXXXXXXX)
+  if (/^5\d{9}$/.test(digits)) {
+    return `+90${digits}`
+  }
+  if (/^05\d{9}$/.test(digits)) {
+    return `+90${digits.slice(1)}`
+  }
+  if (/^905\d{9}$/.test(digits)) {
+    return `+${digits}`
+  }
+
+  return digits.slice(0, 15)
+}
+
+// Form girişlerinde kullanıcının +, rakam, boşluk, tire ve parantez yazmasına izin verir
+export function sanitizePhoneInput(value: string): string {
+  const cleaned = value.replace(/[^\d+\s\-()]/g, '')
+  const hasPlus = cleaned.startsWith('+')
+  const rest = cleaned.replace(/\+/g, '')
+  return (hasPlus ? `+${rest}` : rest).slice(0, 24)
+}
+
+export function validatePhone(value: string): string | null {
+  if (!value || !value.trim()) return null
+  const normalized = normalizePhone(value)
+  if (!normalized) {
+    return 'Geçerli bir telefon numarası girin (örn. +90 5XX XXX XX XX veya +1 415 555 0199).'
+  }
+  if (normalized.startsWith('+')) {
+    if (!/^\+[1-9]\d{6,14}$/.test(normalized)) {
+      return 'Uluslararası telefon numarası ülke kodu dahil 7 ile 15 rakam arasında olmalıdır (örn. +90 5XX XXX XX XX).'
+    }
+    return null
+  }
+  if (!/^\d{7,15}$/.test(normalized)) {
+    return 'Telefon numarası 7 ile 15 rakam arasında olmalıdır (örn. +90 5XX XXX XX XX).'
+  }
+  return null
+}
+
+// Geriye dönük uyumluluk için mevcut importları koruyan takma adlar
 export function normalizeTurkishPhone(value: string): string {
-  let phone = value.replace(/\D/g, '')
-  if (phone.startsWith('90') && phone.length > 10) phone = phone.slice(2)
-  while (phone.startsWith('0')) phone = phone.slice(1)
-  return phone.slice(0, 10)
+  return normalizePhone(value)
 }
 
 export function validateTurkishPhone(value: string): string | null {
-  if (!value) return null
-  if (value.length !== 10 || !value.startsWith('5')) {
-    return 'Telefon numarası başında 0 olmadan 10 haneli olmalı ve 5 ile başlamalıdır.'
-  }
-  return null
+  return validatePhone(value)
 }

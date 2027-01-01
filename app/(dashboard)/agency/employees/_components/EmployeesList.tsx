@@ -19,11 +19,13 @@ import {
   MapPin,
 } from 'lucide-react'
 import type { EmployeeItem } from './EmployeesClientView'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 type SortKey = 'newest' | 'oldest' | 'salary_high' | 'salary_low' | 'alpha' | 'tasks_high'
 
 interface EmployeesListProps {
   employees: EmployeeItem[]
+  currency?: CurrencyCode
   onEdit: (employee: EmployeeItem) => void
   onDelete: (employee: EmployeeItem) => void
   onResetPassword: (employee: EmployeeItem) => void
@@ -86,12 +88,14 @@ function CopyButton({ text }: { text: string }) {
 
 function EmployeeCard({
   employee,
+  currency = 'TRY',
   onEdit,
   onDelete,
   onResetPassword,
   onSelect,
 }: {
   employee: EmployeeItem
+  currency?: CurrencyCode
   onEdit: () => void
   onDelete: () => void
   onResetPassword: () => void
@@ -244,7 +248,7 @@ function EmployeeCard({
 
         <span className="shrink-0 whitespace-nowrap rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 tabular-nums dark:bg-[#1a1d25] dark:text-slate-300">
           {employee.salary > 0
-            ? employee.salary.toLocaleString('tr-TR', { minimumFractionDigits: 0 }) + ' ₺'
+            ? formatCompactMoney(employee.salary, currency)
             : 'Maaş yok'}
         </span>
       </div>
@@ -264,6 +268,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 // Çalışan kartları listesi, arama ve sıralama ile
 export function EmployeesList({
   employees,
+  currency = 'TRY',
   onEdit,
   onDelete,
   onResetPassword,
@@ -371,6 +376,7 @@ export function EmployeesList({
             <EmployeeCard
               key={employee.id}
               employee={employee}
+              currency={currency}
               onEdit={() => onEdit(employee)}
               onDelete={() => onDelete(employee)}
               onResetPassword={() => onResetPassword(employee)}

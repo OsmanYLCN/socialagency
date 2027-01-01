@@ -11,6 +11,17 @@ export default function AgencyError({
 }) {
   useEffect(() => {
     console.error('Agency dashboard rendering failed:', error)
+    fetch('/api/monitoring/error', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'agency-error-boundary',
+        name: error.name || 'AgencyError',
+        message: error.message || 'Agency dashboard rendering failed',
+        digest: error.digest,
+        path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+      }),
+    }).catch(() => {})
   }, [error])
 
   return (

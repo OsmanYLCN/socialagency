@@ -21,7 +21,9 @@ export async function ensureSuperAdminSchema(): Promise<void> {
           ADD COLUMN IF NOT EXISTS plan_expires_at timestamptz NULL,
           ADD COLUMN IF NOT EXISTS max_brands integer NULL DEFAULT 10,
           ADD COLUMN IF NOT EXISTS max_employees integer NULL DEFAULT 5,
-          ADD COLUMN IF NOT EXISTS max_storage_gb integer NULL DEFAULT 5
+          ADD COLUMN IF NOT EXISTS max_storage_gb integer NULL DEFAULT 5,
+          ADD COLUMN IF NOT EXISTS currency varchar(8) NOT NULL DEFAULT 'TRY',
+          ADD COLUMN IF NOT EXISTS timezone varchar(64) NOT NULL DEFAULT 'Europe/Istanbul'
       `
 
       await prisma.$executeRaw`

@@ -20,7 +20,7 @@ import {
   startDirectChatAction,
 } from '@/app/actions/chat'
 import type { AgencyChatInitialData, ChatChannelDTO } from '@/lib/chat-loader'
-import { formatDateWithSettings } from '@/lib/settings'
+import { formatDateWithSettings, formatTimeWithSettings } from '@/lib/settings'
 
 const ROLE_BADGE: Record<string, string> = {
   agency_owner: 'Ajans Sahibi',
@@ -29,15 +29,7 @@ const ROLE_BADGE: Record<string, string> = {
 }
 
 function formatMsgTime(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat('tr-TR', {
-      timeZone: 'Europe/Istanbul',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso))
-  } catch {
-    return ''
-  }
+  return formatTimeWithSettings(iso)
 }
 
 export function AgencyChatClientView({

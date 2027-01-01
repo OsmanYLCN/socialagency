@@ -1,10 +1,12 @@
 import { Building2, TrendingUp, CheckSquare, DollarSign } from 'lucide-react'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 export interface CustomerMetrics {
   totalBrands: number
   activeBrands: number
   monthlyRevenue: number
   activeTasksCount: number
+  currency?: CurrencyCode
 }
 
 // Müşteri sayfası özet metrik kartlarını gösterir
@@ -13,6 +15,7 @@ export function CustomersMetricsRow({
   activeBrands,
   monthlyRevenue,
   activeTasksCount,
+  currency = 'TRY',
 }: CustomerMetrics) {
   const metrics = [
     {
@@ -33,7 +36,7 @@ export function CustomersMetricsRow({
     },
     {
       label: 'Aylık Toplam Gelir',
-      value: monthlyRevenue.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 }),
+      value: formatCompactMoney(monthlyRevenue, currency),
       badge: null,
       badgeColor: 'text-sky-600 dark:text-sky-400',
       icon: DollarSign,

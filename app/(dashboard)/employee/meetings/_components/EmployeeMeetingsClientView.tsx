@@ -9,26 +9,25 @@ import {
   type MeetingItemDTO,
 } from '@/lib/meetings-types'
 import { getSafeExternalHref } from '@/lib/utils'
+import { formatTimeWithSettings, getSavedSettings } from '@/lib/settings'
 
 interface EmployeeMeetingsClientViewProps {
   meetings: MeetingItemDTO[]
 }
 
 function formatMeetingDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('tr-TR', {
+  const settings = getSavedSettings()
+  const locale = settings.language === 'en' ? 'en-US' : 'tr-TR'
+  return new Date(iso).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     weekday: 'short',
-    timeZone: 'Europe/Istanbul',
+    timeZone: settings.timezone || 'Europe/Istanbul',
   })
 }
 
 function formatMeetingClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString('tr-TR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Europe/Istanbul',
-  })
+  return formatTimeWithSettings(iso)
 }
 
 export function EmployeeMeetingsClientView({ meetings }: EmployeeMeetingsClientViewProps) {

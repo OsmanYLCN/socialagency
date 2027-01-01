@@ -21,9 +21,11 @@ import {
 } from 'lucide-react'
 import type { BrandItem } from './CustomersClientView'
 import { getSafeExternalHref, getSafeInstagramHref } from '@/lib/utils'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 interface CustomerDetailDrawerProps {
   brand: BrandItem | null
+  currency?: CurrencyCode
   isOpen: boolean
   onClose: () => void
   onEdit: (brand: BrandItem) => void
@@ -74,6 +76,7 @@ function CopyInline({ value }: { value: string }) {
 
 export function CustomerDetailDrawer({
   brand,
+  currency = 'TRY',
   isOpen,
   onClose,
   onEdit,
@@ -152,7 +155,7 @@ export function CustomerDetailDrawer({
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-[#272b37] dark:bg-[#1a1d25]">
               <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Aylık Hizmet Bedeli</p>
               <p className="mt-1 text-base font-black text-slate-900 dark:text-slate-100 tabular-nums">
-                {brand.monthlyFee.toLocaleString('tr-TR')} ₺
+                {formatCompactMoney(brand.monthlyFee, currency)}
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-[#272b37] dark:bg-[#1a1d25]">

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { createEmployeeAction } from '@/app/actions/agency'
 import { generateSecurePassword } from '@/lib/utils'
+import { getCurrencySymbol, type CurrencyCode } from '@/lib/currency'
 
 const DEPARTMENTS = [
   'Sosyal Medya Yönetimi',
@@ -51,7 +52,8 @@ const WORK_MODELS = [
   'Stajyer',
 ]
 
-export function CreateEmployeePageForm() {
+export function CreateEmployeePageForm({ currency = 'TRY' }: { currency?: CurrencyCode }) {
+  const currencySymbol = getCurrencySymbol(currency)
   const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [password, setPassword] = useState('')
@@ -218,8 +220,8 @@ export function CreateEmployeePageForm() {
                 name="phone"
                 type="tel"
                 autoComplete="tel"
-                placeholder="5XX XXX XX XX"
-                maxLength={15}
+                placeholder="+90 5XX XXX XX XX / +1 415 555 0199"
+                maxLength={24}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:bg-[#1a1d25] dark:focus:ring-indigo-950/40"
               />
             </div>
@@ -341,7 +343,7 @@ export function CreateEmployeePageForm() {
           {/* Aylık Maaş */}
           <div>
             <label htmlFor="salary" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Aylık Net Maaş (₺)
+              Aylık Net Maaş ({currencySymbol})
             </label>
             <div className="relative">
               <DollarSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />

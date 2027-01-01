@@ -6,14 +6,16 @@ import { prisma } from '@/lib/prisma'
 import { getServiceClient, getAnonClient } from '@/lib/supabase/server'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { getPlatformSettings } from '@/lib/platform-settings'
+import { checkRateLimit, formatRateLimitMessage, getClientIp } from '@/lib/rate-limit'
+import { reportServerError } from '@/lib/monitoring'
 import {
   getFormString,
   normalizeHttpUrl,
-  normalizeTurkishPhone,
+  normalizePhone,
   validateEmail,
   validateHttpUrl,
   validatePassword,
-  validateTurkishPhone,
+  validatePhone,
 } from '@/lib/validation'
 import { ROLE_REDIRECT } from '@/lib/constants'
 
@@ -41,6 +43,22 @@ export async function loginAction(
   if (emailError) return { error: emailError }
   const passwordError = validatePassword(password)
   if (passwordError) return { error: passwordError }
+
+  const ip = await getClientIp()
+  const [ipLimit, pairLimit] = await Promise.all([
+    checkRateLimit({ key: `auth:login:ip:${ip}`, limit: 25, windowSeconds: 900 }),
+    checkRateLimit({
+      key: `auth:login:pair:${ip}:${email.toLowerCase()}`,
+      limit: 10,
+      windowSeconds: 900,
+    }),
+  ])
+  if (!ipLimit.allowed) {
+    return { error: formatRateLimitMessage(ipLimit.retryAfterSeconds) }
+  }
+  if (!pairLimit.allowed) {
+    return { error: formatRateLimitMessage(pairLimit.retryAfterSeconds) }
+  }
 
   let supabase
   try {
@@ -114,6 +132,7 @@ export async function loginAction(
 
     profile = data
   } catch (err: unknown) {
+    await reportServerError(err, { source: 'auth:loginAction:profileQuery', userId: authData.user.id })
     const message = err instanceof Error ? err.message : 'Profil sorgulama hatası.'
     return { error: message }
   }
@@ -167,6 +186,16 @@ export async function registerAction(
   prevState: { error: string } | null,
   formData: FormData
 ) {
+  const ip = await getClientIp()
+  const regLimit = await checkRateLimit({
+    key: `auth:register:ip:${ip}`,
+    limit: 5,
+    windowSeconds: 3600,
+  })
+  if (!regLimit.allowed) {
+    return { error: formatRateLimitMessage(regLimit.retryAfterSeconds) }
+  }
+
   const platformSettings = await getPlatformSettings()
   if (!platformSettings.registrationOpen) {
     return { error: platformSettings.registrationClosedMessage }
@@ -177,7 +206,7 @@ export async function registerAction(
   const email = getFormString(formData, 'email')
   const password = getFormString(formData, 'password')
   const rawPhone = getFormString(formData, 'phone')
-  const phone = rawPhone ? normalizeTurkishPhone(rawPhone) : ''
+  const phone = rawPhone ? normalizePhone(rawPhone) : ''
   const rawWebsite = getFormString(formData, 'website')
   const sector = getFormString(formData, 'sector').slice(0, 100)
   const employeeCountStr = getFormString(formData, 'employee_count')
@@ -192,7 +221,7 @@ export async function registerAction(
   if (emailError) return { error: emailError }
   const passwordError = validatePassword(password)
   if (passwordError) return { error: passwordError }
-  const phoneErr = validateTurkishPhone(phone)
+  const phoneErr = validatePhone(phone)
   if (phoneErr) return { error: phoneErr }
   const websiteErr = validateHttpUrl(rawWebsite, 'Web sitesi', true)
   if (websiteErr) return { error: websiteErr }

@@ -36,6 +36,7 @@ import {
 import { getLocalDateString } from '@/lib/utils'
 import { formatDateWithSettings, getSavedSettings } from '@/lib/settings'
 import { translateStringToEn } from '@/lib/i18n'
+import { getCurrencySymbol, type CurrencyCode } from '@/lib/currency'
 
 function escapeHtml(val: string | null | undefined): string {
   if (!val) return ''
@@ -53,6 +54,7 @@ function escapeHtml(val: string | null | undefined): string {
 
 interface CreateInvoiceModalProps {
   isOpen: boolean
+  currency: CurrencyCode
   defaultDirection: 'outgoing' | 'incoming'
   suggestedInvoiceNumber: string
   brands: FinanceBrandOption[]
@@ -65,6 +67,7 @@ export function CreateInvoiceModal(props: CreateInvoiceModalProps) {
   return (
     <CreateInvoiceModalContent
       key={`${props.defaultDirection}-${props.suggestedInvoiceNumber}`}
+      currency={props.currency}
       defaultDirection={props.defaultDirection}
       suggestedInvoiceNumber={props.suggestedInvoiceNumber}
       brands={props.brands}
@@ -75,12 +78,15 @@ export function CreateInvoiceModal(props: CreateInvoiceModalProps) {
 }
 
 function CreateInvoiceModalContent({
+  currency,
   defaultDirection,
   suggestedInvoiceNumber,
   brands,
   onClose,
   onSuccess,
 }: Omit<CreateInvoiceModalProps, 'isOpen'>) {
+  const fmt = (n: number) => formatTRY(n, currency)
+  const currencySymbol = getCurrencySymbol(currency)
   const [direction, setDirection] = useState<'outgoing' | 'incoming'>(defaultDirection)
   const [invoiceNumber, setInvoiceNumber] = useState(suggestedInvoiceNumber)
   const [brandId, setBrandId] = useState('')
@@ -226,7 +232,7 @@ function CreateInvoiceModalContent({
                   <option value="">Bağımsız / Marka Seçiniz...</option>
                   {brands.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({formatTRY(b.monthlyFee)})
+                      {b.name} ({fmt(b.monthlyFee)})
                     </option>
                   ))}
                 </select>
@@ -314,7 +320,7 @@ function CreateInvoiceModalContent({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                KDV Hariç Net Tutar (₺) <span className="text-rose-500">*</span>
+                KDV Hariç Net Tutar ({currencySymbol}) <span className="text-rose-500">*</span>
               </label>
               <input
                 type="number"
@@ -348,7 +354,7 @@ function CreateInvoiceModalContent({
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Stopaj / Tevkifat Kesintisi (₺)
+                Stopaj / Tevkifat Kesintisi ({currencySymbol})
               </label>
               <input
                 type="number"
@@ -365,14 +371,14 @@ function CreateInvoiceModalContent({
           {/* Canlı Hesaplama Kutusu */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50/50 px-4 py-3 text-xs dark:border-indigo-900/40 dark:bg-indigo-950/30">
             <div className="space-x-3 text-slate-600 dark:text-slate-300">
-              <span>Net: <strong>{formatTRY(numSubtotal)}</strong></span>
-              <span>+ KDV: <strong>{formatTRY(calcTax)}</strong></span>
+              <span>Net: <strong>{fmt(numSubtotal)}</strong></span>
+              <span>+ KDV: <strong>{fmt(calcTax)}</strong></span>
               {numWithholding > 0 && (
-                <span>- Stopaj: <strong>{formatTRY(numWithholding)}</strong></span>
+                <span>- Stopaj: <strong>{fmt(numWithholding)}</strong></span>
               )}
             </div>
             <div className="text-sm font-black text-indigo-700 tabular-nums dark:text-indigo-300">
-              Genel Toplam: {formatTRY(calcTotal)}
+              Genel Toplam: {fmt(calcTotal)}
             </div>
           </div>
 
@@ -492,6 +498,7 @@ export function PrintableInvoiceModal({
   onClose,
 }: PrintableInvoiceModalProps) {
   if (!invoice) return null
+  const fmt = (n: number) => formatTRY(n, agency.currency)
 
   const handlePrintWindow = () => {
     const win = window.open('', '_blank', 'width=860,height=920')
@@ -599,7 +606,7 @@ export function PrintableInvoiceModal({
           ${invoice.notes ? `<div style="font-size: 11px; color: #64748b; margin-top: 4px;">${escapeHtml(invoice.notes)}</div>` : ''}
         </td>
         <td style="text-align: right;">${isEn ? `${invoice.taxRate}%` : `%${invoice.taxRate}`}</td>
-        <td style="text-align: right; font-weight: 700;">${escapeHtml(formatTRY(invoice.subtotal))}</td>
+        <td style="text-align: right; font-weight: 700;">${escapeHtml(fmt(invoice.subtotal))}</td>
       </tr>
     </tbody>
   </table>
@@ -607,20 +614,20 @@ export function PrintableInvoiceModal({
   <div class="totals">
     <div class="totals-row">
       <span>${isEn ? 'Subtotal (Excl. VAT):' : 'Ara Toplam (KDV Hariç):'}</span>
-      <strong>${escapeHtml(formatTRY(invoice.subtotal))}</strong>
+      <strong>${escapeHtml(fmt(invoice.subtotal))}</strong>
     </div>
     <div class="totals-row">
       <span>${isEn ? `VAT (${invoice.taxRate}%):` : `Hesaplanan KDV (%${invoice.taxRate}):`}</span>
-      <strong>${escapeHtml(formatTRY(invoice.taxAmount))}</strong>
+      <strong>${escapeHtml(fmt(invoice.taxAmount))}</strong>
     </div>
     ${
       invoice.withholdingAmount > 0
-        ? `<div class="totals-row"><span>${isEn ? 'Withholding Deduction:' : 'Stopaj / Tevkifat Kesintisi:'}</span><strong>-${escapeHtml(formatTRY(invoice.withholdingAmount))}</strong></div>`
+        ? `<div class="totals-row"><span>${isEn ? 'Withholding Deduction:' : 'Stopaj / Tevkifat Kesintisi:'}</span><strong>-${escapeHtml(fmt(invoice.withholdingAmount))}</strong></div>`
         : ''
     }
     <div class="totals-final">
       <span>${isEn ? 'Grand Total:' : 'Genel Toplam:'}</span>
-      <span>${escapeHtml(formatTRY(invoice.totalAmount))}</span>
+      <span>${escapeHtml(fmt(invoice.totalAmount))}</span>
     </div>
   </div>
 
@@ -683,23 +690,23 @@ export function PrintableInvoiceModal({
           <div className="border-t border-slate-200/80 pt-2.5 space-y-1 dark:border-[#272b37]">
             <div className="flex justify-between">
               <span className="text-slate-500">Net Tutar:</span>
-              <span className="font-semibold tabular-nums">{formatTRY(invoice.subtotal)}</span>
+              <span className="font-semibold tabular-nums">{fmt(invoice.subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">KDV (%{invoice.taxRate}):</span>
-              <span className="font-semibold tabular-nums">{formatTRY(invoice.taxAmount)}</span>
+              <span className="font-semibold tabular-nums">{fmt(invoice.taxAmount)}</span>
             </div>
             {invoice.withholdingAmount > 0 && (
               <div className="flex justify-between">
                 <span className="text-slate-500">Stopaj Kesintisi:</span>
                 <span className="font-semibold tabular-nums text-rose-600">
-                  -{formatTRY(invoice.withholdingAmount)}
+                  -{fmt(invoice.withholdingAmount)}
                 </span>
               </div>
             )}
             <div className="flex justify-between pt-1.5 text-sm font-black text-slate-900 dark:text-slate-100">
               <span>Genel Toplam:</span>
-              <span className="tabular-nums">{formatTRY(invoice.totalAmount)}</span>
+              <span className="tabular-nums">{fmt(invoice.totalAmount)}</span>
             </div>
           </div>
         </div>
@@ -732,6 +739,7 @@ export function PrintableInvoiceModal({
 
 interface CreateTransactionModalProps {
   isOpen: boolean
+  currency: CurrencyCode
   defaultType: 'expense' | 'income'
   brands: FinanceBrandOption[]
   onClose: () => void
@@ -743,6 +751,7 @@ export function CreateTransactionModal(props: CreateTransactionModalProps) {
   return (
     <CreateTransactionModalContent
       key={props.defaultType}
+      currency={props.currency}
       defaultType={props.defaultType}
       brands={props.brands}
       onClose={props.onClose}
@@ -752,11 +761,14 @@ export function CreateTransactionModal(props: CreateTransactionModalProps) {
 }
 
 function CreateTransactionModalContent({
+  currency,
   defaultType,
   brands,
   onClose,
   onSuccess,
 }: Omit<CreateTransactionModalProps, 'isOpen'>) {
+  const fmt = (n: number) => formatTRY(n, currency)
+  const currencySymbol = getCurrencySymbol(currency)
   const [type, setType] = useState<'expense' | 'income'>(defaultType)
   const [category, setCategory] = useState<TransactionCategory>(
     defaultType === 'income' ? 'client_payment' : 'software_tool'
@@ -885,7 +897,7 @@ function CreateTransactionModalContent({
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Toplam Tutar (₺)
+                Toplam Tutar ({currencySymbol})
               </label>
               <input
                 type="number"
@@ -933,7 +945,7 @@ function CreateTransactionModalContent({
 
           {includedVat > 0 && (
             <p className="text-[11px] text-indigo-600 dark:text-indigo-400">
-              KDV Mahsup Payı: <strong>{formatTRY(includedVat)}</strong> otomatik ayrıştırılacak.
+              KDV Mahsup Payı: <strong>{fmt(includedVat)}</strong> otomatik ayrıştırılacak.
             </p>
           )}
 
@@ -1012,6 +1024,7 @@ function CreateTransactionModalContent({
 
 interface CreateTaxModalProps {
   isOpen: boolean
+  currency: CurrencyCode
   defaultPeriodLabel: string
   onClose: () => void
   onSuccess: (msg: string) => void
@@ -1022,6 +1035,7 @@ export function CreateTaxModal(props: CreateTaxModalProps) {
   return (
     <CreateTaxModalContent
       key={props.defaultPeriodLabel}
+      currency={props.currency}
       defaultPeriodLabel={props.defaultPeriodLabel}
       onClose={props.onClose}
       onSuccess={props.onSuccess}
@@ -1030,10 +1044,12 @@ export function CreateTaxModal(props: CreateTaxModalProps) {
 }
 
 function CreateTaxModalContent({
+  currency,
   defaultPeriodLabel,
   onClose,
   onSuccess,
 }: Omit<CreateTaxModalProps, 'isOpen'>) {
+  const currencySymbol = getCurrencySymbol(currency)
   const [defaultDue] = useState(() => {
     const d = new Date()
     d.setDate(d.getDate() + 7)
@@ -1122,7 +1138,7 @@ function CreateTaxModalContent({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Tutar (₺) <span className="text-rose-500">*</span>
+                Tutar ({currencySymbol}) <span className="text-rose-500">*</span>
               </label>
               <input
                 type="number"
@@ -1217,12 +1233,14 @@ function CreateTaxModalContent({
 
 interface EditPayrollModalProps {
   record: PayrollRecordDTO | null
+  currency: CurrencyCode
   onClose: () => void
   onSuccess: (msg: string) => void
 }
 
 export function EditPayrollModal({
   record,
+  currency,
   onClose,
   onSuccess,
 }: EditPayrollModalProps) {
@@ -1231,6 +1249,7 @@ export function EditPayrollModal({
     <EditPayrollModalContent
       key={record.id}
       record={record}
+      currency={currency}
       onClose={onClose}
       onSuccess={onSuccess}
     />
@@ -1239,13 +1258,17 @@ export function EditPayrollModal({
 
 function EditPayrollModalContent({
   record,
+  currency,
   onClose,
   onSuccess,
 }: {
   record: PayrollRecordDTO
+  currency: CurrencyCode
   onClose: () => void
   onSuccess: (msg: string) => void
 }) {
+  const fmt = (n: number) => formatTRY(n, currency)
+  const currencySymbol = getCurrencySymbol(currency)
   const [baseSalary, setBaseSalary] = useState(String(record.baseSalary))
   const [bonus, setBonus] = useState(String(record.bonusAmount))
   const [deduction, setDeduction] = useState(String(record.deductionAmount))
@@ -1308,7 +1331,7 @@ function EditPayrollModalContent({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Baz Maaş (₺)
+                Baz Maaş ({currencySymbol})
               </label>
               <input
                 type="number"
@@ -1382,12 +1405,12 @@ function EditPayrollModalContent({
             <div className="flex justify-between">
               <span className="text-slate-600 dark:text-slate-300">Çalışana Net Ödenecek:</span>
               <strong className="text-indigo-700 dark:text-indigo-300 tabular-nums">
-                {formatTRY(netPayable)}
+                {fmt(netPayable)}
               </strong>
             </div>
             <div className="flex justify-between text-[11px] text-slate-500">
               <span>Toplam Ajans Maliyeti (Net + SGK):</span>
-              <span className="font-bold tabular-nums">{formatTRY(netPayable + numSgk)}</span>
+              <span className="font-bold tabular-nums">{fmt(netPayable + numSgk)}</span>
             </div>
           </div>
 

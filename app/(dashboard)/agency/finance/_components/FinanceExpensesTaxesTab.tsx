@@ -28,8 +28,10 @@ import {
   deleteFinanceTransactionAction,
 } from '@/app/actions/finance'
 import { formatDateWithSettings } from '@/lib/settings'
+import type { CurrencyCode } from '@/lib/currency'
 
 interface FinanceExpensesTaxesTabProps {
+  currency: CurrencyCode
   periodLabel: string
   periodInvoices: InvoiceDTO[]
   periodTransactions: FinanceTransactionDTO[]
@@ -40,6 +42,7 @@ interface FinanceExpensesTaxesTabProps {
 }
 
 export function FinanceExpensesTaxesTab({
+  currency,
   periodLabel,
   periodInvoices,
   periodTransactions,
@@ -48,6 +51,7 @@ export function FinanceExpensesTaxesTab({
   onOpenCreateTransaction,
   onFeedback,
 }: FinanceExpensesTaxesTabProps) {
+  const fmt = (n: number) => formatTRY(n, currency)
   const [txTypeFilter, setTxTypeFilter] = useState<'all' | 'expense' | 'income'>('all')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
@@ -160,7 +164,7 @@ export function FinanceExpensesTaxesTab({
               Hesaplanan KDV (Satış)
             </span>
             <p className="mt-1.5 text-xl font-black text-rose-600 tabular-nums dark:text-rose-400">
-              {formatTRY(totalOutputVat)}
+              {fmt(totalOutputVat)}
             </p>
           </div>
 
@@ -169,7 +173,7 @@ export function FinanceExpensesTaxesTab({
               İndirilecek KDV (Gider)
             </span>
             <p className="mt-1.5 text-xl font-black text-emerald-600 tabular-nums dark:text-emerald-400">
-              {formatTRY(totalInputVat)}
+              {fmt(totalInputVat)}
             </p>
           </div>
 
@@ -190,7 +194,7 @@ export function FinanceExpensesTaxesTab({
                   : 'text-emerald-700 dark:text-emerald-300'
               }`}
             >
-              {formatTRY(Math.abs(netVatPosition))}
+              {fmt(Math.abs(netVatPosition))}
             </p>
           </div>
         </div>
@@ -260,7 +264,7 @@ export function FinanceExpensesTaxesTab({
                         {formatDateWithSettings(rec.dueDate)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap font-black tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatTRY(rec.amount)}
+                        {fmt(rec.amount)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
@@ -442,7 +446,7 @@ export function FinanceExpensesTaxesTab({
                       <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums text-slate-500 dark:text-slate-400">
                         {tr.taxAmount > 0 ? (
                           <span>
-                            {formatTRY(tr.taxAmount)} <span>{`(%${tr.taxRate})`}</span>
+                            {fmt(tr.taxAmount)} <span>{`(%${tr.taxRate})`}</span>
                           </span>
                         ) : (
                           '-'
@@ -457,7 +461,7 @@ export function FinanceExpensesTaxesTab({
                         }`}
                       >
                         {tr.type === 'income' ? '+' : '-'}
-                        {formatTRY(tr.amount)}
+                        {fmt(tr.amount)}
                       </td>
 
                       <td className="px-4 py-3 text-right whitespace-nowrap">

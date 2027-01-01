@@ -510,6 +510,8 @@ model agencies {
   max_brands             Int?                     @default(10)
   max_employees          Int?                     @default(5)
   max_storage_gb         Int?                     @default(5)
+  currency               String                   @default("TRY") @db.VarChar(8)
+  timezone               String                   @default("Europe/Istanbul") @db.VarChar(64)
   name                   String                   @db.VarChar(255)
   logo_url               String?
   established_year       Int?

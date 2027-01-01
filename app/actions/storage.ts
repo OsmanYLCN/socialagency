@@ -29,6 +29,8 @@ import {
   type StorageFileDTO,
 } from '@/lib/storage-shared'
 import { isValidUuid } from '@/lib/validation'
+import { checkRateLimit, formatRateLimitMessage } from '@/lib/rate-limit'
+import { reportServerError } from '@/lib/monitoring'
 
 function revalidateStoragePaths() {
   revalidatePath('/agency/files')
@@ -82,6 +84,15 @@ export async function requestFileUploadAction(input: {
   const actor = await getStorageActor()
   if ('error' in actor) return { error: actor.error }
   const { user, agencyId } = actor
+
+  const rl = await checkRateLimit({
+    key: `storage:upload:${user.id}`,
+    limit: 60,
+    windowSeconds: 300,
+  })
+  if (!rl.allowed) {
+    return { error: formatRateLimitMessage(rl.retryAfterSeconds) }
+  }
 
   const cleanFileName = (input.fileName || '').trim().slice(0, 240)
   const cleanMimeType = (input.mimeType || 'application/octet-stream').trim().slice(0, 140)
@@ -259,6 +270,11 @@ export async function requestFileUploadAction(input: {
     if (msg === 'R2_NOT_CONFIGURED') {
       return { error: 'Cloudflare R2 bağlantısı yapılandırılmamış.' }
     }
+    await reportServerError(err, {
+      source: 'storage:requestFileUploadAction',
+      userId: user.id,
+      extra: { agencyId, sizeBytes },
+    })
     return { error: 'Yükleme oturumu başlatılırken bir hata oluştu.' }
   }
 }

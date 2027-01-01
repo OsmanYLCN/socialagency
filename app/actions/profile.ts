@@ -6,10 +6,10 @@ import { getServiceClient, getAnonClient } from '@/lib/supabase/server'
 import { getAuthenticatedUser, requireAuthenticatedUser } from '@/lib/auth'
 import {
   getFormString,
-  normalizeTurkishPhone,
+  normalizePhone,
   validateEmail,
   validatePassword,
-  validateTurkishPhone,
+  validatePhone,
 } from '@/lib/validation'
 
 export interface ProfileDetails {
@@ -82,14 +82,7 @@ export async function getProfileDetailsAction(): Promise<ProfileDetails | null> 
   }
 
   if (phone) {
-    phone = phone.replace(/\D/g, '')
-    if (phone.startsWith('90') && phone.length > 10) {
-      phone = phone.slice(2)
-    }
-    while (phone.startsWith('0')) {
-      phone = phone.slice(1)
-    }
-    phone = phone.slice(0, 10)
+    phone = normalizePhone(phone)
   }
 
   const firstName = profile?.first_name ?? ''
@@ -123,7 +116,7 @@ export async function updateProfileDetailsAction(
   const isNameLocked = user.role === 'employee' || user.role === 'customer'
   const firstName = isNameLocked ? (user.firstName || '') : getFormString(formData, 'first_name')
   const lastName = isNameLocked ? (user.lastName || '') : getFormString(formData, 'last_name')
-  const phone = normalizeTurkishPhone(getFormString(formData, 'phone'))
+  const phone = normalizePhone(getFormString(formData, 'phone'))
   const email = getFormString(formData, 'email')
   const currentPassword = getFormString(formData, 'current_password')
   const removeAvatar = formData.get('removeAvatar') === 'true'
@@ -133,7 +126,7 @@ export async function updateProfileDetailsAction(
   if (firstName.length > 100 || lastName.length > 100) return { error: 'Ad veya soyad çok uzun.' }
   const emailError = validateEmail(email)
   if (emailError) return { error: emailError }
-  const phoneError = validateTurkishPhone(phone)
+  const phoneError = validatePhone(phone)
   if (phoneError) return { error: phoneError }
 
   const normalizedCurrentEmail = (user.email ?? '').trim().toLowerCase()
@@ -268,10 +261,10 @@ export async function updateProfileDetailsAction(
       authUpdates.email_confirm = true
     }
 
-    if (phone) {
+    if (phone && phone.startsWith('+')) {
       const { error: phoneAuthError } = await serviceClient.auth.admin.updateUserById(userId, {
         ...authUpdates,
-        phone: `+90${phone}`,
+        phone,
       })
       if (phoneAuthError) {
         if (emailChanged) {

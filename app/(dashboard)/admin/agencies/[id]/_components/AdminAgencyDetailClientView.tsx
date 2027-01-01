@@ -40,6 +40,7 @@ import { VerifiedBadge } from '@/components/dashboard/VerifiedBadge'
 import { PLAN_TIER_META, type AgencyPlanTier } from '@/lib/platform-settings'
 import { formatBytes } from '@/lib/storage-shared'
 import { formatDateWithSettings } from '@/lib/settings'
+import { formatCompactMoney, type CurrencyCode } from '@/lib/currency'
 
 export interface AdminAgencyDetailDTO {
   id: string
@@ -52,6 +53,7 @@ export interface AdminAgencyDetailDTO {
   maxEmployees: number | null
   maxStorageGb: number | null
   usedStorageBytes: number
+  currency: CurrencyCode
   contactEmail: string
   contactPhone: string
   establishedYear: number | null
@@ -115,12 +117,8 @@ export interface AdminAgencyDetailDTO {
 
 type DetailTab = 'general' | 'plan' | 'brands' | 'members' | 'operations' | 'finance'
 
-function formatTRY(n: number): string {
-  return new Intl.NumberFormat('tr-TR', {
-    style: 'currency',
-    currency: 'TRY',
-    maximumFractionDigits: 0,
-  }).format(n)
+function formatTRY(n: number, currency: CurrencyCode = 'TRY'): string {
+  return formatCompactMoney(n, currency)
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -802,7 +800,7 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
                         <p className="text-[11px] text-slate-400">{brand.contactEmail}</p>
                       </td>
                       <td className="px-4 py-3.5 font-semibold tabular-nums text-slate-700 dark:text-slate-300">
-                        {formatTRY(brand.monthlyFee)}
+                        {formatTRY(brand.monthlyFee, agency.currency)}
                       </td>
                       <td className="px-4 py-3.5 tabular-nums text-slate-500">{brand.tasksCount}</td>
                       <td className="px-5 py-3.5 text-right">
@@ -989,7 +987,7 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
               Toplam Tahsilat
             </p>
             <p className="mt-2 text-2xl font-black text-emerald-600 tabular-nums dark:text-emerald-400">
-              {formatTRY(agency.financeSummary.collectedIncome)}
+              {formatTRY(agency.financeSummary.collectedIncome, agency.currency)}
             </p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
@@ -997,7 +995,7 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
               Toplam Gider
             </p>
             <p className="mt-2 text-2xl font-black text-rose-600 tabular-nums dark:text-rose-400">
-              {formatTRY(agency.financeSummary.realizedExpense)}
+              {formatTRY(agency.financeSummary.realizedExpense, agency.currency)}
             </p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
@@ -1005,7 +1003,7 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
               Net Nakit
             </p>
             <p className="mt-2 text-2xl font-black text-slate-900 tabular-nums dark:text-slate-100">
-              {formatTRY(agency.financeSummary.netCash)}
+              {formatTRY(agency.financeSummary.netCash, agency.currency)}
             </p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-[#272b37] dark:bg-[#16181f]">
@@ -1013,7 +1011,7 @@ export function AdminAgencyDetailClientView({ agency }: { agency: AdminAgencyDet
               Bekleyen Alacak / Kayıt
             </p>
             <p className="mt-2 text-2xl font-black text-amber-600 tabular-nums dark:text-amber-400">
-              {formatTRY(agency.financeSummary.pendingReceivables)}
+              {formatTRY(agency.financeSummary.pendingReceivables, agency.currency)}
             </p>
             <p className="mt-1 text-[11px] text-slate-400">
               {agency.financeSummary.invoicesCount} Fatura • {agency.financeSummary.pendingPayrollCount}{' '}

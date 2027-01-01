@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { updateEmployeeAction, toggleEmployeeStatusAction } from '@/app/actions/agency'
 import type { EmployeeItem } from './EmployeesClientView'
+import { getCurrencySymbol, type CurrencyCode } from '@/lib/currency'
 
 const DEPARTMENTS = [
   'Sosyal Medya Yönetimi',
@@ -47,22 +48,26 @@ const WORK_MODELS = [
 interface EditEmployeeModalProps {
   isOpen: boolean
   employee: EmployeeItem | null
+  currency?: CurrencyCode
   onClose: () => void
 }
 
 // Çalışan bilgi, departman, özlük ve maaş düzenleme modalı
-export function EditEmployeeModal({ isOpen, employee, onClose }: EditEmployeeModalProps) {
+export function EditEmployeeModal({ isOpen, employee, currency = 'TRY', onClose }: EditEmployeeModalProps) {
   if (!isOpen || !employee) return null
-  return <EditEmployeeModalContent key={employee.id} employee={employee} onClose={onClose} />
+  return <EditEmployeeModalContent key={employee.id} employee={employee} currency={currency} onClose={onClose} />
 }
 
 function EditEmployeeModalContent({
   employee,
+  currency,
   onClose,
 }: {
   employee: EmployeeItem
+  currency: CurrencyCode
   onClose: () => void
 }) {
+  const currencySymbol = getCurrencySymbol(currency)
   const [firstName, setFirstName] = useState(employee.firstName ?? '')
   const [lastName, setLastName] = useState(employee.lastName ?? '')
   const [salary, setSalary] = useState(employee.salary > 0 ? String(employee.salary) : '0')
@@ -205,10 +210,11 @@ function EditEmployeeModalContent({
                 <input
                   id="ee-phone"
                   name="phone"
-                  type="text"
+                  type="tel"
+                  maxLength={24}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="05XX XXX XX XX"
+                  placeholder="+90 5XX XXX XX XX / +1 415 555 0199"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 outline-none transition-all focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-[#272b37] dark:bg-[#1a1d25] dark:text-slate-100"
                 />
               </div>
@@ -312,7 +318,7 @@ function EditEmployeeModalContent({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="ee-salary" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Aylık Net Maaş (₺)
+                  Aylık Net Maaş ({currencySymbol})
                 </label>
                 <div className="relative">
                   <DollarSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />

@@ -24,7 +24,7 @@ import {
   changePasswordAction,
   getProfileDetailsAction,
 } from '@/app/actions/profile'
-import { normalizeTurkishPhone } from '@/lib/validation'
+import { sanitizePhoneInput, validatePhone } from '@/lib/validation'
 import { getInitials, avatarLoader } from '@/lib/utils'
 import { ImageCropperModal } from './ImageCropperModal'
 
@@ -71,12 +71,13 @@ export function UserProfileModal({
   const [emailConfirmPassword, setEmailConfirmPassword] = useState('')
   const [isEditingEmail, setIsEditingEmail] = useState(false)
 
-  const [phone, setPhone] = useState(normalizeTurkishPhone(initialData.phone || ''))
+  const [phone, setPhone] = useState(sanitizePhoneInput(initialData.phone || ''))
   const [isEditingPhone, setIsEditingPhone] = useState(false)
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPhone(normalizeTurkishPhone(e.target.value))
+    setPhone(sanitizePhoneInput(e.target.value))
   }
+  const phoneValidationError = phone.trim() ? validatePhone(phone) : null
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAvatarError(null)
@@ -177,7 +178,7 @@ export function UserProfileModal({
           setEmail(profile.email)
           setLoadedEmail(profile.email)
         }
-        if (profile?.phone && !initialData.phone) setPhone(normalizeTurkishPhone(profile.phone))
+        if (profile?.phone && !initialData.phone) setPhone(sanitizePhoneInput(profile.phone))
         if (profile?.firstName) setFirstName((prev) => prev || profile.firstName || '')
         if (profile?.lastName) setLastName((prev) => prev || profile.lastName || '')
         if (profile?.avatarUrl && !initialData.avatarUrl) {
@@ -506,35 +507,23 @@ export function UserProfileModal({
                         name="phone"
                         value={phone}
                         onChange={handlePhoneChange}
-                        maxLength={10}
-                        inputMode="numeric"
-                        placeholder="5XXXXXXXXX"
+                        maxLength={24}
+                        inputMode="tel"
+                        placeholder="+90 5XX XXX XX XX / +1 415 555 0199"
                         className="h-10 w-full rounded-xl border border-indigo-300 bg-white pl-9 pr-3.5 text-xs font-medium tracking-wide text-slate-800 transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-indigo-700 dark:bg-[#1a1d25] dark:text-slate-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-400 dark:text-slate-500">Başında 0 olmadan boşluksuz 10 hane girin</span>
-                      <span
-                        className={`font-semibold ${
-                          phone.length === 10 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
-                        }`}
-                      >
-                        {phone.length}/10
-                      </span>
-                    </div>
-                    {phone.length > 0 && !phone.startsWith('5') && (
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                      Uluslararası format (+90, +1, +44...) veya yerel numara girebilirsiniz.
+                    </p>
+                    {phoneValidationError && (
                       <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                        Telefon numarası 5 ile başlamalıdır.
+                        {phoneValidationError}
                       </p>
                     )}
-                    {phone.length > 0 && phone.length < 10 && phone.startsWith('5') && (
-                      <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                        Tamamlamak için {10 - phone.length} hane daha girin.
-                      </p>
-                    )}
-                    {phone.length === 10 && phone.startsWith('5') && (
+                    {phone.trim().length > 0 && !phoneValidationError && (
                       <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                        ✓ 10 haneli geçerli numara formatı.
+                        ✓ Geçerli uluslararası telefon numarası.
                       </p>
                     )}
                   </div>
@@ -561,10 +550,7 @@ export function UserProfileModal({
                 </button>
                 <button
                   type="submit"
-                  disabled={
-                    isProfilePending ||
-                    (phone.length > 0 && (phone.length !== 10 || !phone.startsWith('5')))
-                  }
+                  disabled={isProfilePending || Boolean(phoneValidationError)}
                   className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-indigo-700 hover:shadow-indigo-100 disabled:opacity-50 cursor-pointer"
                 >
                   {isProfilePending ? (

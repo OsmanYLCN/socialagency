@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireSuperAdmin } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { ensureMeetingsSchema } from '@/lib/meetings-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { getIstanbulDateString, getTaskDueStatus } from '@/lib/utils'
 import {
   AdminOperationsClientView,
@@ -31,7 +32,7 @@ export default async function AdminOperationsPage() {
     }),
     prisma.brands.findMany({
       include: {
-        agencies: { select: { id: true, name: true, status: true, is_verified: true } },
+        agencies: { select: { id: true, name: true, status: true, is_verified: true, currency: true } },
         profiles: {
           where: { role: 'customer' },
           select: {
@@ -74,6 +75,7 @@ export default async function AdminOperationsPage() {
     id: b.id,
     name: b.name,
     monthlyFee: Number(b.monthly_fee ?? 0),
+    currency: normalizeCurrency(b.agencies.currency),
     agencyId: b.agency_id,
     agencyName: b.agencies.name,
     agencyVerified: Boolean(b.agencies.status === 'approved' && b.agencies.is_verified),

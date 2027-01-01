@@ -8,6 +8,7 @@ import { CustomersList } from './CustomersList'
 import { EditCustomerModal } from './EditCustomerModal'
 import { DeleteCustomerModal } from './DeleteCustomerModal'
 import { CustomerDetailDrawer } from './CustomerDetailDrawer'
+import type { CurrencyCode } from '@/lib/currency'
 
 export interface BrandRecentTask {
   id: string
@@ -51,12 +52,13 @@ export interface BrandItem {
 
 interface CustomersClientViewProps {
   agencyName: string
+  currency: CurrencyCode
   brands: BrandItem[]
   metrics: CustomerMetrics
 }
 
 // Müşteriler sayfasının interaktif istemci kabuğunu gösterir
-export function CustomersClientView({ brands, metrics }: CustomersClientViewProps) {
+export function CustomersClientView({ currency, brands, metrics }: CustomersClientViewProps) {
   const router = useRouter()
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null)
   const [editTargetId, setEditTargetId] = useState<string | null>(null)
@@ -83,10 +85,11 @@ export function CustomersClientView({ brands, metrics }: CustomersClientViewProp
     <>
       <CustomersHeader onAddClick={handleNavigateNew} />
 
-      <CustomersMetricsRow {...metrics} />
+      <CustomersMetricsRow {...metrics} currency={currency} />
 
       <CustomersList
         brands={brands}
+        currency={currency}
         onAdd={handleNavigateNew}
         onSelect={(brand) => setSelectedBrandId(brand.id)}
         onEdit={(brand) => setEditTargetId(brand.id)}
@@ -96,6 +99,7 @@ export function CustomersClientView({ brands, metrics }: CustomersClientViewProp
       <CustomerDetailDrawer
         isOpen={!!selectedBrand}
         brand={selectedBrand}
+        currency={currency}
         onClose={() => setSelectedBrandId(null)}
         onEdit={(brand) => setEditTargetId(brand.id)}
         onDelete={(brand) => setDeleteTargetId(brand.id)}
@@ -104,6 +108,7 @@ export function CustomersClientView({ brands, metrics }: CustomersClientViewProp
       <EditCustomerModal
         isOpen={!!editTarget}
         brand={editTarget}
+        currency={currency}
         onClose={() => setEditTargetId(null)}
       />
 

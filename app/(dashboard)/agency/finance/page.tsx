@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { isAgencyApproved, requireAgencyOwner } from '@/lib/auth'
 import { PendingAgencyGate } from '@/components/dashboard/PendingAgencyGate'
+import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
+import { normalizeCurrency } from '@/lib/currency'
 import { getLocalDateString } from '@/lib/utils'
 import { FinanceClientView } from './_components/FinanceClientView'
 import type {
@@ -42,6 +44,7 @@ export default async function AgencyFinancePage() {
   }
   const agencyId = owner.agencyId
   const todayStr = getLocalDateString()
+  await ensureSuperAdminSchema()
 
   const [
     agency,
@@ -114,6 +117,7 @@ export default async function AgencyFinancePage() {
     address: agency?.address ?? '',
     taxOffice: getMetaStr(agencySocial, 'tax_office'),
     taxId: getMetaStr(agencySocial, 'tax_id'),
+    currency: normalizeCurrency(agency?.currency),
   }
 
   const brands: FinanceBrandOption[] = brandsRaw.map((b) => {

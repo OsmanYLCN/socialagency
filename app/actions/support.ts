@@ -5,6 +5,8 @@ import { prisma } from '@/lib/prisma'
 import { getAuthenticatedUser, getSuperAdmin } from '@/lib/auth'
 import { ensureSuperAdminSchema } from '@/lib/super-admin-db'
 import { getFormString, isValidUuid } from '@/lib/validation'
+import { checkRateLimit, formatRateLimitMessage } from '@/lib/rate-limit'
+import { reportServerError } from '@/lib/monitoring'
 import { notification_type } from '@prisma/client'
 
 type ActionResult = {
@@ -39,6 +41,15 @@ export async function createSupportThreadAction(
   const user = await getAuthenticatedUser()
   if (!user || user.role !== 'agency_owner' || !user.agencyId) {
     return { error: 'Bu işlem için ajans sahibi oturumu gereklidir.' }
+  }
+
+  const rl = await checkRateLimit({
+    key: `support:create:${user.id}`,
+    limit: 10,
+    windowSeconds: 900,
+  })
+  if (!rl.allowed) {
+    return { error: formatRateLimitMessage(rl.retryAfterSeconds) }
   }
 
   const subject = getFormString(formData, 'subject')
@@ -111,7 +122,8 @@ export async function createSupportThreadAction(
       threadId: createdThread.id,
       message: 'Mesajınız platform yöneticisine iletildi.',
     }
-  } catch {
+  } catch (err) {
+    await reportServerError(err, { source: 'support:createSupportThreadAction', userId: user.id })
     return { error: 'Destek talebi oluşturulurken bir hata oluştu.' }
   }
 }
@@ -237,6 +249,15 @@ export async function sendSupportMessageAction(
   const trimmed = body.trim()
   if (!trimmed) return { error: 'Mesaj boş olamaz.' }
   if (trimmed.length > 4000) return { error: 'Mesaj en fazla 4000 karakter olabilir.' }
+
+  const rl = await checkRateLimit({
+    key: `support:reply:${user.id}`,
+    limit: 30,
+    windowSeconds: 300,
+  })
+  if (!rl.allowed) {
+    return { error: formatRateLimitMessage(rl.retryAfterSeconds) }
+  }
 
   await ensureSuperAdminSchema()
 
